@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>@yield('title', 'Chambitas') - Cliente</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    @vite(['resources/js/app.js'])
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Safe Area Utilities - Aggressive Fix */
+        .pt-safe {
+            padding-top: max(24px, env(safe-area-inset-top, 44px)) !important;
+        }
+
+        .pb-safe {
+            padding-bottom: max(20px, env(safe-area-inset-bottom, 24px)) !important;
+        }
+
+        @media (max-width: 640px) {
+            .pt-safe {
+                padding-top: 40px !important;
+            }
+
+                .pt-safe {
+                    padding-top: max(24px, env(safe-area-inset-top)) !important;
+                }
+        }
+    </style>
+    @stack('styles')
+</head>
+
+<body class="bg-gray-50 flex h-screen overflow-hidden">
+
+    <!-- Mobile Sidebar Overlay -->
+    <div id="sidebar-overlay" onclick="toggleSidebar()"
+        class="fixed inset-0 bg-black/50 backdrop-blur-sm z-20 hidden transition-opacity opacity-0 lg:hidden"></div>
+
+    <!-- Sidebar -->
+    <aside id="sidebar"
+        class="w-64 bg-white border-r border-gray-200 flex flex-col fixed inset-y-0 left-0 transform -translate-x-full transition-transform duration-300 lg:relative lg:translate-x-0 lg:flex z-30 shadow-xl lg:shadow-none">
+
+        <!-- Brand -->
+        <div class="h-16 box-content pt-safe flex items-center justify-between px-6 border-b border-gray-100">
+            <div class="flex items-center">
+                <div
+                    class="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center mr-3 font-black text-white shrink-0">
+                    CH
+                </div>
+                <span class="text-xl font-bold tracking-tight text-gray-800">Chambitas</span>
+            </div>
+            <!-- Close button for mobile -->
+            <button onclick="toggleSidebar()" class="lg:hidden text-gray-500 hover:text-gray-900">
+                <i data-lucide="x" class="w-6 h-6"></i>
+            </button>
+        </div>
+
+        <!-- Nav -->
+        <nav class="flex-1 overflow-y-auto py-4">
+            <ul class="space-y-1 px-3">
+                <li>
+                    <a href="{{ route('cliente.dashboard') }}"
+                        class="flex items-center px-3 py-2.5 {{ request()->routeIs('cliente.dashboard') ? 'bg-blue-50 text-blue-600' : 'text-gray-500 hover:bg-gray-50 hover:text-gray-900' }} rounded-lg group transition-colors">
+                        <i data-lucide="layout-dashboard"
+                            class="w-5 h-5 lg:mr-3 shrink-0 group-hover:text-blue-600"></i>
+                        <span class="font-medium">Dashboard</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ route('cliente.chambitas-cercanas') }}"
+                        class="flex items-center px-3 py-2.5 {{ request()->routeIs(['cliente.chambitas-cercanas', 'cliente.chambeador-perfil', 'cliente.crear-propuesta']) ? 'bg-blue-50 text-blue-600' : 'text-gray-500 hover:bg-gray-50 hover:text-gray-900' }} rounded-lg group transition-colors">
+                        <i data-lucide="search" class="w-5 h-5 lg:mr-3 shrink-0 group-hover:text-blue-600"></i>
+                        <span class="font-medium">Chambeadores</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ route('cliente.mis-solicitudes') }}"
+                        class="flex items-center px-3 py-2.5 {{ request()->routeIs(['cliente.mis-solicitudes', 'cliente.solicitud.create', 'cliente.ver-oferta']) ? 'bg-blue-50 text-blue-600' : 'text-gray-500 hover:bg-gray-50 hover:text-gray-900' }} rounded-lg group transition-colors">
+                        <i data-lucide="briefcase" class="w-5 h-5 lg:mr-3 shrink-0 group-hover:text-blue-600"></i>
+                        <span class="font-medium">Mis Solicitudes</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ route('cliente.mensajes') }}"
+                        class="flex items-center px-3 py-2.5 {{ request()->routeIs('cliente.mensajes') ? 'bg-blue-50 text-blue-600' : 'text-gray-500 hover:bg-gray-50 hover:text-gray-900' }} rounded-lg group transition-colors">
+                        <i data-lucide="message-square" class="w-5 h-5 lg:mr-3 shrink-0 group-hover:text-blue-600"></i>
+                        <span class="font-medium">Mensajes</span>
+                        <!-- Notification Badge (Mockup) -->
+                        <span
+                            class="hidden lg:flex ml-auto bg-red-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">3</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ route('cliente.miperfil') }}"
+                        class="flex items-center px-3 py-2.5 {{ request()->routeIs(['cliente.miperfil', 'cliente.editar-perfil']) ? 'bg-blue-50 text-blue-600' : 'text-gray-500 hover:bg-gray-50 hover:text-gray-900' }} rounded-lg group transition-colors">
+                        <i data-lucide="user-circle" class="w-5 h-5 lg:mr-3 shrink-0 group-hover:text-blue-600"></i>
+                        <span class="font-medium">Mi Perfil</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+
+
+        <!-- User Footer -->
+        <div class="p-4 border-t border-gray-100 pb-safe space-y-2">
+
+
+            <a href="{{ route('welcome') }}" onclick="return confirm('¿Cerrar sesión?')"
+                class="flex items-center gap-3 hover:opacity-80 transition-opacity">
+                <div class="w-9 h-9 rounded-full bg-gray-200 flex items-center justify-center shrink-0">
+                    <span class="font-bold text-gray-600 text-xs">JP</span>
+                </div>
+                <div class="hidden lg:block overflow-hidden">
+                    <p class="text-sm font-medium text-gray-900 truncate">Juan Pérez</p>
+                    <p class="text-xs text-gray-500 truncate">Cerrar Sesión</p>
+                </div>
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col overflow-hidden relative">
+        <!-- Topbar -->
+        <header
+            class="h-16 box-content pt-safe bg-blue-600 border-b border-blue-700 flex items-center justify-between px-4 md:px-8 z-10 w-full shadow-md">
+            <div class="flex items-center gap-4">
+                <button onclick="toggleSidebar()" class="lg:hidden p-2 text-white hover:bg-white/10 rounded-lg mr-2 z-50">
+                    <i data-lucide="menu" class="w-6 h-6"></i>
+                </button>
+                <h2 class="text-lg font-bold text-white hidden sm:block">
+                    @yield('header-title', '¡Hola, Cliente! 👋')</h2>
+            </div>
+
+            <div class="flex items-center gap-3 md:gap-6">
+                <a href="{{ route('welcome') }}"
+                    class="text-sm font-medium text-blue-100 hover:text-white hidden md:block">Inicio</a>
+
+                <button class="p-2 text-blue-100 hover:text-white hover:bg-white/10 rounded-full transition relative">
+                    <i data-lucide="bell" class="w-5 h-5"></i>
+                    <span class="absolute top-1.5 right-2 w-2 h-2 bg-red-500 rounded-full border-2 border-white"></span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Content -->
+        <!-- Content -->
+        <div class="flex-1 overflow-y-auto p-4 md:p-8 pb-safe">
+            @yield('content')
+        </div>
+    </main>
+
+
+
+    <script>
+        lucide.createIcons();
+
+        // Sidebar Elements
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('sidebar-overlay');
+        
+        // Touch Handling for Swipe
+        let touchStartX = 0;
+        let touchEndX = 0;
+
+        document.addEventListener('touchstart', e => {
+            touchStartX = e.changedTouches[0].screenX;
+        });
+
+        document.addEventListener('touchend', e => {
+            touchEndX = e.changedTouches[0].screenX;
+            handleSwipe();
+        });
+
+        function handleSwipe() {
+            if (window.innerWidth >= 1024) return; // Ignore swipe on desktop
+
+            const swipeThreshold = 50; // Minimum distance for swipe
+            const edgeThreshold = 50; // Only swipe from left edge to open
+
+            // Swipe Right (Open)
+            if (touchEndX - touchStartX > swipeThreshold) {
+                // Only if starting near left edge and sidebar is closed
+                if (touchStartX < edgeThreshold && sidebar.classList.contains('-translate-x-full')) {
+                    openSidebar();
+                }
+            }
+
+            // Swipe Left (Close)
+            if (touchStartX - touchEndX > swipeThreshold) {
+                // Only if sidebar is open
+                if (!sidebar.classList.contains('-translate-x-full')) {
+                    closeSidebar();
+                }
+            }
+        }
+
+        function toggleSidebar() {
+            if (sidebar.classList.contains('-translate-x-full')) {
+                openSidebar();
+            } else {
+                closeSidebar();
+            }
+        }
+
+        function openSidebar() {
+            sidebar.classList.remove('-translate-x-full');
+            // Show overlay
+            overlay.classList.remove('hidden');
+            // Small delay to allow display:block to apply before opacity transition
+            setTimeout(() => {
+                overlay.classList.remove('opacity-0');
+            }, 10);
+        }
+
+        function closeSidebar() {
+            sidebar.classList.add('-translate-x-full');
+            overlay.classList.add('opacity-0');
+            setTimeout(() => {
+                overlay.classList.add('hidden');
+            }, 300); // Wait for transition
+        }
+    </script>
+    @stack('scripts')
+</body>
+
+</html>

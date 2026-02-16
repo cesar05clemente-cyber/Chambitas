@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Chambitas</string>
+    <string name="title_activity_main">Chambitas</string>
+    <string name="package_name">com.chambitas.app</string>
+    <string name="custom_url_scheme">com.chambitas.app</string>
+</resources>

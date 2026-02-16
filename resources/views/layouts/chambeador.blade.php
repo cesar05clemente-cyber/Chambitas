@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>@yield('title', 'Chambitas') - Chambeador</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    @vite(['resources/js/app.js'])
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Custom Toggle Switch for Availability */
+        .toggle-checkbox:checked {
+            right: 0;
+            border-color: #22c55e;
+        }
+
+        .toggle-checkbox:checked+.toggle-label {
+            background-color: #22c55e;
+        }
+
+        /* Safe Area Utilities - Aggressive Fix */
+        .pt-safe {
+            padding-top: max(24px, env(safe-area-inset-top, 44px)) !important;
+        }
+
+        .pb-safe {
+            padding-bottom: max(20px, env(safe-area-inset-bottom, 24px)) !important;
+        }
+
+        @media (max-width: 640px) {
+            .pt-safe {
+                padding-top: 40px !important;
+            }
+
+                .pt-safe {
+                    padding-top: max(24px, env(safe-area-inset-top)) !important;
+                }
+        }
+    </style>
+    @stack('styles')
+</head>
+
+<body class="bg-gray-50 flex h-screen overflow-hidden">
+
+    <!-- Mobile Sidebar Overlay -->
+    <div id="sidebar-overlay" onclick="toggleSidebar()"
+        class="fixed inset-0 bg-black/50 backdrop-blur-sm z-20 hidden transition-opacity opacity-0 lg:hidden"></div>
+
+    <!-- Sidebar -->
+    <aside id="sidebar"
+        class="w-64 bg-white border-r border-gray-200 flex flex-col fixed inset-y-0 left-0 transform -translate-x-full transition-transform duration-300 lg:relative lg:translate-x-0 lg:flex z-30 shadow-xl lg:shadow-none">
+
+        <!-- Brand -->
+        <div class="h-16 box-content pt-safe flex items-center justify-between px-6 border-b border-gray-100">
+            <div class="flex items-center">
+                <div
+                    class="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center mr-3 font-black text-white shrink-0">
+                    CH
+                </div>
+                <span class="text-xl font-bold tracking-tight text-gray-800">Chambitas</span>
+            </div>
+            <!-- Close button for mobile -->
+            <button onclick="toggleSidebar()" class="lg:hidden text-gray-500 hover:text-gray-900">
+                <i data-lucide="x" class="w-6 h-6"></i>
+            </button>
+        </div>
+
+        <!-- Nav -->
+        <nav class="flex-1 overflow-y-auto py-4">
+            <ul class="space-y-1 px-3">
+                <li>
+                    <a href="{{ route('chambeador.dashboard') }}"
+                        class="flex items-center px-3 py-2.5 {{ request()->routeIs('chambeador.dashboard') ? 'bg-blue-50 text-blue-600' : 'text-gray-500 hover:bg-gray-50 hover:text-gray-900' }} rounded-lg group transition-colors">
+                        <i data-lucide="layout-dashboard" class="w-5 h-5 lg:mr-3 shrink-0"></i>
+                        <span class="font-medium">Dashboard</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ route('chambeador.servicios') }}"
+                        class="flex items-center px-3 py-2.5 {{ request()->routeIs(['chambeador.servicios', 'chambeador.servicio.detalle', 'chambeador.generarpropuesta']) ? 'bg-blue-50 text-blue-600' : 'text-gray-500 hover:bg-gray-50 hover:text-gray-900' }} rounded-lg group transition-colors">
+                        <i data-lucide="briefcase" class="w-5 h-5 lg:mr-3 shrink-0 group-hover:text-blue-600"></i>
+                        <span class="font-medium">Buscar Chamba</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ route('chambeador.propuestas') }}"
+                        class="flex items-center px-3 py-2.5 {{ request()->routeIs(['chambeador.propuestas', 'chambeador.modificarpropuesta']) ? 'bg-blue-50 text-blue-600' : 'text-gray-500 hover:bg-gray-50 hover:text-gray-900' }} rounded-lg group transition-colors">
+                        <i data-lucide="clipboard-list" class="w-5 h-5 lg:mr-3 shrink-0 group-hover:text-blue-600"></i>
+                        <span class="font-medium">Mis Trabajos</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ route('chambeador.mensajes') }}"
+                        class="flex items-center px-3 py-2.5 {{ request()->routeIs('chambeador.mensajes') ? 'bg-blue-50 text-blue-600' : 'text-gray-500 hover:bg-gray-50 hover:text-gray-900' }} rounded-lg group transition-colors">
+                        <i data-lucide="message-square" class="w-5 h-5 lg:mr-3 shrink-0 group-hover:text-blue-600"></i>
+                        <span class="font-medium">Mensajes</span>
+                        <!-- Notification Badge (Mockup) -->
+                        <span
+                            class="hidden lg:flex ml-auto bg-red-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">2</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ route('chambeador.miperfil') }}"
+                        class="flex items-center px-3 py-2.5 {{ request()->routeIs(['chambeador.miperfil', 'chambeador.miperfiledit']) ? 'bg-blue-50 text-blue-600' : 'text-gray-500 hover:bg-gray-50 hover:text-gray-900' }} rounded-lg group transition-colors">
+                        <i data-lucide="user" class="w-5 h-5 lg:mr-3 shrink-0 group-hover:text-blue-600"></i>
+                        <span class="font-medium">Mi Perfil</span>
+                    </a>
+                </li>
+                <li class="mt-4">
+                    <a href="{{ route('chambeador.premium.planes') }}"
+                        class="flex items-center px-3 py-2.5 {{ request()->routeIs('chambeador.premium.*') ? 'bg-yellow-400 text-black' : 'bg-yellow-400/10 text-yellow-700 hover:bg-yellow-400 hover:text-black' }} rounded-lg group transition-colors border border-yellow-400/20">
+                        <i data-lucide="crown"
+                            class="w-5 h-5 lg:mr-3 shrink-0 {{ request()->routeIs('chambeador.premium.*') ? 'text-black' : 'text-yellow-500 group-hover:text-black' }}"></i>
+                        <span class="font-bold">Hazte Premium</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+
+
+        <!-- User Footer -->
+        <div class="p-4 border-t border-gray-100 pb-safe space-y-2">
+
+
+            <a href="{{ route('welcome') }}" onclick="return confirm('¿Cerrar sesión?')"
+                class="flex items-center gap-3 hover:opacity-80 transition-opacity">
+                <div class="w-9 h-9 rounded-full bg-gray-200 flex items-center justify-center shrink-0">
+                    <span class="font-bold text-gray-600 text-xs">MG</span>
+                </div>
+                <div class="hidden lg:block overflow-hidden">
+                    <p class="text-sm font-medium text-gray-900 truncate">María García</p>
+                    <p class="text-xs text-gray-500 truncate">Cerrar Sesión</p>
+                </div>
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col overflow-hidden relative">
+        <!-- Topbar -->
+        <header
+            class="h-16 box-content pt-safe bg-yellow-400 border-b border-yellow-500 flex items-center justify-between px-4 md:px-8 z-10 w-full shadow-md">
+            <div class="flex items-center gap-4">
+                <button onclick="toggleSidebar()" class="lg:hidden p-2 text-gray-900 hover:bg-black/10 rounded-lg mr-2 z-50">
+                    <i data-lucide="menu" class="w-6 h-6"></i>
+                </button>
+                <h2 class="text-lg font-bold text-gray-900 hidden sm:block">
+                    @yield('header-title', '¡Hola, Chambeador! 👋')</h2>
+            </div>
+
+            <div class="flex items-center gap-3 md:gap-6">
+                <!-- Availability Toggle -->
+                <div class="flex items-center gap-3 bg-black/5 px-3 py-1.5 rounded-full border border-black/5">
+                    <span class="text-xs font-medium text-gray-900 hidden sm:block">Disponible</span>
+                    <div class="relative inline-block w-10 align-middle select-none">
+                        <input type="checkbox" checked id="availability"
+                            class="toggle-checkbox absolute block w-5 h-5 rounded-full bg-white border-4 appearance-none cursor-pointer border-gray-900 transition-all duration-300 right-0" />
+                        <label for="availability"
+                            class="toggle-label block overflow-hidden h-5 rounded-full bg-green-500 cursor-pointer transition-colors duration-300"></label>
+                    </div>
+                </div>
+
+                <button class="p-2 text-gray-800 hover:text-black hover:bg-black/10 rounded-full transition relative">
+                    <i data-lucide="bell" class="w-5 h-5"></i>
+                    <span class="absolute top-1.5 right-2 w-2 h-2 bg-red-500 rounded-full border-2 border-white"></span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Content -->
+        <!-- Content -->
+        <div class="flex-1 overflow-y-auto p-4 md:p-8 pb-safe">
+            @yield('content')
+        </div>
+    </main>
+
+
+
+    <script>
+        lucide.createIcons();
+
+        // Sidebar Elements
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('sidebar-overlay');
+
+        // Touch Handling for Swipe
+        let touchStartX = 0;
+        let touchEndX = 0;
+
+        document.addEventListener('touchstart', e => {
+            touchStartX = e.changedTouches[0].screenX;
+        });
+
+        document.addEventListener('touchend', e => {
+            touchEndX = e.changedTouches[0].screenX;
+            handleSwipe();
+        });
+
+        function handleSwipe() {
+            if (window.innerWidth >= 1024) return; // Ignore swipe on desktop
+
+            const swipeThreshold = 50; // Minimum distance for swipe
+            const edgeThreshold = 50; // Only swipe from left edge to open
+
+            // Swipe Right (Open)
+            if (touchEndX - touchStartX > swipeThreshold) {
+                // Only if starting near left edge and sidebar is closed
+                if (touchStartX < edgeThreshold && sidebar.classList.contains('-translate-x-full')) {
+                    openSidebar();
+                }
+            }
+
+            // Swipe Left (Close)
+            if (touchStartX - touchEndX > swipeThreshold) {
+                // Only if sidebar is open
+                if (!sidebar.classList.contains('-translate-x-full')) {
+                    closeSidebar();
+                }
+            }
+        }
+
+        function toggleSidebar() {
+            if (sidebar.classList.contains('-translate-x-full')) {
+                openSidebar();
+            } else {
+                closeSidebar();
+            }
+        }
+
+        function openSidebar() {
+            sidebar.classList.remove('-translate-x-full');
+            // Show overlay
+            overlay.classList.remove('hidden');
+            // Small delay to allow display:block to apply before opacity transition
+            setTimeout(() => {
+                overlay.classList.remove('opacity-0');
+            }, 10);
+        }
+
+        function closeSidebar() {
+            sidebar.classList.add('-translate-x-full');
+            overlay.classList.add('opacity-0');
+            setTimeout(() => {
+                overlay.classList.add('hidden');
+            }, 300); // Wait for transition
+        }
+    </script>
+    @stack('scripts')
+</body>
+
+</html>
