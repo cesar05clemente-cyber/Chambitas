@@ -63,6 +63,14 @@ class User extends Authenticatable
     }
 
     /**
+     * Relationship with KYC Verification
+     */
+    public function kycVerification(): HasOne
+    {
+        return $this->hasOne(\App\Models\ValidacionIdentidad::class, 'id_usuario', 'id_usuario');
+    }
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>

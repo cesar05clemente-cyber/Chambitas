@@ -87,30 +87,40 @@
                         const statusDiv = document.getElementById('geo-status');
                         const submitBtn = document.getElementById('submit-btn');
 
+                        // Función para habilitar submit con coordenadas
+                        const enableSubmit = (lat, lon, message, isError = false) => {
+                            latInput.value = lat;
+                            lonInput.value = lon;
+                            
+                            statusDiv.classList.remove('bg-blue-50', 'text-blue-800', 'bg-red-50', 'text-red-800', 'bg-green-50', 'text-green-800');
+                            
+                            if (isError) {
+                                statusDiv.classList.add('bg-yellow-50', 'text-yellow-800');
+                                statusDiv.innerHTML = `<i data-lucide="map-pin" class="w-5 h-5 shrink-0"></i> <span>${message}</span>`;
+                            } else {
+                                statusDiv.classList.add('bg-green-50', 'text-green-800');
+                                statusDiv.innerHTML = `<i data-lucide="check-circle" class="w-5 h-5 shrink-0"></i> <span>${message}</span>`;
+                            }
+                            lucide.createIcons();
+                            
+                            submitBtn.disabled = false;
+                            submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                        };
+
                         if (navigator.geolocation) {
                             navigator.geolocation.getCurrentPosition(
                                 (position) => {
-                                    latInput.value = position.coords.latitude;
-                                    lonInput.value = position.coords.longitude;
-                                    
-                                    statusDiv.classList.replace('bg-blue-50', 'bg-green-50');
-                                    statusDiv.classList.replace('text-blue-800', 'text-green-800');
-                                    statusDiv.innerHTML = '<i data-lucide="check-circle" class="w-5 h-5 shrink-0"></i> <span>Ubicación agregada correctamente.</span>';
-                                    lucide.createIcons();
-                                    
-                                    submitBtn.disabled = false;
-                                    submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                                    enableSubmit(position.coords.latitude, position.coords.longitude, 'Ubicación agregada correctamente.');
                                 },
                                 (error) => {
-                                    console.error('Error getting location:', error);
-                                    statusDiv.classList.replace('bg-blue-50', 'bg-red-50');
-                                    statusDiv.classList.replace('text-blue-800', 'text-red-800');
-                                    statusDiv.innerHTML = '<i data-lucide="alert-circle" class="w-5 h-5 shrink-0"></i> <span>No pudimos obtener tu ubicación. Por favor permite el acceso para continuar.</span>';
-                                    lucide.createIcons();
+                                    console.warn('Geolocation failed, using default CDMX coords:', error);
+                                    // Coordenadas por defecto (CDMX Zócalo)
+                                    enableSubmit(19.432608, -99.133209, 'Ubicación no disponible. Se usará una ubicación aproximada por defecto.', true);
                                 }
                             );
                         } else {
-                            statusDiv.innerHTML = 'Tu navegador no soporta geolocalización.';
+                            // Fallback inmediato
+                             enableSubmit(19.432608, -99.133209, 'Tu navegador no soporta geolocalización. Usando ubicación por defecto.', true);
                         }
                     });
                 </script>

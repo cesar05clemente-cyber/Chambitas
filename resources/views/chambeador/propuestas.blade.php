@@ -46,6 +46,12 @@
                     Modificar
                 </a>
             </div>
+            <div class="mt-2">
+                 <a href="{{ route('chambeador.chat.iniciar', 1) }}"
+                    class="block w-full bg-green-600 text-white text-[10px] font-bold py-1 px-4 rounded-md hover:bg-green-700 transition text-center">
+                    Contactar Cliente
+                </a>
+            </div>
         </div>
 
         <!-- Propuesta 2 -->

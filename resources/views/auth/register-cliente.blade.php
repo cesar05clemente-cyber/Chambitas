@@ -48,38 +48,67 @@
                 <!-- Full Name -->
                 <div>
                     <label class="block text-white font-semibold ml-1 mb-1 text-sm">Nombre completo</label>
-                    <input type="text" name="nombre_completo" required
-                        class="w-full px-4 py-3 bg-white rounded-xl border-none focus:ring-2 focus:ring-yellow-400 outline-none shadow-sm text-gray-900"
+                    <input type="text" name="nombre_completo" value="{{ old('nombre_completo') }}" required
+                        class="w-full px-4 py-3 bg-white rounded-xl border-none focus:ring-2 focus:ring-yellow-400 outline-none shadow-sm text-gray-900 @error('nombre_completo') ring-2 ring-red-500 @enderror"
                         placeholder="Tu nombre aquí">
+                    @error('nombre_completo')
+                        <p class="text-red-300 text-xs mt-1 ml-1">{{ $message }}</p>
+                    @enderror
                 </div>
 
                 <!-- Email -->
                 <div>
                     <label class="block text-white font-semibold ml-1 mb-1 text-sm">Correo electrónico</label>
-                    <input type="email" name="email" required
-                        class="w-full px-4 py-3 bg-white rounded-xl border-none focus:ring-2 focus:ring-yellow-400 outline-none shadow-sm text-gray-900"
+                    <input type="email" name="email" value="{{ old('email') }}" required
+                        class="w-full px-4 py-3 bg-white rounded-xl border-none focus:ring-2 focus:ring-yellow-400 outline-none shadow-sm text-gray-900 @error('email') ring-2 ring-red-500 @enderror"
                         placeholder="ejemplo@correo.com">
+                    @error('email')
+                        <p class="text-red-300 text-xs mt-1 ml-1">{{ $message }}</p>
+                    @enderror
                 </div>
 
-                <!-- Phone (Simplified for Client? Maybe keep it) -->
+                <!-- Phone -->
                 <div>
                     <label class="block text-white font-semibold ml-1 mb-1 text-sm">Teléfono</label>
-                    <input type="tel" name="telefono"
-                        class="w-full px-4 py-3 bg-white rounded-xl border-none focus:ring-2 focus:ring-yellow-400 outline-none shadow-sm text-gray-900"
-                        placeholder="Para contactar contigo">
+                    <input type="tel" name="telefono" value="{{ old('telefono') }}" maxlength="10" minlength="10" pattern="[0-9]{10}"
+                        oninput="this.value = this.value.replace(/[^0-9]/g, '')"
+                        class="w-full px-4 py-3 bg-white rounded-xl border-none focus:ring-2 focus:ring-yellow-400 outline-none shadow-sm text-gray-900 @error('telefono') ring-2 ring-red-500 @enderror"
+                        placeholder="Solo números (10 dígitos)">
+                    @error('telefono')
+                        <p class="text-red-300 text-xs mt-1 ml-1">{{ $message }}</p>
+                    @enderror
                 </div>
 
                 <!-- Passwords -->
                 <div class="grid grid-cols-1 gap-4">
                     <div>
                         <label class="block text-white font-semibold ml-1 mb-1 text-sm">Contraseña</label>
-                        <input type="password" name="password" required
-                            class="w-full px-4 py-3 bg-white rounded-xl border-none focus:ring-2 focus:ring-yellow-400 outline-none shadow-sm text-gray-900">
+                        <div class="relative">
+                            <input type="password" name="password" id="password" required
+                                class="w-full px-4 py-3 bg-white rounded-xl border-none focus:ring-2 focus:ring-yellow-400 outline-none shadow-sm text-gray-900 pr-10 @error('password') ring-2 ring-red-500 @enderror">
+                            <button type="button" onclick="togglePassword('password', 'eye-icon-pass')" class="absolute inset-y-0 right-0 px-3 flex items-center text-gray-500 hover:text-gray-700 focus:outline-none">
+                                <svg id="eye-icon-pass" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                </svg>
+                            </button>
+                        </div>
+                        @error('password')
+                            <p class="text-red-300 text-xs mt-1 ml-1">{{ $message }}</p>
+                        @enderror
                     </div>
                     <div>
                          <label class="block text-white font-semibold ml-1 mb-1 text-sm">Confirmar Contraseña</label>
-                         <input type="password" name="password_confirmation" required
-                             class="w-full px-4 py-3 bg-white rounded-xl border-none focus:ring-2 focus:ring-yellow-400 outline-none shadow-sm text-gray-900">
+                         <div class="relative">
+                             <input type="password" name="password_confirmation" id="password_confirmation" required
+                                 class="w-full px-4 py-3 bg-white rounded-xl border-none focus:ring-2 focus:ring-yellow-400 outline-none shadow-sm text-gray-900 pr-10">
+                             <button type="button" onclick="togglePassword('password_confirmation', 'eye-icon-conf')" class="absolute inset-y-0 right-0 px-3 flex items-center text-gray-500 hover:text-gray-700 focus:outline-none">
+                                <svg id="eye-icon-conf" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                </svg>
+                            </button>
+                         </div>
                      </div>
                 </div>
 
@@ -87,7 +116,9 @@
                 <div class="flex items-start">
                     <div class="flex items-center h-5">
                         <input id="terms" name="terms" type="checkbox" required
-                            class="focus:ring-yellow-400 h-4 w-4 text-yellow-500 border-gray-300 rounded">
+                            oninvalid="this.setCustomValidity('te falta marcar esta casilla')"
+                            oninput="this.setCustomValidity('')"
+                            class="focus:ring-yellow-400 h-4 w-4 text-yellow-500 border-gray-300 rounded @error('terms') ring-2 ring-red-500 @enderror">
                     </div>
                     <div class="ml-3 text-sm">
                         <label for="terms" class="font-medium text-white">
@@ -111,7 +142,7 @@
                         <div class="flex-grow border-t border-blue-400"></div>
                     </div>
 
-                    <a href="{{ route('auth.google') }}"
+                    <a href="{{ route('auth.google', ['role' => 'cliente', 'action' => 'register']) }}" id="google-register-btn"
                         class="w-full bg-white hover:bg-gray-50 text-gray-900 font-bold py-4 rounded-xl shadow-lg transform active:scale-95 transition-all flex items-center justify-center gap-3">
                         <svg class="w-6 h-6" viewBox="0 0 24 24">
                             <path
@@ -146,4 +177,34 @@
             </form>
         </div>
     </div>
+
+    <script>
+        function togglePassword(inputId, iconId) {
+            const input = document.getElementById(inputId);
+            const icon = document.getElementById(iconId);
+            
+            if (input.type === "password") {
+                input.type = "text";
+                // Optionally change icon to 'eye-off'
+                icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />';
+            } else {
+                input.type = "password";
+                // Revert icon
+                icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />';
+            }
+        }
+
+        // Google Auth Terms Validation
+        document.getElementById('google-register-btn').addEventListener('click', function(e) {
+            const termsCheckbox = document.getElementById('terms');
+            if (!termsCheckbox.checked) {
+                e.preventDefault();
+                alert('Debes aceptar los Términos y Condiciones para continuar.');
+                termsCheckbox.focus();
+                // Highlight checkbox area
+                termsCheckbox.classList.add('ring-4', 'ring-red-500');
+                setTimeout(() => termsCheckbox.classList.remove('ring-4', 'ring-red-500'), 2000);
+            }
+        });
+    </script>
 @endsection

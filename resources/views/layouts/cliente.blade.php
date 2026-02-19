@@ -87,8 +87,8 @@
                     </a>
                 </li>
                 <li>
-                    <a href="{{ route('cliente.mensajes') }}"
-                        class="flex items-center px-3 py-2.5 {{ request()->routeIs('cliente.mensajes') ? 'bg-blue-50 text-blue-600' : 'text-gray-500 hover:bg-gray-50 hover:text-gray-900' }} rounded-lg group transition-colors">
+                    <a href="{{ route('cliente.chat.index') }}"
+                        class="flex items-center px-3 py-2.5 {{ request()->routeIs('cliente.chat.*') ? 'bg-blue-50 text-blue-600' : 'text-gray-500 hover:bg-gray-50 hover:text-gray-900' }} rounded-lg group transition-colors">
                         <i data-lucide="message-square" class="w-5 h-5 lg:mr-3 shrink-0 group-hover:text-blue-600"></i>
                         <span class="font-medium">Mensajes</span>
                         <!-- Notification Badge (Mockup) -->

@@ -51,7 +51,7 @@ class MaestrosSeeder extends Seeder
         $estatusVerificacion = ['Pendiente', 'Aprobado', 'Rechazado'];
         foreach ($estatusVerificacion as $estatus) {
             DB::table('estatus_verificacion_maestro')->updateOrInsert(
-                ['nombre_estatus' => $estatus]
+                ['descripcion' => $estatus]
             );
         }
 

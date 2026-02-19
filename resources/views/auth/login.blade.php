@@ -76,9 +76,12 @@
                                     d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                             </svg>
                         </div>
-                        <input type="email" name="email" placeholder="ejemplo@gmail.com" required
-                            class="block w-full pl-12 pr-4 py-4 bg-gray-400/30 border-none rounded-xl text-gray-800 placeholder-gray-600 focus:ring-2 {{ $role == 'cliente' ? 'focus:ring-blue-600' : 'focus:ring-yellow-500' }} outline-none transition-all">
+                        <input type="email" name="email" value="{{ old('email') }}" placeholder="ejemplo@gmail.com" required
+                            class="block w-full pl-12 pr-4 py-4 bg-gray-400/30 border-none rounded-xl text-gray-800 placeholder-gray-600 focus:ring-2 {{ $role == 'cliente' ? 'focus:ring-blue-600' : 'focus:ring-yellow-500' }} outline-none transition-all @error('email') ring-2 ring-red-500 @enderror">
                     </div>
+                    @error('email')
+                        <p class="text-red-500 text-xs mt-1 w-full text-left pl-2">{{ $message }}</p>
+                    @enderror
 
                     <!-- Password Input -->
                     <div class="relative w-full">
@@ -90,8 +93,11 @@
                             </svg>
                         </div>
                         <input type="password" name="password" placeholder="contraseña" required
-                            class="block w-full pl-12 pr-4 py-4 bg-gray-400/30 border-none rounded-xl text-gray-800 placeholder-gray-600 focus:ring-2 {{ $role == 'cliente' ? 'focus:ring-blue-600' : 'focus:ring-yellow-500' }} outline-none transition-all">
+                            class="block w-full pl-12 pr-4 py-4 bg-gray-400/30 border-none rounded-xl text-gray-800 placeholder-gray-600 focus:ring-2 {{ $role == 'cliente' ? 'focus:ring-blue-600' : 'focus:ring-yellow-500' }} outline-none transition-all @error('password') ring-2 ring-red-500 @enderror">
                     </div>
+                    @error('password')
+                        <p class="text-red-500 text-xs mt-1 w-full text-left pl-2">{{ $message }}</p>
+                    @enderror
 
                     <!-- Forgot Password -->
                     <a href="#"
@@ -111,7 +117,7 @@
                         <div class="flex-grow border-t border-gray-400"></div>
                     </div>
 
-                    <a href="{{ route('auth.google') }}"
+                    <a href="{{ route('auth.google', ['role' => $role ?? 'cliente', 'action' => 'login']) }}"
                         class="w-full bg-white border border-gray-300 hover:bg-gray-50 text-gray-900 font-bold py-3 rounded-xl shadow-sm transform active:scale-95 transition-all flex items-center justify-center gap-2">
                         <svg class="w-5 h-5" viewBox="0 0 24 24">
                             <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4" />
@@ -136,7 +142,7 @@
                     comunidad llena de oportunidades.
                 </p>
 
-                <a href="{{ route('welcome') }}"
+                <a href="{{ $role == 'cliente' ? route('register.cliente') : route('register.chambeador') }}"
                     class="bg-[#D1D5DB] hover:bg-gray-200 text-gray-800 font-bold py-3 px-12 rounded-xl shadow-xl transition-all transform hover:-translate-y-1 text-lg inline-block">
                     Crear Cuenta
                 </a>

@@ -58,8 +58,17 @@
                     class="w-full bg-white border border-gray-200 rounded-xl p-4 shadow-sm focus:ring-2 focus:ring-blue-500 outline-none text-gray-700 resize-none"></textarea>
             </div>
 
-            <!-- Botón Enviar -->
+            <!-- Botón Contactar -->
             <div class="pt-4">
+                <a href="{{ route('cliente.chat.iniciar', $oferta['solicitud']['id'] ?? 1) }}"
+                    class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-4 rounded-xl shadow-lg shadow-green-500/30 transition-all transform active:scale-95 text-lg flex justify-center items-center gap-2 mb-4">
+                    <span>Contactar con Chambeador</span>
+                    <i data-lucide="message-circle" class="w-5 h-5"></i>
+                </a>
+            </div>
+
+            <!-- Botón Enviar -->
+            <div>
                 <a href="{{ route('cliente.mis-solicitudes') }}"
                     onclick="return confirm('¿Enviar contraoferta? (Simulación)')"
                     class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-xl shadow-lg shadow-blue-500/30 transition-all transform active:scale-95 text-lg flex justify-center items-center gap-2">

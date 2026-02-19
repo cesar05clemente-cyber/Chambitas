@@ -56,4 +56,9 @@ class SolicitudServicio extends Model
     {
         return $this->belongsTo(EstatusSolicitud::class, 'id_estatus_solicitud', 'id_estatus');
     }
+
+    public function canal()
+    {
+        return $this->hasOne(CanalChat::class, 'id_solicitud', 'id_solicitud');
+    }
 }

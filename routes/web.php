@@ -41,11 +41,19 @@ Route::controller(AuthController::class)->group(function () {
     Route::post('/register', 'register')->name('register'); 
     
     Route::get('/verification', 'showVerification')->name('verification');
+    Route::get('/verification/pending', function () {
+        return view('auth.verification-pending');
+    })->name('verification.pending')->middleware('auth');
+
     Route::post('/logout', 'logout')->name('logout'); 
 
     // Google Auth
     Route::get('/auth/google', 'redirectToGoogle')->name('auth.google');
     Route::get('/auth/google/callback', 'handleGoogleCallback');
+
+    // Complete Register (Chambeador)
+    Route::get('/register/chambeador/complete', 'showCompleteChambeadorRegister')->name('register.chambeador.complete');
+    Route::post('/register/chambeador/complete', 'completeChambeadorRegister')->name('register.chambeador.complete.store');
 });
 
 /*
@@ -73,6 +81,8 @@ Route::prefix('admin')->name('admin.')->controller(AdminController::class)->grou
     Route::get('/dashboard', 'dashboard')->name('dashboard');
     Route::get('/users', 'users')->name('users');
     Route::get('/verifications', 'verifications')->name('verifications');
+    Route::post('/verifications/{id}/approve', 'approveChambeador')->name('verifications.approve');
+    Route::post('/verifications/{id}/reject', 'rejectChambeador')->name('verifications.reject');
     Route::get('/jobs', 'jobs')->name('jobs');
     Route::get('/settings', 'settings')->name('settings');
 });
@@ -84,10 +94,11 @@ Route::prefix('admin')->name('admin.')->controller(AdminController::class)->grou
 |--------------------------------------------------------------------------
 | TODO: Add middleware 'auth' and 'role:worker'
 */
-Route::prefix('chambeador')->name('chambeador.')->controller(ChambeadorController::class)->group(function () {
+Route::prefix('chambeador')->name('chambeador.')->middleware(['auth', 'role:chambeador', 'verified_chambeador'])->controller(ChambeadorController::class)->group(function () {
     Route::get('/dashboard', 'dashboard')->name('dashboard');
 
     // Gestión de Servicios (Buscar Trabajo)
+    Route::get('/buscar', 'buscarChamba')->name('buscar');
     Route::get('/servicios', 'servicios')->name('servicios');
     Route::get('/servicio/{id}', 'mostrarDetalle')->name('servicio.detalle');
 
@@ -103,6 +114,16 @@ Route::prefix('chambeador')->name('chambeador.')->controller(ChambeadorControlle
 
     // Aceptación (Revisar ubicación lógica)
     Route::get('/aceptarchambero', 'aceptarChambero')->name('aceptarchambero');
+
+    // Chat (Contexto Chambeador)
+    Route::controller(App\Http\Controllers\ChatController::class)->prefix('mensajes')->name('chat.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/iniciar/{idSolicitud}', 'iniciarChat')->name('iniciar');
+        Route::get('/{idCanal}', 'show')->name('show');
+        Route::post('/{idCanal}/send', 'sendMessage')->name('send');
+        Route::get('/{idCanal}/fetch', 'fetchMessages')->name('fetch');
+    });
+
 
     // Módulo Premium
     Route::controller(\App\Http\Controllers\PremiumController::class)->name('premium.')->prefix('premium')->group(function () {
@@ -120,7 +141,7 @@ Route::prefix('chambeador')->name('chambeador.')->controller(ChambeadorControlle
 |--------------------------------------------------------------------------
 | TODO: Add middleware 'auth' and 'role:client'
 */
-Route::prefix('cliente')->name('cliente.')->group(function () {
+Route::prefix('cliente')->name('cliente.')->middleware(['auth', 'role:cliente'])->group(function () {
 
     // Dashboard & Perfil (ClienteController)
     Route::controller(ClienteController::class)->group(function () {
@@ -140,11 +161,24 @@ Route::prefix('cliente')->name('cliente.')->group(function () {
         Route::get('/perfil/editar', 'editarPerfil')->name('editar-perfil');
     });
 
+    // Chat (Contexto Cliente)
+    Route::controller(App\Http\Controllers\ChatController::class)->prefix('chat')->name('chat.')->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/iniciar/{idSolicitud}', 'iniciarChat')->name('iniciar');
+        Route::get('/{idCanal}', 'show')->name('show');
+        Route::post('/{idCanal}/send', 'sendMessage')->name('send');
+        Route::get('/{idCanal}/fetch', 'fetchMessages')->name('fetch');
+    });
+
+
     // Flujo: Publicación de Solicitudes (ServiceRequestController)
     Route::controller(ServiceRequestController::class)->group(function () {
         Route::get('/solicitud/crear', 'create')->name('solicitud.create');
         Route::post('/solicitud', 'store')->name('solicitud.store');
     });
 });
+
+
+
 
 
