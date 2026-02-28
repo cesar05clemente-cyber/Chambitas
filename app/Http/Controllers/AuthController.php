@@ -215,7 +215,12 @@ class AuthController extends Controller
                 // Check if existing user is 'cliente' but wants to be 'chambeador' (Upgrade)
                 // Solo si la intención es EXPLÍCITA (sesión activa)
                 if ($intentRole === 'chambeador' && $user->id_rol == 3) {
-                    session(['google_auth_user' => $googleUser]);
+                    session(['google_auth_user' => [
+                        'id' => $googleUser->getId(),
+                        'name' => $googleUser->getName(),
+                        'email' => $googleUser->getEmail(),
+                        'avatar' => $googleUser->getAvatar()
+                    ]]);
                     session(['google_auth_existing_user_id' => $user->id_usuario]);
                     return redirect()->route('register.chambeador.complete');
                 }
@@ -249,7 +254,12 @@ class AuthController extends Controller
                 if ($intentRole === 'chambeador') {
                     // Redirect to complete registration for Chambeador
                     // Here we save the user from google so the next view can use it
-                    session(['google_auth_user' => $googleUser]);
+                    session(['google_auth_user' => [
+                        'id' => $googleUser->getId(),
+                        'name' => $googleUser->getName(),
+                        'email' => $googleUser->getEmail(),
+                        'avatar' => $googleUser->getAvatar()
+                    ]]);
                     return redirect()->route('register.chambeador.complete');
                 }
 
@@ -282,7 +292,7 @@ class AuthController extends Controller
         if (!session()->has('google_auth_user')) {
             return redirect()->route('login');
         }
-        $googleUser = session('google_auth_user');
+        $googleUser = (object) session('google_auth_user'); // Cast to object so views accessing ->name still work
         return view('auth.complete-register', ['googleUser' => $googleUser]);
     }
 
@@ -292,7 +302,7 @@ class AuthController extends Controller
             return redirect()->route('login');
         }
 
-        $googleUser = session('google_auth_user');
+        $googleUser = (object) session('google_auth_user'); // Cast array to object
 
         $validated = $request->validate([
             'telefono' => 'required|digits:10',
