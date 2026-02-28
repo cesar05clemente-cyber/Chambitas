@@ -18,10 +18,12 @@ class LogMensajeria extends Model
         'id_remitente_usuario',
         'cuerpo_mensaje',
         'timestamp_envio',
+        'is_read',
     ];
 
     protected $casts = [
         'timestamp_envio' => 'datetime',
+        'is_read' => 'boolean',
     ];
 
     // Relación con Canal

@@ -51,11 +51,21 @@
                 </div>
 
                 <!-- Botones de Acción -->
-                <div class="flex flex-col gap-2">
+                <div class="flex gap-2">
                     <a href="#"
-                        class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-1.5 px-2 rounded text-[10px] shadow-sm transition w-full inline-block text-center">
+                        class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-1.5 px-2 rounded text-[10px] shadow-sm transition w-full inline-block text-center flex-1">
                         Ver Detalles
                     </a>
+                    
+                    <form action="{{ route('cliente.solicitud.destroy', $solicitud->id_solicitud) }}" method="POST" onsubmit="return confirm('¿Estás seguro de que quieres eliminar esta publicación y todas sus cotizaciones? Esta acción no se puede deshacer.');" class="flex-none w-1/4">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit"
+                            title="Eliminar Solicitud"
+                            class="bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 font-bold py-1.5 px-2 rounded text-[10px] shadow-sm transition w-full h-full flex items-center justify-center">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </form>
                 </div>
             </div>
         @empty

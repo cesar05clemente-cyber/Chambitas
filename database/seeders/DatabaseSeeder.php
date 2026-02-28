@@ -19,6 +19,7 @@ class DatabaseSeeder extends Seeder
 
         $this->call([
             MaestrosSeeder::class,
+            DemoSolicitudSeeder::class,
         ]);
 
         /* User::factory()->create([

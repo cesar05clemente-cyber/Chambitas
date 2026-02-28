@@ -3,7 +3,7 @@
   "appName": "Chambitas",
   "webDir": "public",
   "server": {
-    "url": "http://192.168.1.73.nip.io:8000",
+    "url": "http://192.168.1.73:8000",
     "cleartext": true
   }
 }

@@ -92,7 +92,7 @@ class AuthController extends Controller
             'password' => 'required|min:6|confirmed',
             'role' => 'required|in:cliente,chambeador',
             'telefono' => 'nullable|digits:10',
-            'documento' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:5120', // Only for chambeador
+            'documento' => 'nullable|file|mimes:jpg,jpeg,png|max:5120', // Only for chambeador
             'terms' => 'required|accepted',
         ], [
             'terms.required' => 'Te falta marcar esta casilla',
@@ -294,7 +294,7 @@ class AuthController extends Controller
 
         $validated = $request->validate([
             'telefono' => 'required|digits:10',
-            'documento' => 'required|file|mimes:jpg,jpeg,png,pdf|max:5120',
+            'documento' => 'required|file|mimes:jpg,jpeg,png|max:5120',
             'oficio' => 'required|string',
         ]);
 

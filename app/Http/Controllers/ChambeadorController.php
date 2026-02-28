@@ -14,7 +14,7 @@ class ChambeadorController extends Controller
     public function servicios()
     {
         // Obtener solicitudes con estatus 1 (Pendiente) o 2 (Activa/Abierta)
-        $solicitudes = \App\Models\SolicitudServicio::with('categoria')
+        $solicitudes = \App\Modules\ServicesAndProposals\Models\SolicitudServicio::with('categoria')
                         ->where('id_estatus_solicitud', 1) 
                         ->orWhere('id_estatus_solicitud', 2)
                         ->orderBy('fecha_creacion', 'desc')
@@ -88,7 +88,7 @@ class ChambeadorController extends Controller
     {
         // Obtener solicitudes con estatus 1 (Pendiente) o 2 (Activa/Abierta) y que NO estén asignadas a este chambeador ya (opcional)
         // Asumiendo estatus 1 = Pendiente
-        $solicitudes = \App\Models\SolicitudServicio::with('categoria')
+        $solicitudes = \App\Modules\ServicesAndProposals\Models\SolicitudServicio::with('categoria')
                         ->where('id_estatus_solicitud', 1) 
                         ->orWhere('id_estatus_solicitud', 2)
                         ->orderBy('fecha_creacion', 'desc')

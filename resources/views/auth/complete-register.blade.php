@@ -26,7 +26,7 @@
                 <!-- Phone -->
                 <div>
                     <label class="block text-gray-700 font-bold mb-2 text-sm">Teléfono Celular (10 dígitos)</label>
-                    <input type="tel" name="telefono" required pattern="[0-9]{10}"
+                    <input type="tel" name="telefono" required pattern="[0-9]{10}" maxlength="10" minlength="10" oninput="this.value = this.value.replace(/[^0-9]/g, '')"
                         class="w-full px-4 py-3 bg-gray-50 rounded-xl border border-gray-200 focus:ring-2 focus:ring-yellow-400 outline-none transition-all"
                         placeholder="ej. 5512345678">
                      @error('telefono') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
@@ -52,7 +52,7 @@
                 <div>
                     <label class="block text-gray-700 font-bold mb-2 text-sm">Foto de Identificación (INE/DNI)</label>
                     <div class="relative border-2 border-dashed border-gray-300 rounded-xl p-6 text-center hover:bg-gray-50 transition-colors cursor-pointer group overflow-hidden h-64 flex items-center justify-center">
-                        <input type="file" name="documento" id="documentoInput" required accept=".jpg,.jpeg,.png,.pdf" 
+                        <input type="file" name="documento" id="documentoInput" required accept=".jpg,.jpeg,.png" 
                             class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10">
                         
                         <!-- Placeholder -->
@@ -64,7 +64,7 @@
                                 <span class="font-medium text-yellow-600 hover:text-yellow-500">Sube un archivo</span>
                                 <span class="pl-1">o arrástralo aquí</span>
                             </div>
-                            <p class="text-xs text-gray-500">PNG, JPG, PDF hasta 5MB</p>
+                            <p class="text-xs text-gray-500">PNG, JPG hasta 5MB</p>
                         </div>
 
                         <!-- Preview -->

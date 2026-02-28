@@ -42,19 +42,27 @@ class AdminController extends Controller
         $validacion = DB::table('validacion_identidad_kyc')->where('id_verificacion', $id)->first();
 
         if ($validacion) {
-            // Update Status
+            // Activar la validación (Estatus 2 = Aprobado)
             DB::table('validacion_identidad_kyc')
                 ->where('id_verificacion', $id)
-                ->update(['id_estatus_validacion' => 2]); // Aprobado
+                ->update(['id_estatus_validacion' => 2]);
             
-            // Send Notification
+            // Buscar al usuario y asegurar que obtenga los permisos completos de Chambeador
             $user = \App\Models\User::find($validacion->id_usuario);
             if ($user) {
-                $user->notify(new \App\Notifications\ChambeadorAprobado());
+                // Actualizamos explicitamente su rol por si estaba retenido (Rol 2 = Chambeador activo)
+                $user->update(['id_rol' => 2]);
+                
+                try {
+                    $user->notify(new \App\Notifications\ChambeadorAprobado());
+                } catch (\Exception $e) {
+                    \Illuminate\Support\Facades\Log::error('No se pudo enviar notificacion: ' . $e->getMessage());
+                }
             }
         }
 
-        return back()->with('success', 'Chambeador aprobado correctamente.');
+        // Usar redirect explícito en vez de back() para prevenir errores 404 si se pierde la cabecera del Referer
+        return redirect()->route('admin.verifications')->with('success', 'Chambeador aprobado correctamente.');
     }
 
     public function rejectChambeador($id)
@@ -63,7 +71,8 @@ class AdminController extends Controller
             ->where('id_verificacion', $id)
             ->update(['id_estatus_validacion' => 3]); // Rechazado
 
-        return back()->with('success', 'Chambeador rechazado.');
+        // Usar redirect explícito para prevenir errores 404
+        return redirect()->route('admin.verifications')->with('success', 'Chambeador rechazado.');
     }
 
     public function jobs()

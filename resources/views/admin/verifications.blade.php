@@ -39,7 +39,7 @@
                     </div>
                     <div class="flex justify-between text-sm">
                         <span class="text-gray-500">Fecha envío:</span>
-                        <span class="font-medium text-gray-900">{{ \Carbon\Carbon::parse($v->fecha_subida)->format('d M, h:i A') }}</span>
+                        <span class="font-medium text-gray-900">{{ \Carbon\Carbon::parse($v->fecha_subida)->format('d M, h:i:s A') }}</span>
                     </div>
 
                     <!-- Document Preview -->

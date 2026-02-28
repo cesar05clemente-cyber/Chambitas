@@ -98,9 +98,9 @@
                     <!-- Document Upload (New) -->
                     <div class="md:col-span-2">
                         <label class="block text-yellow-900 font-bold ml-1 mb-1 text-sm">Documento de Identidad (INE/DNI)</label>
-                        <input type="file" name="documento" required accept=".jpg,.jpeg,.png,.pdf"
+                        <input type="file" name="documento" required accept=".jpg,.jpeg,.png"
                             class="w-full px-4 py-3 bg-white rounded-xl border-none focus:ring-2 focus:ring-blue-600 outline-none shadow-sm text-gray-900 @error('documento') ring-2 ring-red-500 @enderror">
-                        <p class="text-xs text-yellow-800 mt-1">Sube una foto clara de tu identificación. Formatos: JPG, PNG, PDF.</p>
+                        <p class="text-xs text-yellow-800 mt-1">Sube una foto clara de tu identificación. Formatos: JPG, PNG.</p>
                         @error('documento')
                             <p class="text-red-500 text-xs mt-1 ml-1">{{ $message }}</p>
                         @enderror

@@ -66,6 +66,7 @@
         const isMyMessage = String(msg.id_remitente_usuario) === String(currentUserId);
         
         const div = document.createElement('div');
+        div.id = `msg-${msg.id_mensaje}`;
         div.className = `flex flex-col mb-2 ${isMyMessage ? 'items-end' : 'items-start'}`;
         
         // Sender Name (Only for received messages)
@@ -87,14 +88,36 @@
         text.className = 'whitespace-pre-wrap break-words';
         text.textContent = msg.cuerpo_mensaje;
         
+        const infoDiv = document.createElement('div');
+        infoDiv.className = `flex justify-end items-center mt-1 gap-1 ${isMyMessage ? 'text-blue-100' : 'text-gray-400'}`;
+        
         const time = document.createElement('span');
-        time.className = `text-[10px] block mt-1 text-right ${isMyMessage ? 'text-blue-100' : 'text-gray-400'}`;
+        time.className = 'text-[10px]';
         
         const date = new Date(msg.timestamp_envio);
         time.textContent = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
+        infoDiv.appendChild(time);
+
+        if (isMyMessage) {
+            const statusSpan = document.createElement('span');
+            statusSpan.id = `status-${msg.id_mensaje}`;
+            // Double checkmark SVG
+            statusSpan.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 7 17l-5-5"/><path d="m22 10-7.5 7.5L13 16"/></svg>`;
+            
+            // Estilos para "Leído" vs "Enviado/Entregado"
+            const svg = statusSpan.querySelector('svg');
+            if (msg.is_read) {
+                // Color azul/celeste brillante para leído sobre fondo azul
+                svg.classList.add('text-[#4ade80]'); // Un verde claro brillante resalta sobre azul "tipo whatsapp"
+            } else {
+                svg.classList.add('text-gray-300', 'opacity-80'); 
+            }
+            infoDiv.appendChild(statusSpan);
+        }
+
         bubble.appendChild(text);
-        bubble.appendChild(time);
+        bubble.appendChild(infoDiv);
         div.appendChild(bubble);
         
         messagesContainer.appendChild(div);
@@ -114,6 +137,20 @@
             const response = await fetch(`{{ url($urlPrefix) }}/${canalId}/fetch?last_id=${lastMessageId}`);
             const data = await response.json();
             
+            // Actualizar estado de "Leído" de los mensajes que enviamos
+            if (data.read_messages && data.read_messages.length > 0) {
+                data.read_messages.forEach(id => {
+                    const statusSpan = document.getElementById(`status-${id}`);
+                    if (statusSpan) {
+                        const svg = statusSpan.querySelector('svg');
+                        if (svg && !svg.classList.contains('text-[#4ade80]')) {
+                            svg.classList.remove('text-gray-300', 'opacity-80');
+                            svg.classList.add('text-[#4ade80]');
+                        }
+                    }
+                });
+            }
+
             if (data.mensajes.length > 0) {
                 // Si es la primera carga, limpiar el "Cargando..."
                 if (isFirstLoad) {

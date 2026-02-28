@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 
-use App\Models\SolicitudServicio;
+use App\Modules\ServicesAndProposals\Models\SolicitudServicio;
 use Illuminate\Support\Facades\Auth;
 
 class ClienteController extends Controller

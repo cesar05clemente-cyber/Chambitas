@@ -5,7 +5,8 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\ChambeadorController;
 use App\Http\Controllers\ClienteController;
-use App\Http\Controllers\ServiceRequestController;
+use App\Modules\ServicesAndProposals\Controllers\ServiceRequestController;
+use App\Modules\ServicesAndProposals\Controllers\ProposalController;
 
 /*
 |--------------------------------------------------------------------------
@@ -172,9 +173,10 @@ Route::prefix('cliente')->name('cliente.')->middleware(['auth', 'role:cliente'])
 
 
     // Flujo: Publicación de Solicitudes (ServiceRequestController)
-    Route::controller(ServiceRequestController::class)->group(function () {
+    Route::controller(\App\Modules\ServicesAndProposals\Controllers\ServiceRequestController::class)->group(function () {
         Route::get('/solicitud/crear', 'create')->name('solicitud.create');
         Route::post('/solicitud', 'store')->name('solicitud.store');
+        Route::delete('/solicitud/{id}', 'destroy')->name('solicitud.destroy');
     });
 });
 

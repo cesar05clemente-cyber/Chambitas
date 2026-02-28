@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\CanalChat;
 use App\Models\LogMensajeria;
-use App\Models\SolicitudServicio;
+use App\Modules\ServicesAndProposals\Models\SolicitudServicio;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -46,13 +46,13 @@ class ChatController extends Controller
         $userId = Auth::id();
         $userRole = Auth::user()->id_rol;
 
-        $hasProposal = \App\Models\PropuestaCotizacion::where('id_solicitud', $idSolicitud)
+        $hasProposal = \App\Modules\ServicesAndProposals\Models\PropuestaCotizacion::where('id_solicitud', $idSolicitud)
             ->where('id_tecnico_usuario', $userId)
             ->exists();
 
         // Si es CHAMEBADOR (Rol 2) y NO tiene propuesta, crear una "Pendiente" automáticamente para iniciar negociación
         if (!$hasProposal && $userRole == 2 && $solicitud->id_cliente_usuario != $userId) {
-            \App\Models\PropuestaCotizacion::create([
+            \App\Modules\ServicesAndProposals\Models\PropuestaCotizacion::create([
                 'id_solicitud' => $idSolicitud,
                 'id_tecnico_usuario' => $userId,
                 'monto_presupuestado' => 0, // Por definir en chat
@@ -90,13 +90,19 @@ class ChatController extends Controller
         // Verificar permisos nuevamente por seguridad
         $solicitud = $canal->solicitud;
         
-        $hasProposal = \App\Models\PropuestaCotizacion::where('id_solicitud', $solicitud->id_solicitud)
+        $hasProposal = \App\Modules\ServicesAndProposals\Models\PropuestaCotizacion::where('id_solicitud', $solicitud->id_solicitud)
             ->where('id_tecnico_usuario', Auth::id())
             ->exists();
 
         if ($solicitud->id_cliente_usuario != Auth::id() && $solicitud->id_tecnico_usuario != Auth::id() && !$hasProposal) {
             abort(403, 'No tienes permiso para ver este chat.');
         }
+
+        // Marcar mensajes no leídos del otro usuario como leídos
+        LogMensajeria::where('id_canal', $idCanal)
+            ->where('id_remitente_usuario', '!=', Auth::id())
+            ->where('is_read', false)
+            ->update(['is_read' => true]);
 
         return view('chat.show', compact('canal'));
     }
@@ -116,7 +122,7 @@ class ChatController extends Controller
         // Verificar permisos
         $solicitud = $canal->solicitud;
         
-        $hasProposal = \App\Models\PropuestaCotizacion::where('id_solicitud', $solicitud->id_solicitud)
+        $hasProposal = \App\Modules\ServicesAndProposals\Models\PropuestaCotizacion::where('id_solicitud', $solicitud->id_solicitud)
             ->where('id_tecnico_usuario', Auth::id())
             ->exists();
 
@@ -153,8 +159,22 @@ class ChatController extends Controller
             ->orderBy('timestamp_envio', 'asc')
             ->get();
 
+        // Marcar como leídos los mensajes que estamos a punto de devolver y que no son nuestros
+        LogMensajeria::where('id_canal', $idCanal)
+            ->where('id_mensaje', '>', $lastId)
+            ->where('id_remitente_usuario', '!=', Auth::id())
+            ->where('is_read', false)
+            ->update(['is_read' => true]);
+
+        // Para actualizar en el UI los mensajes que nosotros enviamos y el otro usuario ya leyó
+        $readMessagesByOther = LogMensajeria::where('id_canal', $idCanal)
+            ->where('id_remitente_usuario', Auth::id())
+            ->where('is_read', true)
+            ->pluck('id_mensaje');
+
         return response()->json([
-            'mensajes' => $mensajes
+            'mensajes' => $mensajes,
+            'read_messages' => $readMessagesByOther
         ]);
     }
 }

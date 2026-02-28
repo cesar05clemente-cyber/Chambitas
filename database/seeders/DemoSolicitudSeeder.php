@@ -5,7 +5,7 @@ namespace Database\Seeders;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use App\Models\User;
-use App\Models\SolicitudServicio;
+use App\Modules\ServicesAndProposals\Models\SolicitudServicio;
 use Illuminate\Support\Facades\Hash;
 use App\Models\CredencialesAcceso;
 
