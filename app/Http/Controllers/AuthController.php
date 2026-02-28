@@ -248,6 +248,7 @@ class AuthController extends Controller
                 // IF ACTION IS REGISTER -> PROCEED
                 if ($intentRole === 'chambeador') {
                     // Redirect to complete registration for Chambeador
+                    // Here we save the user from google so the next view can use it
                     session(['google_auth_user' => $googleUser]);
                     return redirect()->route('register.chambeador.complete');
                 }
@@ -264,7 +265,8 @@ class AuthController extends Controller
                 ]);
 
                 Auth::login($newUser);
-                return $this->redirectBasedOnRole($newUser);
+                return $this->redirectBasedOnRole($newUser, $intentRole);
+
             }
 
         } catch (\Exception $e) {
