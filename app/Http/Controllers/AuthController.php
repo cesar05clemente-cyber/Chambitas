@@ -80,6 +80,7 @@ class AuthController extends Controller
     // --- VACIAR REGISTROS DE PERFIL PARA RE-LLENADO ---
     public function resetProfile()
     {
+        /** @var \App\Models\User|null $user */
         $user = Auth::user();
         
         if ($user) {
@@ -161,7 +162,10 @@ class AuthController extends Controller
         session(['google_auth_role' => $role, 'google_auth_action' => $action]);
 
         $driver = Socialite::driver('google');
-        if ($action === 'register') { $driver->with(['prompt' => 'select_account consent']); }
+        if ($action === 'register') { 
+            /** @var \Laravel\Socialite\Two\GoogleProvider $driver */
+            $driver->with(['prompt' => 'select_account consent']); 
+        }
         session()->save(); 
         return $driver->redirect();
     }
@@ -169,7 +173,9 @@ class AuthController extends Controller
     public function handleGoogleCallback()
     {
         try {
-            $googleUser = Socialite::driver('google')->stateless()->user();
+            /** @var \Laravel\Socialite\Two\GoogleProvider $driver */
+            $driver = Socialite::driver('google');
+            $googleUser = $driver->stateless()->user();
             
             // Búsqueda por la nueva columna: email
             $user = User::where('google_id', $googleUser->getId())
@@ -213,7 +219,7 @@ class AuthController extends Controller
             }
         } catch (\Exception $e) {
             Log::error('Google Auth Failed: ' . $e->getMessage());
-            return redirect()->route('login')->with('error', 'Error al iniciar sesión con Google.');
+            return redirect()->route('login')->withErrors(['email' => 'Error al iniciar sesión con Google.']);
         }
     }
 
