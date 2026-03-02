@@ -55,7 +55,8 @@ Route::controller(AuthController::class)->group(function () {
         Route::get('password/reset/{token}', 'showResetForm')->name('password.reset');
 
         // Y esta es la que procesará el cambio de contraseña:
-        Route::post('password/reset', 'resetPassword')->name('password.update');    });
+        Route::post('password/reset', 'resetPassword')->name('password.update');
+    });
 
 /* |-------------------------------------------------------------------------- | Rutas Legales |-------------------------------------------------------------------------- */
 Route::prefix('legal')->name('legal.')->group(function () {
@@ -119,7 +120,8 @@ Route::prefix('chambeador')->name('chambeador.')->middleware(['auth', 'role:cham
             Route::post('/process', 'processPayment')->name('process');
             Route::get('/success', 'success')->name('success');
         }
-        );    });
+        );
+    });
 
 
 /* |-------------------------------------------------------------------------- | Rutas Cliente |-------------------------------------------------------------------------- */
@@ -127,18 +129,11 @@ Route::prefix('cliente')->name('cliente.')->middleware(['auth', 'role:cliente'])
 
     // Dashboard & Perfil
     Route::controller(ClienteController::class)->group(function () {
-<<<<<<< HEAD
             Route::get('/dashboard', 'dashboard')->name('dashboard');
             Route::get('/chambitas-cercanas', 'chambitasCercanas')->name('chambitas-cercanas');
             Route::get('/chambeador/{id}', 'verPerfilChambeador')->name('chambeador-perfil');
             Route::get('/mis-solicitudes', 'misSolicitudes')->name('mis-solicitudes');
-=======
-        Route::get('/dashboard', 'dashboard')->name('dashboard');
-        Route::get('/chambitas-cercanas', 'chambitasCercanas')->name('chambitas-cercanas');
-        Route::get('/chambeador/{id}', 'verPerfilChambeador')->name('chambeador-perfil');
-        Route::get('/mis-solicitudes', 'misSolicitudes')->name('mis-solicitudes');
-        Route::get('/crear-propuesta/{chambeadorId}', 'crearPropuesta')->name('crear-propuesta');
->>>>>>> ac96921079ef1d92663a70ee4a33bee642448abc
+            Route::get('/crear-propuesta/{chambeadorId}', 'crearPropuesta')->name('crear-propuesta');
 
             // Flujo: Gestión de Ofertas Recibidas
             Route::get('/oferta/{solicitudId}', 'verOferta')->name('ver-oferta');
@@ -169,7 +164,8 @@ Route::prefix('cliente')->name('cliente.')->middleware(['auth', 'role:cliente'])
             Route::put('/solicitud/{id}', 'update')->name('solicitud.update');
             Route::delete('/solicitud/{id}', 'destroy')->name('solicitud.destroy');
         }
-        );    });
+        );
+    });
 
 Route::get('/debug/version', function () {
     $hasEdit = Route::has('cliente.solicitud.edit');
