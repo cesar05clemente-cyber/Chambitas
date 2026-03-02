@@ -113,6 +113,7 @@ Route::prefix('chambeador')->name('chambeador.')->middleware(['auth', 'role:cham
     // Perfil y Mensajes
     Route::get('/miperfil', 'miPerfil')->name('miperfil');
     Route::get('/miperfiledit', 'editarPerfil')->name('miperfiledit');
+    Route::get('/mensajes', fn() => redirect()->route('chambeador.chat.index'))->name('mensajes');
 
     // Chat (Contexto Chambeador) - Implementación de mejoras de scroll y límite de texto
     Route::controller(ChatController::class)->prefix('mensajes')->name('chat.')->group(function () {
@@ -146,6 +147,7 @@ Route::prefix('cliente')->name('cliente.')->middleware(['auth', 'role:cliente'])
         Route::get('/chambitas-cercanas', 'chambitasCercanas')->name('chambitas-cercanas');
         Route::get('/chambeador/{id}', 'verPerfilChambeador')->name('chambeador-perfil');
         Route::get('/mis-solicitudes', 'misSolicitudes')->name('mis-solicitudes');
+        Route::get('/crear-propuesta/{chambeadorId}', 'crearPropuesta')->name('crear-propuesta');
 
             // Flujo: Gestión de Ofertas Recibidas
             Route::get('/oferta/{solicitudId}', 'verOferta')->name('ver-oferta');
