@@ -173,5 +173,13 @@ Route::prefix('cliente')->name('cliente.')->middleware(['auth', 'role:cliente'])
 });
 
 Route::get('/debug/version', function () {
-    return 'Git Commit: ' . shell_exec('git log -1 --format=oneline');
+    $hasEdit = Route::has('cliente.solicitud.edit');
+    $hasUpdate = Route::has('cliente.solicitud.update');
+    $hasDestroy = Route::has('cliente.solicitud.destroy');
+    return response()->json([
+        'version' => 'VERSION_3_RESTORED_ROUTES',
+        'has_edit' => $hasEdit,
+        'has_update' => $hasUpdate,
+        'has_destroy' => $hasDestroy,
+    ]);
 });
