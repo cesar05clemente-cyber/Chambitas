@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\CanalChat;
 use App\Models\LogMensajeria;
 use App\Modules\ServicesAndProposals\Models\SolicitudServicio;
+use App\Modules\ServicesAndProposals\Models\PropuestaCotizacion;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -23,7 +24,8 @@ class ChatController extends Controller
                 $q->where('id_cliente_usuario', $userId)
                   ->orWhere('id_tecnico_usuario', $userId)
                   ->orWhereHas('propuestas', function($q2) use ($userId) {
-                      $q2->where('id_tecnico_usuario', $userId);
+                      $q2->where('id_tecnico_usuario', $userId)
+                         ->whereIn('id_estatus_propuesta', [1, 2, 4, 5]); // ✅ FIX: Solo propuestas reales y vigentes
                   });
             });
         })
@@ -47,7 +49,7 @@ class ChatController extends Controller
      * 
      * SEGURIDAD CORREGIDA: 
      * - Ya NO se crean propuestas automáticas.
-     * - Un Chambeador solo puede iniciar chat si YA envió una propuesta real.
+     * - Un Chambeador solo puede iniciar chat si YA envió una propuesta real y vigente.
      * - Un Cliente solo puede iniciar chat en sus propias solicitudes.
      */
     public function iniciarChat($idSolicitud)
@@ -56,15 +58,16 @@ class ChatController extends Controller
         $userId = Auth::id();
         $userRole = Auth::user()->id_rol;
 
-        // ✅ FIX: Verificamos si ya existe una propuesta REAL (no la creamos automáticamente)
-        $hasProposal = \App\Modules\ServicesAndProposals\Models\PropuestaCotizacion::where('id_solicitud', $idSolicitud)
+        // ✅ FIX: Solo propuestas reales y vigentes (excluye Rechazada=3 y Expirada=6)
+        $hasProposal = PropuestaCotizacion::where('id_solicitud', $idSolicitud)
             ->where('id_tecnico_usuario', $userId)
+            ->whereIn('id_estatus_propuesta', [1, 2, 4, 5]) // Pendiente, Aceptada, Modificada, Enviada
             ->exists();
 
-        // ✅ FIX: Reglas de acceso estrictas:
+        // Reglas de acceso estrictas:
         // - Cliente: solo puede acceder a sus propias solicitudes
         // - Chambeador asignado oficialmente: puede acceder
-        // - Chambeador con propuesta enviada previamente: puede acceder
+        // - Chambeador con propuesta real enviada previamente: puede acceder
         // - Cualquier otro: BLOQUEADO
         $esCliente = $solicitud->id_cliente_usuario == $userId;
         $esTecnicoAsignado = $solicitud->id_tecnico_usuario == $userId;
@@ -91,8 +94,10 @@ class ChatController extends Controller
         $solicitud = $canal->solicitud;
         $userId = Auth::id();
         
-        $hasProposal = \App\Modules\ServicesAndProposals\Models\PropuestaCotizacion::where('id_solicitud', $solicitud->id_solicitud)
+        // ✅ FIX: Solo propuestas reales y vigentes (excluye Rechazada=3 y Expirada=6)
+        $hasProposal = PropuestaCotizacion::where('id_solicitud', $solicitud->id_solicitud)
             ->where('id_tecnico_usuario', $userId)
+            ->whereIn('id_estatus_propuesta', [1, 2, 4, 5]) // Pendiente, Aceptada, Modificada, Enviada
             ->exists();
 
         $esCliente = $solicitud->id_cliente_usuario == $userId;
@@ -122,8 +127,10 @@ class ChatController extends Controller
         $solicitud = $canal->solicitud;
         $userId = Auth::id();
         
-        $hasProposal = \App\Modules\ServicesAndProposals\Models\PropuestaCotizacion::where('id_solicitud', $solicitud->id_solicitud)
+        // ✅ FIX: Solo propuestas reales y vigentes (excluye Rechazada=3 y Expirada=6)
+        $hasProposal = PropuestaCotizacion::where('id_solicitud', $solicitud->id_solicitud)
             ->where('id_tecnico_usuario', $userId)
+            ->whereIn('id_estatus_propuesta', [1, 2, 4, 5]) // Pendiente, Aceptada, Modificada, Enviada
             ->exists();
 
         $esCliente = $solicitud->id_cliente_usuario == $userId;
