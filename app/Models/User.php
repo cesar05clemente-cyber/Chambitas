@@ -82,4 +82,16 @@ class User extends Authenticatable
             'fecha_registro' => 'datetime',
         ];
     }
+    /**
+ * Cuenta el total de mensajes no leídos para el usuario actual.
+ */
+public function mensajesNoLeidosCount()
+{
+    return \App\Models\LogMensajeria::where('is_read', false)
+        ->where('id_remitente_usuario', '!=', $this->id_usuario)
+        ->whereHas('canal.solicitud', function($query) {
+            $query->where('id_cliente_usuario', $this->id_usuario)
+                  ->orWhere('id_tecnico_usuario', $this->id_usuario);
+        })->count();
+}
 }

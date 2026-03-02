@@ -27,7 +27,7 @@
                         @endif
                         <div>
                             <div class="font-bold text-gray-900">{{ $v->nombre_completo }}</div>
-                            <div class="text-xs text-gray-500">{{ $v->email_contacto }}</div>
+                            <div class="text-xs text-gray-500">{{ $v->email }}</div>
                         </div>
                     </div>
                     <span class="bg-yellow-100 text-yellow-800 text-xs px-2 py-1 rounded font-medium">Pendiente</span>
@@ -48,7 +48,7 @@
                         
                         <!-- Try to show image preview if it's an image -->
                         @if(preg_match('/\.(jpg|jpeg|png)$/i', $v->archivo_url))
-                             <img src="{{ $v->archivo_url }}" alt="Documento"
+                            <img src="{{ $v->archivo_url }}" alt="Documento"
                             class="absolute inset-0 w-full h-full object-cover opacity-50 rounded-lg group-hover:opacity-75 transition">
                         @else
                             <div class="absolute inset-0 flex items-center justify-center opacity-20">

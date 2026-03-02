@@ -42,7 +42,7 @@
                     </svg>
                 </button>
             </div>
-            <div id="char-counter" class="text-[10px] text-gray-400 px-4 text-right">0 / 1000</div>
+            <div id="char-counter" class="text-[10px] text-gray-400 px-4 text-right">0 / 250</div>
         </form>
     </div>
 </div>
@@ -116,9 +116,8 @@
         messagesContainer.appendChild(div);
     }
 
-    // Scroll Inteligente (Corrección Fernando)
     function scrollToBottom(force = false) {
-        const threshold = 150; // Umbral de píxeles
+        const threshold = 150; 
         const isAtBottom = messagesContainer.scrollHeight - messagesContainer.scrollTop <= messagesContainer.clientHeight + threshold;
         
         if (isAtBottom || force) {
@@ -159,7 +158,7 @@
                     }
                 });
                 
-                scrollToBottom(isFirstLoad); // Force scroll on first load
+                scrollToBottom(isFirstLoad);
                 isFirstLoad = false;
             } else if (isFirstLoad) {
                 messagesContainer.innerHTML = `<div class="flex flex-col h-full items-center justify-center text-gray-400 opacity-60"><p class="text-sm">¡Di "Hola" para comenzar!</p></div>`;
@@ -192,7 +191,7 @@
             
             if (response.ok) {
                 messageInput.value = '';
-                charCounter.textContent = '0 / 1000';
+                charCounter.textContent = '0 / 250';
                 fetchNewMessages();
             }
         } catch (error) {
