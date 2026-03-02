@@ -183,9 +183,10 @@ class AuthController extends Controller
                 'action_intent' => session('google_auth_action')
             ]);
 
-            // Using stateless() to avoid InvalidStateException on local/nip.io environments
+            // Using stateless() to avoid InvalidStateException on local/ nip.io environments
             /** @var \Laravel\Socialite\Two\GoogleProvider $driver */
-            $driver = Socialite::driver('google')->stateless();
+            $driver = Socialite::driver('google');
+            $driver->stateless();
 
             if (app()->environment('local')) {
                 $driver->setHttpClient(new \GuzzleHttp\Client(['verify' => false]));
