@@ -260,14 +260,12 @@ public function resetPassword(Request $request)
         'password' => 'required|min:6|confirmed',
     ]);
 
-    // Aquí Laravel verifica el token y cambia la contraseña en la tabla credenciales_acceso
+    // Aquí Laravel verifica el token y cambia la contraseña. 
+    // El modelo User se encargará de guardarlo en la tabla correcta gracias al Mutator setPasswordAttribute.
     $status = Password::reset(
         $request->only('email', 'password', 'password_confirmation', 'token'),
         function ($user, $password) {
-            \App\Models\CredencialesAcceso::updateOrCreate(
-                ['id_usuario' => $user->id_usuario],
-                ['password_hash' => Hash::make($password)]
-            );
+            $user->forceFill(['password' => $password])->save();
         }
     );
 

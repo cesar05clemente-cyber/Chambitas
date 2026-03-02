@@ -11,6 +11,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->validateCsrfTokens(except: [
+            'auth/google/callback',
+        ]);
+
         $middleware->alias([
             'verified_chambeador' => \App\Http\Middleware\EnsureChambeadorVerified::class,
             'role' => \App\Http\Middleware\EnsureRole::class,
