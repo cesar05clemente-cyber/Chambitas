@@ -55,6 +55,55 @@ class ServiceRequestController extends Controller
     }
 
     /**
+     * Muestra el formulario para editar una solicitud existente.
+     */
+    public function edit($id)
+    {
+        $solicitud = SolicitudServicio::findOrFail($id);
+
+        // Ensure only the owner can edit
+        if ($solicitud->id_cliente_usuario !== Auth::id()) {
+            abort(403, 'No tienes permiso para editar esta solicitud.');
+        }
+
+        $categorias = CategoriaServicio::all();
+        return view('cliente.crear-solicitud', compact('categorias', 'solicitud'));
+    }
+
+    /**
+     * Actualiza la solicitud en la base de datos.
+     */
+    public function update(Request $request, $id)
+    {
+        $solicitud = SolicitudServicio::findOrFail($id);
+
+        if ($solicitud->id_cliente_usuario !== Auth::id()) {
+            abort(403, 'No tienes permiso para editar esta solicitud.');
+        }
+
+        $validated = $request->validate([
+            'titulo' => 'required|string|max:200',
+            'categoria' => 'required|exists:catalogo_servicios_oficio,id_categoria',
+            'descripcion' => 'required|string',
+            'latitud' => 'required|numeric',
+            'longitud' => 'required|numeric',
+        ]);
+
+        $solicitud->update([
+            'id_categoria_servicio' => $validated['categoria'],
+            'titulo_problema' => $validated['titulo'],
+            'descripcion_detallada' => $validated['descripcion'],
+            'coordenada_latitud' => $validated['latitud'],
+            'coordenada_longitud' => $validated['longitud'],
+            // Se asume que no cambiamos el estatus ni la fecha de creación al editar
+        ]);
+
+        \Illuminate\Support\Facades\Log::info('Solicitud Editada:', ['solicitud_id' => $id, 'cliente_id' => Auth::id()]);
+
+        return redirect()->route('cliente.mis-solicitudes')->with('success', '¡Solicitud actualizada correctamente!');
+    }
+
+    /**
      * Muestra el detalle de una solicitud específica.
      */
     public function show($id)
@@ -97,7 +146,8 @@ class ServiceRequestController extends Controller
 
             return redirect()->route('cliente.mis-solicitudes')->with('success', 'La solicitud y toda su información ha sido eliminada correctamente.');
 
-        } catch (\Exception $e) {
+        }
+        catch (\Exception $e) {
             \Illuminate\Support\Facades\DB::rollBack();
             \Illuminate\Support\Facades\Log::error('Error eliminando solicitud:', ['error' => $e->getMessage(), 'trace' => $e->getTraceAsString()]);
             return redirect()->route('cliente.mis-solicitudes')->with('error', 'Ocurrió un error al intentar eliminar la solicitud. Por favor intenta más tarde.');

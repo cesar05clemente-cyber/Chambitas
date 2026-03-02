@@ -51,18 +51,25 @@
                 </div>
 
                 <!-- Botones de Acción -->
-                <div class="flex gap-2">
-                    <a href="#"
-                        class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-1.5 px-2 rounded text-[10px] shadow-sm transition w-full inline-block text-center flex-1">
-                        Ver Detalles
-                    </a>
+                <div class="flex gap-2 w-full mt-2">
+                    <button type="button" 
+                        onclick="abrirModalDetalles('{{ $solicitud->titulo_problema }}', '{{ $solicitud->descripcion_detallada }}', '{{ $solicitud->cliente->nombre_completo }}', '{{ $solicitud->coordenada_latitud }}', '{{ $solicitud->coordenada_longitud }}', '{{ $solicitud->fecha_creacion->format('d M Y') }}', '{{ $solicitud->estatus?->nombre_estatus ?? 'Pendiente' }}', '{{ $solicitud->categoria?->nombre_servicio ?? 'Servicio' }}')"
+                        class="bg-blue-600 hover:bg-blue-700 text-white font-bold h-8 rounded text-[10px] shadow-sm transition flex-1 flex items-center justify-center whitespace-nowrap overflow-hidden">
+                        <span class="truncate">Ver Detalles</span>
+                    </button>
                     
-                    <form action="{{ route('cliente.solicitud.destroy', $solicitud->id_solicitud) }}" method="POST" onsubmit="return confirm('¿Estás seguro de que quieres eliminar esta publicación y todas sus cotizaciones? Esta acción no se puede deshacer.');" class="flex-none w-1/4">
+                    <a href="{{ route('cliente.solicitud.edit', $solicitud->id_solicitud) }}"
+                        title="Editar Solicitud"
+                        class="bg-emerald-50 hover:bg-emerald-100 text-emerald-600 border border-emerald-200 font-bold h-8 w-10 shrink-0 rounded shadow-sm transition flex items-center justify-center">
+                        <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+                    </a>
+
+                    <form action="{{ route('cliente.solicitud.destroy', $solicitud->id_solicitud) }}" method="POST" onsubmit="return confirm('¿Estás seguro de que quieres eliminar esta publicación y todas sus cotizaciones? Esta acción no se puede deshacer.');" class="shrink-0 w-10 h-8">
                         @csrf
                         @method('DELETE')
                         <button type="submit"
                             title="Eliminar Solicitud"
-                            class="bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 font-bold py-1.5 px-2 rounded text-[10px] shadow-sm transition w-full h-full flex items-center justify-center">
+                            class="bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 font-bold w-full h-full rounded shadow-sm transition flex items-center justify-center">
                             <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                         </button>
                     </form>
@@ -79,4 +86,151 @@
         @endforelse
 
     </div>
+
+    <!-- Modal de Detalles de Solicitud -->
+    <div id="modalDetalles" class="fixed inset-0 z-50 hidden bg-gray-900/60 backdrop-blur-sm overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+        <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+            <!-- Background overlay -->
+            <div class="fixed inset-0 transition-opacity" aria-hidden="true" onclick="cerrarModalDetalles()"></div>
+
+            <!-- Modal Panel -->
+            <div class="inline-block align-bottom bg-white rounded-2xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg w-full ring-1 ring-black ring-opacity-5">
+                
+                <!-- Modal Header -->
+                <div class="bg-gradient-to-r from-blue-600 to-blue-800 px-6 py-4 flex justify-between items-center">
+                    <h3 class="text-lg leading-6 font-black text-white flex items-center gap-2" id="modalTitulo">
+                        <i data-lucide="clipboard-list" class="w-5 h-5 text-blue-200"></i>
+                        <span>Detalles de la Solicitud</span>
+                    </h3>
+                    <button type="button" onclick="cerrarModalDetalles()" class="text-blue-100 hover:text-white transition-colors focus:outline-none rounded-full p-1 hover:bg-blue-700/50">
+                        <span class="sr-only">Cerrar</span>
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <!-- Modal Body -->
+                <div class="px-6 py-6 pb-8 bg-gray-50/50">
+                    <div class="space-y-6">
+                        
+                        <!-- Header Info (Categoria, Status, Fecha) -->
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 pb-4">
+                            <span id="modalCategoria" class="bg-blue-100 text-blue-800 text-xs font-black px-2.5 py-1 rounded-md">
+                                Categoría
+                            </span>
+                            <div class="flex items-center gap-3 space-x-2 text-xs text-gray-500 font-medium">
+                                <span id="modalFecha" class="flex items-center gap-1 group" title="Fecha de publicación">
+                                    <i data-lucide="calendar" class="w-3.5 h-3.5 text-gray-400 group-hover:text-blue-500 transition-colors"></i>
+                                    Fecha
+                                </span>
+                                <span id="modalEstatus" class="bg-gray-100 text-gray-700 font-bold px-2 py-0.5 rounded shadow-sm border border-gray-200">
+                                    Status
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Titulo del Problema -->
+                        <div>
+                            <h4 class="text-xl font-bold text-gray-900 mb-1" id="modalTituloProblema">Título</h4>
+                            <p class="text-sm font-medium text-gray-500 flex items-center gap-1.5 mt-2 bg-white px-3 py-2 rounded-lg border border-gray-100 shadow-sm w-fit">
+                                <i data-lucide="user" class="w-4 h-4 text-blue-500 shrink-0"></i>
+                                Publicado por: <span id="modalClienteNombre" class="text-gray-900 font-bold">Nombre</span>
+                            </p>
+                        </div>
+
+                        <!-- Descripción Detallada -->
+                        <div class="bg-white p-4 rounded-xl border border-gray-100 shadow-sm relative overflow-hidden group">
+                           <div class="absolute top-0 left-0 w-1 h-full bg-blue-500"></div>
+                            <h5 class="text-xs font-black text-gray-800 uppercase tracking-wider mb-2 flex items-center gap-1">
+                                <i data-lucide="align-left" class="w-3.5 h-3.5 text-blue-600"></i>
+                                Descripción del Trabajo
+                            </h5>
+                            <p class="text-sm text-gray-600 whitespace-pre-line leading-relaxed" id="modalDescripcion">
+                                Descripción detallada de lo que necesita el cliente...
+                            </p>
+                        </div>
+
+                        <!-- Localización -->
+                        <div class="bg-white p-4 rounded-xl border border-gray-100 shadow-sm relative overflow-hidden">
+                            <h5 class="text-xs font-black text-gray-800 uppercase tracking-wider mb-3 flex items-center gap-1">
+                                <i data-lucide="map-pin" class="w-3.5 h-3.5 text-red-500"></i>
+                                Ubicación (Aproximada)
+                            </h5>
+                            <div class="flex flex-col sm:flex-row gap-3 items-start sm:items-center bg-gray-50 p-3 rounded-lg border border-gray-100">
+                                <div class="bg-red-100 p-2.5 rounded-lg shrink-0">
+                                    <i data-lucide="map" class="w-5 h-5 text-red-600"></i>
+                                </div>
+                                <div>
+                                    <p class="text-xs text-gray-500 mb-0.5 font-medium">Coordenadas del servicio:</p>
+                                    <p class="text-sm font-bold text-gray-800 font-mono tracking-tight break-all">
+                                        Lat <span id="modalLat" class="text-blue-600">...</span> , Lng <span id="modalLng" class="text-blue-600">...</span>
+                                    </p>
+                                </div>
+                                <a href="#" id="modalMapLink" target="_blank" class="ml-auto flex items-center gap-1.5 text-xs font-bold text-blue-600 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 px-3 py-2 rounded-md transition-colors w-full sm:w-auto justify-center sm:justify-start">
+                                    Ver en mapa <i data-lucide="external-link" class="w-3 h-3"></i>
+                                </a>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+                
+                <!-- Modal Footer -->
+                <div class="bg-gray-100 px-6 py-4 flex justify-end gap-3 border-t border-gray-200">
+                    <button type="button" onclick="cerrarModalDetalles()" class="w-full sm:w-auto inline-flex justify-center items-center rounded-xl border border-gray-300 shadow-sm px-6 py-2.5 bg-white text-sm font-bold text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-all active:scale-95">
+                        Cerrar Detalles
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script para controlar el modal -->
+    <script>
+        function abrirModalDetalles(titulo, descripcion, nombreCliente, lat, lng, fecha, estatus, categoria) {
+            // Populate data
+            document.getElementById('modalTituloProblema').textContent = titulo;
+            document.getElementById('modalDescripcion').textContent = descripcion;
+            document.getElementById('modalClienteNombre').textContent = nombreCliente;
+            document.getElementById('modalLat').textContent = Number(lat).toFixed(6);
+            document.getElementById('modalLng').textContent = Number(lng).toFixed(6);
+            document.getElementById('modalFecha').innerHTML = `<i data-lucide="calendar" class="w-3.5 h-3.5 text-gray-400 group-hover:text-blue-500 transition-colors"></i> ${fecha}`;
+            document.getElementById('modalEstatus').textContent = estatus;
+            document.getElementById('modalCategoria').textContent = categoria;
+            
+            // Set Google Maps Link
+            document.getElementById('modalMapLink').href = `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
+
+            // Show Modal with animation classes
+            const modal = document.getElementById('modalDetalles');
+            modal.classList.remove('hidden');
+            
+            // Allow browser to render 'block' before changing opacity
+            requestAnimationFrame(() => {
+                modal.classList.add('opacity-100');
+            });
+
+            // Re-render lucide icons inside modal for newly injected HTML
+            lucide.createIcons();
+            
+            // Prevent body scroll
+            document.body.style.overflow = 'hidden';
+        }
+
+        function cerrarModalDetalles() {
+            const modal = document.getElementById('modalDetalles');
+            
+            // Hide Modal
+            modal.classList.add('hidden');
+            
+            // Restore body scroll
+            document.body.style.overflow = '';
+        }
+
+        // Close modal on Escape key press
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                cerrarModalDetalles();
+            }
+        });
+    </script>
 @endsection

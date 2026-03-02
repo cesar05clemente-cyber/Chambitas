@@ -24,7 +24,6 @@ Route::controller(AuthController::class)->group(function () {
     Route::get('/login', 'showLogin')->name('login');
     Route::get('/login/cliente', 'showLoginCliente')->name('login.cliente');
     Route::get('/login/chambeador', 'showLoginChambeador')->name('login.chambeador');
-    
     // SEGURIDAD: Protección contra ataques de fuerza bruta (Límite: 5 intentos por minuto)
     Route::post('/login', 'login')->middleware('throttle:5,1'); 
     
@@ -39,14 +38,15 @@ Route::controller(AuthController::class)->group(function () {
     
     Route::get('/verification', 'showVerification')->name('verification');
     Route::get('/verification/pending', function () {
-        return view('auth.verification-pending');
-    })->name('verification.pending')->middleware('auth');
+            return view('auth.verification-pending');
+        }
+        )->name('verification.pending')->middleware('auth');
 
-    Route::post('/logout', 'logout')->name('logout'); 
+        Route::post('/logout', 'logout')->name('logout');
 
-    // Google Auth
-    Route::get('/auth/google', 'redirectToGoogle')->name('auth.google');
-    Route::get('/auth/google/callback', 'handleGoogleCallback');
+        // Google Auth
+        Route::get('/auth/google', 'redirectToGoogle')->name('auth.google');
+        Route::get('/auth/google/callback', 'handleGoogleCallback');
 
     // Complete Register (Chambeador)
     Route::get('/register/chambeador/complete', 'showCompleteChambeadorRegister')->name('register.chambeador.complete');
@@ -62,20 +62,18 @@ Route::controller(AuthController::class)->group(function () {
     Route::post('password/reset', 'resetPassword')->name('password.update');
 });
 
-/*
-|--------------------------------------------------------------------------
-| Rutas Legales
-|--------------------------------------------------------------------------
-*/
+/* |-------------------------------------------------------------------------- | Rutas Legales |-------------------------------------------------------------------------- */
 Route::prefix('legal')->name('legal.')->group(function () {
     Route::get('/terminos-cliente', function () {
-        return view('legal.terminos-cliente');
-    })->name('terminos-cliente');
+            return view('legal.terminos-cliente');
+        }
+        )->name('terminos-cliente');
 
-    Route::get('/terminos-chambeador', function () {
-        return view('legal.terminos-chambeador');
-    })->name('terminos-chambeador');
-});
+        Route::get('/terminos-chambeador', function () {
+            return view('legal.terminos-chambeador');
+        }
+        )->name('terminos-chambeador');
+    });
 
 
 /*
@@ -115,6 +113,7 @@ Route::prefix('chambeador')->name('chambeador.')->middleware(['auth', 'role:cham
     // Perfil y Mensajes
     Route::get('/miperfil', 'miPerfil')->name('miperfil');
     Route::get('/miperfiledit', 'editarPerfil')->name('miperfiledit');
+    Route::get('/mensajes', fn() => redirect()->route('chambeador.chat.index'))->name('mensajes');
 
     // Chat (Contexto Chambeador) - Implementación de mejoras de scroll y límite de texto
     Route::controller(ChatController::class)->prefix('mensajes')->name('chat.')->group(function () {
@@ -145,16 +144,15 @@ Route::prefix('cliente')->name('cliente.')->middleware(['auth', 'role:cliente'])
     // Dashboard & Perfil
     Route::controller(ClienteController::class)->group(function () {
         Route::get('/dashboard', 'dashboard')->name('dashboard');
-        Route::get('/mis-solicitudes', 'misSolicitudes')->name('mis-solicitudes');
-
-        // Flujo: Contratación Directa
         Route::get('/chambitas-cercanas', 'chambitasCercanas')->name('chambitas-cercanas');
         Route::get('/chambeador/{id}', 'verPerfilChambeador')->name('chambeador-perfil');
-        Route::get('/propuesta/{chambeadorId}', 'crearPropuesta')->name('crear-propuesta');
+        Route::get('/mis-solicitudes', 'misSolicitudes')->name('mis-solicitudes');
+        Route::get('/crear-propuesta/{chambeadorId}', 'crearPropuesta')->name('crear-propuesta');
 
-        // Flujo: Gestión de Ofertas Recibidas
-        Route::get('/oferta/{solicitudId}', 'verOferta')->name('ver-oferta');
+            // Flujo: Gestión de Ofertas Recibidas
+            Route::get('/oferta/{solicitudId}', 'verOferta')->name('ver-oferta');
 
+        Route::get('/mensajes', 'mensajes')->name('mensajes');
         Route::get('/perfil', 'miPerfil')->name('miperfil');
         Route::get('/perfil/editar', 'editarPerfil')->name('editar-perfil');
     });
@@ -172,6 +170,20 @@ Route::prefix('cliente')->name('cliente.')->middleware(['auth', 'role:cliente'])
     Route::controller(ServiceRequestController::class)->group(function () {
         Route::get('/solicitud/crear', 'create')->name('solicitud.create');
         Route::post('/solicitud', 'store')->name('solicitud.store');
+        Route::get('/solicitud/{id}/editar', 'edit')->name('solicitud.edit');
+        Route::put('/solicitud/{id}', 'update')->name('solicitud.update');
         Route::delete('/solicitud/{id}', 'destroy')->name('solicitud.destroy');
     });
+});
+
+Route::get('/debug/version', function () {
+    $hasEdit = Route::has('cliente.solicitud.edit');
+    $hasUpdate = Route::has('cliente.solicitud.update');
+    $hasDestroy = Route::has('cliente.solicitud.destroy');
+    return response()->json([
+        'version' => 'VERSION_3_RESTORED_ROUTES',
+        'has_edit' => $hasEdit,
+        'has_update' => $hasUpdate,
+        'has_destroy' => $hasDestroy,
+    ]);
 });

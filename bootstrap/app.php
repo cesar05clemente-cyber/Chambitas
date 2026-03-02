@@ -11,6 +11,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+<<<<<<< HEAD
         
         /**
          * SEGURIDAD: Límite de Sesiones (Session Limiting)
@@ -22,6 +23,12 @@ return Application::configure(basePath: dirname(__DIR__))
         /**
          * TUS ALIAS EXISTENTES (Sin cambios)
          */
+=======
+        $middleware->validateCsrfTokens(except: [
+            'auth/google/callback',
+        ]);
+
+>>>>>>> 2883cf48f5a476e4175738f5efc1fe4d5a49416e
         $middleware->alias([
             'verified_chambeador' => \App\Http\Middleware\EnsureChambeadorVerified::class,
             'role' => \App\Http\Middleware\EnsureRole::class,
