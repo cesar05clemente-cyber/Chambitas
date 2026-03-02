@@ -39,12 +39,12 @@ class User extends Authenticatable
     ];
 
     /**
-     * Define el nombre de la columna de contraseña para Laravel.
-     * Al no existir en la tabla física 'usuarios_sistema', usamos uno virtual o el de la relación.
+     * Define el nombre de la columna de identificación para Laravel.
+     * Usamos 'email' como dummy ya que el password real se obtiene via getAuthPassword().
      */
     public function getAuthPasswordName()
     {
-        return 'password';
+        return 'email'; 
     }
 
     /**
@@ -55,9 +55,8 @@ class User extends Authenticatable
     {
         $password = Hash::needsRehash($value) ? Hash::make($value) : $value;
 
-        // Guardamos temporalmente en el objeto para que el sistema de reseteo vea el cambio
-        $this->attributes['password'] = $password;
-
+        // IMPORTANTE: No guardar en $this->attributes['password'] ya que la columna no existe en DB.
+        
         // Si el usuario ya existe, sincronizamos con la tabla de credenciales
         if ($this->exists) {
             CredencialesAcceso::updateOrCreate(
