@@ -1,0 +1,99 @@
+@extends('layouts.chambeador')
+
+@section('title', 'Enviar Propuesta')
+
+@section('header-title', 'Enviar Propuesta')
+
+@section('content')
+    <div class="w-full max-w-2xl mx-auto py-6">
+
+        <!-- Header -->
+        <div class="mb-8">
+            <a href="{{ route('chambeador.servicio.detalle', ['id' => $solicitud['id']]) }}"
+                class="inline-flex items-center text-gray-500 hover:text-gray-700 mb-4 transition-colors">
+                <i data-lucide="arrow-left" class="w-5 h-5 mr-1"></i>
+                Volver al detalle
+            </a>
+            <h1 class="text-gray-900 text-3xl font-black text-left leading-tight">
+                Tu propuesta para: <br>
+                <span class="text-blue-600">{{ $solicitud['titulo'] }}</span>
+            </h1>
+            <p class="text-gray-500 mt-2">Presupuesto del cliente: <span class="font-bold text-green-600">S/.
+                    {{ number_format($solicitud['presupuesto'], 2) }}</span></p>
+        </div>
+
+        <!-- Formulario -->
+        {{-- TODO: Update action to ProposalController@store --}}
+        <form action="{{ route('chambeador.propuestas') }}" method="GET"
+            class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 md:p-8 space-y-6">
+
+            <input type="hidden" name="solicitud_id" value="{{ $solicitud['id'] }}">
+
+            <!-- Costo del Servicio -->
+            <div>
+                <label class="block text-gray-800 font-bold mb-2 ml-1">Tu oferta (Precio)</label>
+                <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                        <span class="text-gray-500 font-bold">S/.</span>
+                    </div>
+                    <input type="number" name="precio" placeholder="0.00" step="0.50"
+                        class="w-full pl-12 pr-4 py-4 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition-all font-bold text-lg text-gray-900"
+                        required>
+                </div>
+            </div>
+
+            <!-- Tiempo Estimado -->
+            <div>
+                <label class="block text-gray-800 font-bold mb-2 ml-1">¿Cuánto tiempo tardarás?</label>
+                <div class="grid grid-cols-2 gap-4">
+                    <input type="number" name="tiempo_cantidad" placeholder="Ej: 2"
+                        class="w-full px-4 py-4 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition-all"
+                        required>
+                    <select name="tiempo_unidad"
+                        class="w-full px-4 py-4 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition-all appearance-none"
+                        required>
+                        <option value="horas">Horas</option>
+                        <option value="dias">Días</option>
+                        <option value="semanas">Semanas</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Descripción / Mensaje -->
+            <div>
+                <label class="block text-gray-800 font-bold mb-2 ml-1">Detalles de tu propuesta</label>
+                <textarea name="descripcion" rows="4"
+                    placeholder="Explícale al cliente por qué eres el indicado, qué incluye tu servicio, etc."
+                    class="w-full px-4 py-4 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none resize-none transition-all"
+                    required></textarea>
+            </div>
+
+            <!-- Ubicación del Servicio -->
+            <div>
+                <label class="block text-gray-800 font-bold mb-2 ml-1">Ubicación del Servicio</label>
+                <div class="w-full h-48 bg-gray-200 rounded-xl overflow-hidden relative shadow-inner">
+                    <iframe 
+                        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d15050.198357494488!2d-99.1676647!3d19.4270245!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x85d1ff35f5bd1563%3A0x6c366f0e2de02ff7!2sEl%20%C3%81ngel%20de%20la%20Independencia!5e0!3m2!1ses-419!2smx!4v1646698188151!5m2!1ses-419!2smx"
+                        width="100%" 
+                        height="100%" 
+                        style="border:0;" 
+                        allowfullscreen="" 
+                        loading="lazy">
+                    </iframe>
+                </div>
+                <p class="text-sm text-gray-500 mt-2 ml-1 flex items-center">
+                    <i data-lucide="map-pin" class="w-4 h-4 mr-1 text-blue-600"></i> 
+                    Ubicación aproximada del cliente (Simulada)
+                </p>
+
+            <!-- Botón Enviar -->
+            <div class="pt-4">
+                <button type="submit"
+                    class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-xl shadow-lg shadow-blue-500/30 transition-all transform active:scale-95 text-lg flex justify-center items-center gap-2">
+                    <span>Enviar Propuesta</span>
+                    <i data-lucide="send" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </form>
+    </div>
+@endsection

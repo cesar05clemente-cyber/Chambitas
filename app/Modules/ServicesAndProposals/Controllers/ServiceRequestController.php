@@ -1,0 +1,106 @@
+<?php
+
+namespace App\Modules\ServicesAndProposals\Controllers;
+
+use Illuminate\Http\Request;
+use App\Http\Controllers\Controller;
+use App\Modules\ServicesAndProposals\Models\SolicitudServicio;
+use App\Modules\ServicesAndProposals\Models\CategoriaServicio;
+use App\Modules\ServicesAndProposals\Models\EstatusSolicitud;
+use Illuminate\Support\Facades\Auth;
+
+class ServiceRequestController extends Controller
+{
+    /**
+     * Muestra el formulario para crear una nueva solicitud de servicio.
+     */
+    public function create()
+    {
+        $categorias = CategoriaServicio::all();
+        return view('cliente.crear-solicitud', compact('categorias'));
+    }
+
+    /**
+     * Almacena la nueva solicitud en la base de datos.
+     */
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'titulo' => 'required|string|max:200',
+            'categoria' => 'required|exists:catalogo_servicios_oficio,id_categoria',
+            'descripcion' => 'required|string',
+            'latitud' => 'required|numeric',
+            'longitud' => 'required|numeric',
+        ]);
+
+        // Buscar estatus inicial (asumimos ID 1 o buscamos por nombre 'Pendiente' o 'Abierta')
+        // Por robustez, intentamos buscar 'Pendiente', si no, usamos 1.
+        $estatus = EstatusSolicitud::where('nombre_estatus', 'LIKE', '%Pendiente%')->first();
+        $estatusId = $estatus ? $estatus->id_estatus : 1;
+
+        \Illuminate\Support\Facades\Log::info('Nueva Solicitud Creada:', ['cliente_id' => Auth::id(), 'titulo' => $validated['titulo']]);
+
+        SolicitudServicio::create([
+            'id_cliente_usuario' => Auth::id(),
+            'id_categoria_servicio' => $validated['categoria'],
+            'titulo_problema' => $validated['titulo'],
+            'descripcion_detallada' => $validated['descripcion'],
+            'coordenada_latitud' => $validated['latitud'],
+            'coordenada_longitud' => $validated['longitud'],
+            'id_estatus_solicitud' => $estatusId,
+            'fecha_creacion' => now(),
+        ]);
+
+        return redirect()->route('cliente.mis-solicitudes')->with('success', '¡Solicitud publicada correctamente!');
+    }
+
+    /**
+     * Muestra el detalle de una solicitud específica.
+     */
+    public function show($id)
+    {
+        $solicitud = SolicitudServicio::with(['cliente', 'categoria', 'estatus'])->findOrFail($id);
+        return view('cliente.detalle-solicitud', compact('solicitud'));
+    }
+
+    /**
+     * Elimina una solicitud de servicio y sus registros relacionados.
+     */
+    public function destroy($id)
+    {
+        $solicitud = SolicitudServicio::findOrFail($id);
+
+        // Ensure only the owner can delete the request
+        if ($solicitud->id_cliente_usuario !== Auth::id()) {
+            abort(403, 'No tienes permiso para eliminar esta solicitud.');
+        }
+
+        \Illuminate\Support\Facades\DB::beginTransaction();
+        try {
+            // Find related channels to delete their messages
+            $canales = \App\Models\CanalChat::where('id_solicitud', $id)->get();
+            foreach ($canales as $canal) {
+                // Delete messages in those channels
+                \App\Models\LogMensajeria::where('id_canal', $canal->id_canal)->delete();
+                $canal->delete();
+            }
+
+            // Delete proposals associated with this request
+            \App\Modules\ServicesAndProposals\Models\PropuestaCotizacion::where('id_solicitud', $id)->delete();
+
+            // Finally, delete the request
+            $solicitud->delete();
+
+            \Illuminate\Support\Facades\DB::commit();
+
+            \Illuminate\Support\Facades\Log::info('Solicitud Eliminada:', ['solicitud_id' => $id, 'cliente_id' => Auth::id()]);
+
+            return redirect()->route('cliente.mis-solicitudes')->with('success', 'La solicitud y toda su información ha sido eliminada correctamente.');
+
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\DB::rollBack();
+            \Illuminate\Support\Facades\Log::error('Error eliminando solicitud:', ['error' => $e->getMessage(), 'trace' => $e->getTraceAsString()]);
+            return redirect()->route('cliente.mis-solicitudes')->with('error', 'Ocurrió un error al intentar eliminar la solicitud. Por favor intenta más tarde.');
+        }
+    }
+}

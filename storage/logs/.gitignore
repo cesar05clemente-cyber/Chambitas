@@ -1,0 +1,10 @@
+/vendor
+/node_modules
+/public/storage
+/storage/*.key
+/config/google.php
+.env
+.env.backup
+.phpunit.result.cache
+docker-compose.override.yml
+user.sql
