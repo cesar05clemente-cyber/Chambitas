@@ -29,6 +29,21 @@ class ChambeadorController extends Controller
         return view('chambeador.detalle-servicio');
     }
 
+    public function resetProfile()
+{
+    $user = Auth::user();
+    $user->update([
+        'nombre' => null,
+        'apellidos' => null,
+        'telefono' => null,
+        'biografia' => null,
+        'ubicacion' => null,
+        // Agrega aquí cualquier otro campo que quieras vaciar
+    ]);
+
+    return back()->with('success', 'Perfil vaciado. Ahora puedes rellenarlo manualmente.');
+}
+
     public function propuestas()
     {
         return view('chambeador.propuestas');

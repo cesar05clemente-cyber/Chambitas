@@ -71,7 +71,7 @@
                         <h3 class="text-2xl font-black text-gray-900">0</h3>
                     </div>
                 </div>
-                <a href="{{ route('cliente.mensajes') }}"
+                <a href="{{ route('cliente.chat.index') }}"
                     class="text-sm font-bold text-green-600 hover:underline flex items-center gap-1">
                     Ir a mensajes <i data-lucide="arrow-right" class="w-4 h-4"></i>
                 </a>

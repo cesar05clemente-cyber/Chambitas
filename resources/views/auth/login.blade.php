@@ -100,7 +100,7 @@
                     @enderror
 
                     <!-- Forgot Password -->
-                    <a href="#"
+                    <a href="{{ route('password.request') }}"
                         class="text-sm font-bold text-gray-800 underline underline-offset-4 hover:text-black transition">
                         Olvide mi contraseña
                     </a>

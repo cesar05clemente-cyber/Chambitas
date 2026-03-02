@@ -2,59 +2,96 @@
 
 @section('content')
 <div class="container mx-auto px-4 py-8">
-    <h1 class="text-2xl font-bold mb-6">Mis Mensajes</h1>
+    <h1 class="text-2xl font-bold mb-6 text-gray-800">Mis Mensajes</h1>
 
-    <div class="bg-white shadow rounded-lg overflow-hidden">
+    <div class="bg-white shadow-lg rounded-2xl overflow-hidden border border-gray-100">
         @if($chats->count() > 0)
-            <ul class="divide-y divide-gray-200">
+            <ul class="divide-y divide-gray-100">
                 @foreach($chats as $chat)
+                    @php
+                        // 1. Definir prefijos y IDs básicos
+                        $prefix = request()->is('chambeador*') ? 'chambeador.chat.' : 'cliente.chat.';
+                        $userId = Auth::id();
+                        $esCliente = $userId == $chat->solicitud->id_cliente_usuario;
+                        
+                        // 2. LÓGICA INTELIGENTE PARA EL OTRO USUARIO
+                        // Intentamos primero con la relación directa de la solicitud
+                        $otroUsuario = $esCliente ? $chat->solicitud->tecnico : $chat->solicitud->cliente;
+
+                        // 3. SI EL TÉCNICO ES NULO (Etapa de negociación), buscamos al remitente del mensaje
+                        if ($esCliente && !$otroUsuario && $chat->mensajes->isNotEmpty()) {
+                            // Buscamos el primer mensaje que no sea nuestro para saber con quién hablamos
+                            $msgAjeno = $chat->mensajes->firstWhere('id_remitente_usuario', '!=', $userId);
+                            if ($msgAjeno) {
+                                $otroUsuario = $msgAjeno->remitente;
+                            }
+                        }
+
+                        $ultimoMensaje = $chat->mensajes->first();
+                    @endphp
                     <li>
-                        @php
-                            $prefix = request()->is('chambeador*') ? 'chambeador.chat.' : 'cliente.chat.';
-                        @endphp
-                        <a href="{{ route($prefix . 'show', $chat->id_canal) }}" class="block hover:bg-gray-50 transition duration-150 ease-in-out">
-                            <div class="px-4 py-4 sm:px-6">
-                                <div class="flex items-center justify-between">
-                                    <p class="text-sm font-medium text-blue-600 truncate">
-                                        {{ $chat->solicitud->titulo_problema ?? 'Solicitud #' . $chat->id_solicitud }}
-                                    </p>
-                                    <div class="ml-2 flex-shrink-0 flex">
-                                        <p class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
-                                            Activo
-                                        </p>
+                        <a href="{{ route($prefix . 'show', $chat->id_canal) }}" class="block hover:bg-blue-50/50 transition duration-150 ease-in-out">
+                            <div class="px-4 py-5 sm:px-6 flex items-center gap-4">
+                                
+                                <div class="relative flex-shrink-0">
+                                    <div class="w-14 h-14 rounded-full bg-blue-600 flex items-center justify-center text-white font-bold text-xl shadow-sm overflow-hidden border-2 border-white">
+                                        @if($otroUsuario && $otroUsuario->avatar)
+                                            <img src="{{ $otroUsuario->avatar }}" alt="Avatar" class="w-full h-full object-cover">
+                                        @else
+                                            {{ strtoupper(substr($otroUsuario->nombre_completo ?? '?', 0, 1)) }}
+                                        @endif
                                     </div>
+                                    <div class="absolute bottom-0.5 right-0.5 w-3.5 h-3.5 bg-green-500 border-2 border-white rounded-full shadow-sm"></div>
                                 </div>
-                                <div class="mt-2 sm:flex sm:justify-between">
-                                    <div class="sm:flex">
-                                        <p class="flex items-center text-sm text-gray-500">
-                                            @if($chat->mensajes->isNotEmpty())
-                                                {{ Str::limit($chat->mensajes->first()->cuerpo_mensaje, 50) }}
-                                            @else
-                                                <span class="italic text-gray-400">Sin mensajes aún</span>
-                                            @endif
+
+                                <div class="flex-1 min-w-0">
+                                    <div class="flex items-center justify-between mb-1">
+                                        <p class="text-base font-bold text-gray-900 truncate">
+                                            {{ $otroUsuario->nombre_completo ?? 'Chambeador interesado' }}
                                         </p>
-                                    </div>
-                                    <div class="mt-2 flex items-center text-sm text-gray-500 sm:mt-0">
-                                        <svg class="flex-shrink-0 mr-1.5 h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-                                            <path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd" />
-                                        </svg>
-                                        <p>
-                                            @if($chat->mensajes->isNotEmpty())
-                                                {{ $chat->mensajes->first()->timestamp_envio->diffForHumans() }}
+                                        <p class="text-xs text-gray-400 font-medium">
+                                            @if($ultimoMensaje)
+                                                {{ $ultimoMensaje->timestamp_envio->diffForHumans() }}
                                             @else
                                                 {{ $chat->fecha_creacion->diffForHumans() }}
                                             @endif
                                         </p>
                                     </div>
+
+                                    <p class="text-[10px] font-extrabold text-blue-500 uppercase tracking-tighter mb-1">
+                                        Servicio: {{ $chat->solicitud->titulo_problema ?? 'Solicitud #' . $chat->id_solicitud }}
+                                    </p>
+
+                                    <div class="flex items-center justify-between">
+                                        <p class="text-sm truncate pr-4 {{ $ultimoMensaje && !$ultimoMensaje->is_read && $ultimoMensaje->id_remitente_usuario != $userId ? 'text-gray-900 font-bold' : 'text-gray-500' }}">
+                                            @if($ultimoMensaje)
+                                                <span class="opacity-60">{{ $ultimoMensaje->id_remitente_usuario == $userId ? 'Tú: ' : '' }}</span>
+                                                {{ $ultimoMensaje->cuerpo_mensaje }}
+                                            @else
+                                                <span class="italic text-gray-400">Sin mensajes aún... ¡Saluda!</span>
+                                            @endif
+                                        </p>
+
+                                        @if($ultimoMensaje && !$ultimoMensaje->is_read && $ultimoMensaje->id_remitente_usuario != $userId)
+                                            <div class="ml-2 w-3 h-3 bg-blue-600 rounded-full flex-shrink-0 animate-pulse"></div>
+                                        @endif
+                                    </div>
                                 </div>
+
                             </div>
                         </a>
                     </li>
                 @endforeach
             </ul>
         @else
-            <div class="p-6 text-center text-gray-500">
-                No tienes conversaciones activas.
+            <div class="p-12 text-center">
+                <div class="bg-gray-50 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4 border border-gray-100">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                    </svg>
+                </div>
+                <p class="text-gray-500 font-semibold text-lg">No hay nada por aquí</p>
+                <p class="text-sm text-gray-400 mt-1">Cuando inicies una conversación, aparecerá en esta lista.</p>
             </div>
         @endif
     </div>

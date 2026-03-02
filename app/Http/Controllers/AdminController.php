@@ -25,7 +25,7 @@ class AdminController extends Controller
             ->where('validacion_identidad_kyc.id_estatus_validacion', 1) // Pendiente
             ->select(
                 'usuarios_sistema.nombre_completo',
-                'usuarios_sistema.email_contacto',
+                'usuarios_sistema.email',
                 'usuarios_sistema.avatar',
                 'validacion_identidad_kyc.id_verificacion',
                 'validacion_identidad_kyc.documento_tipo',
