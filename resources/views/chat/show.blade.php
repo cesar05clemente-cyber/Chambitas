@@ -5,8 +5,18 @@
     <div class="bg-white shadow px-4 py-3 flex items-center justify-between z-10">
         <div class="flex items-center">
             @php
+                $userId = Auth::id();
                 $prefix = request()->is('chambeador*') ? 'chambeador.chat.' : 'cliente.chat.';
                 $urlPrefix = request()->is('chambeador*') ? 'chambeador/mensajes' : 'cliente/chat';
+                
+                // Determinamos quién es la otra persona en la conversación
+                $esCliente = $userId == $canal->solicitud->id_cliente_usuario;
+                $otroUsuario = $esCliente ? $canal->solicitud->tecnico : $canal->solicitud->cliente;
+                
+                if ($esCliente && !$otroUsuario) {
+                    $propuesta = $canal->solicitud->propuestas->first();
+                    $otroUsuario = $propuesta ? $propuesta->tecnico : null;
+                }
             @endphp
             <a href="{{ route($prefix . 'index') }}" class="mr-4 text-gray-500 hover:text-gray-700">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -15,11 +25,12 @@
             </a>
             <div>
                 <h2 class="text-lg font-bold text-gray-800">
-                    {{ $canal->solicitud->titulo_problema ?? 'Solicitud #' . $canal->solicitud->id_solicitud }}
+                    {{ $otroUsuario->nombre_completo ?? 'Chambeador interesado' }}
                 </h2>
                 <span class="text-xs text-green-600 font-semibold">En línea</span>
             </div>
         </div>
+        <span class="text-[10px] text-gray-400 font-bold uppercase">{{ $canal->solicitud->titulo_problema }}</span>
     </div>
 
     <div id="messages-container" class="flex-1 overflow-y-auto p-4 space-y-4 bg-gray-50">
@@ -50,7 +61,7 @@
 @push('scripts')
 <script>
     const canalId = "{{ $canal->id_canal }}";
-    const currentUserId = "{{ Auth::id() }}";
+    const currentUserId = "{{ Auth::id() }}"; // ID del usuario logueado en esta sesión
     const messagesContainer = document.getElementById('messages-container');
     const chatForm = document.getElementById('chat-form');
     const messageInput = document.getElementById('message-input');
@@ -60,7 +71,7 @@
     let isFirstLoad = true;
     let isFetching = false;
 
-    // Actualizar contador de caracteres (Corrección Fernando)
+    // ACTUALIZAR CONTADOR DE CARACTERES
     messageInput.addEventListener('input', () => {
         const length = messageInput.value.length;
         charCounter.textContent = `${length} / 250`;
@@ -68,22 +79,28 @@
         else charCounter.className = 'text-[10px] text-gray-400 px-4 text-right';
     });
 
+    // FUNCIÓN DE PERSPECTIVA: DECIDE SI EL MENSAJE VA A LA DERECHA O IZQUIERDA
     function appendMessage(msg) {
+        // Comparamos el remitente del mensaje con el usuario logueado
         const isMyMessage = String(msg.id_remitente_usuario) === String(currentUserId);
+        
         const div = document.createElement('div');
         div.id = `msg-${msg.id_mensaje}`;
         div.className = `flex flex-col mb-2 ${isMyMessage ? 'items-end' : 'items-start'}`;
         
+        // Solo mostramos nombre si es de la otra persona
         if (!isMyMessage && msg.remitente) {
             const nameSpan = document.createElement('span');
-            nameSpan.className = 'text-[10px] text-gray-500 ml-2 mb-0.5';
+            nameSpan.className = 'text-[10px] text-gray-500 ml-2 mb-0.5 font-bold uppercase';
             nameSpan.textContent = msg.remitente.nombre_completo.split(' ')[0];
             div.appendChild(nameSpan);
         }
 
         const bubble = document.createElement('div');
         bubble.className = `max-w-[80%] rounded-2xl px-4 py-2 shadow-sm relative text-sm ${
-            isMyMessage ? 'bg-blue-600 text-white rounded-br-none' : 'bg-white text-gray-800 border border-gray-200 rounded-bl-none'
+            isMyMessage 
+            ? 'bg-blue-600 text-white rounded-br-none' // Derecha - Azul (Yo)
+            : 'bg-white text-gray-800 border border-gray-200 rounded-bl-none' // Izquierda - Blanco (Otro)
         }`;
         
         const text = document.createElement('p');
@@ -100,6 +117,7 @@
 
         infoDiv.appendChild(time);
 
+        // Lógica de palomitas de visto
         if (isMyMessage) {
             const statusSpan = document.createElement('span');
             statusSpan.id = `status-${msg.id_mensaje}`;
@@ -119,7 +137,6 @@
     function scrollToBottom(force = false) {
         const threshold = 150; 
         const isAtBottom = messagesContainer.scrollHeight - messagesContainer.scrollTop <= messagesContainer.clientHeight + threshold;
-        
         if (isAtBottom || force) {
             messagesContainer.scrollTop = messagesContainer.scrollHeight;
         }
@@ -128,11 +145,11 @@
     async function fetchNewMessages() {
         if (isFetching) return;
         isFetching = true;
-
         try {
             const response = await fetch(`{{ url($urlPrefix) }}/${canalId}/fetch?last_id=${lastMessageId}`);
             const data = await response.json();
             
+            // Actualizar palomitas si el otro leyó
             if (data.read_messages && data.read_messages.length > 0) {
                 data.read_messages.forEach(id => {
                     const statusSpan = document.getElementById(`status-${id}`);
@@ -147,63 +164,44 @@
             }
 
             if (data.mensajes.length > 0) {
-                if (isFirstLoad) {
-                    messagesContainer.innerHTML = '';
-                }
-
+                if (isFirstLoad) messagesContainer.innerHTML = '';
                 data.mensajes.forEach(msg => {
                     if (msg.id_mensaje > lastMessageId) {
                         appendMessage(msg);
                         lastMessageId = msg.id_mensaje;
                     }
                 });
-                
                 scrollToBottom(isFirstLoad);
                 isFirstLoad = false;
             } else if (isFirstLoad) {
                 messagesContainer.innerHTML = `<div class="flex flex-col h-full items-center justify-center text-gray-400 opacity-60"><p class="text-sm">¡Di "Hola" para comenzar!</p></div>`;
                 isFirstLoad = false;
             }
-        } catch (error) {
-            console.error('Error fetching messages:', error);
-        } finally {
-            isFetching = false;
-        }
+        } catch (error) { console.error(error); } finally { isFetching = false; }
     }
 
     chatForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         const text = messageInput.value.trim();
         if (!text) return;
-
         const submitBtn = document.getElementById('submit-btn');
         submitBtn.disabled = true;
-
         try {
             const response = await fetch(`{{ url($urlPrefix) }}/${canalId}/send`, {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': '{{ csrf_token() }}'
-                },
+                headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
                 body: JSON.stringify({ mensaje: text })
             });
-            
             if (response.ok) {
                 messageInput.value = '';
                 charCounter.textContent = '0 / 250';
                 fetchNewMessages();
             }
-        } catch (error) {
-            console.error('Error sending message:', error);
-        } finally {
-            submitBtn.disabled = false;
-            messageInput.focus();
-        }
+        } catch (error) { console.error(error); } finally { submitBtn.disabled = false; messageInput.focus(); }
     });
 
-    fetchNewMessages();
     setInterval(fetchNewMessages, 3000);
+    fetchNewMessages();
 </script>
 @endpush
 @endsection
