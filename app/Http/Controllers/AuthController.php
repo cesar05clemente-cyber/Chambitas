@@ -244,9 +244,10 @@ public function resetPassword(Request $request)
     $status = Password::reset(
         $request->only('email', 'password', 'password_confirmation', 'token'),
         function ($user, $password) {
-            $user->credenciales->update([
-                'password_hash' => Hash::make($password)
-            ]);
+            \App\Models\CredencialesAcceso::updateOrCreate(
+                ['id_usuario' => $user->id_usuario],
+                ['password_hash' => Hash::make($password)]
+            );
         }
     );
 
