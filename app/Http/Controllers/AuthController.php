@@ -80,6 +80,7 @@ class AuthController extends Controller
     // --- VACIAR REGISTROS DE PERFIL PARA RE-LLENADO ---
     public function resetProfile()
     {
+        /** @var \App\Models\User|null $user */
         $user = Auth::user();
         
         if ($user) {
@@ -161,7 +162,10 @@ class AuthController extends Controller
         session(['google_auth_role' => $role, 'google_auth_action' => $action]);
 
         $driver = Socialite::driver('google');
-        if ($action === 'register') { $driver->with(['prompt' => 'select_account consent']); }
+        if ($action === 'register') { 
+            /** @var \Laravel\Socialite\Two\GoogleProvider $driver */
+            $driver->with(['prompt' => 'select_account consent']); 
+        }
         session()->save(); 
         return $driver->redirect();
     }
@@ -169,6 +173,7 @@ class AuthController extends Controller
     public function handleGoogleCallback()
     {
         try {
+<<<<<<< HEAD
             Log::info('Google Auth Callback Received', [
                 'session_id' => session()->getId(),
                 'role_intent' => session('google_auth_role'),
@@ -184,6 +189,11 @@ class AuthController extends Controller
             }
 
             $googleUser = $driver->user();
+=======
+            /** @var \Laravel\Socialite\Two\GoogleProvider $driver */
+            $driver = Socialite::driver('google');
+            $googleUser = $driver->stateless()->user();
+>>>>>>> 7ceac8dceb042f4e5a4406940bfcfc5f9add7201
             
             // Búsqueda por la nueva columna: email
             $user = User::where('google_id', $googleUser->getId())
@@ -227,7 +237,7 @@ class AuthController extends Controller
             }
         } catch (\Exception $e) {
             Log::error('Google Auth Failed: ' . $e->getMessage());
-            return redirect()->route('login')->with('error', 'Error al iniciar sesión con Google.');
+            return redirect()->route('login')->withErrors(['email' => 'Error al iniciar sesión con Google.']);
         }
     }
 
@@ -258,9 +268,10 @@ public function resetPassword(Request $request)
     $status = Password::reset(
         $request->only('email', 'password', 'password_confirmation', 'token'),
         function ($user, $password) {
-            $user->credenciales->update([
-                'password_hash' => Hash::make($password)
-            ]);
+            \App\Models\CredencialesAcceso::updateOrCreate(
+                ['id_usuario' => $user->id_usuario],
+                ['password_hash' => Hash::make($password)]
+            );
         }
     );
 
