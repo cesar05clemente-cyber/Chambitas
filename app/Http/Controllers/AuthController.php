@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use App\Services\FirebaseService;
 use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Str;
 
 /**
  * @method \Laravel\Socialite\Two\AbstractProvider stateless()
@@ -45,14 +46,12 @@ class AuthController extends Controller
     {
         $request->validate(['email' => 'required|email']);
 
-        // Ahora buscamos por la columna estándar: email
         $user = User::where('email', $request->email)->first();
 
         if (!$user) {
             return back()->withErrors(['email' => 'No encontramos un usuario con ese correo electrónico.']);
         }
 
-        // Al usar 'email', Laravel gestiona el token automáticamente en password_reset_tokens
         $status = Password::sendResetLink($request->only('email'));
 
         return $status === Password::RESET_LINK_SENT
@@ -60,18 +59,70 @@ class AuthController extends Controller
             : back()->withErrors(['email' => __($status)]);
     }
 
-    // --- AUTENTICACIÓN TRADICIONAL ---
+    public function showResetForm(Request $request, $token = null)
+    {
+        return view('auth.reset-password')->with(
+            ['token' => $token, 'email' => $request->email]
+        );
+    }
+
+    public function resetPassword(Request $request)
+    {
+        $request->validate([
+            'token' => 'required',
+            'email' => 'required|email',
+            'password' => 'required|min:6|confirmed',
+        ]);
+
+        // Aquí Laravel verifica el token y cambia la contraseña. 
+        $status = Password::reset(
+            $request->only('email', 'password', 'password_confirmation', 'token'),
+            function ($user, $password) {
+                // Actualizamos la tabla de credenciales manualmente
+                \App\Models\CredencialesAcceso::updateOrCreate(
+                    ['id_usuario' => $user->id_usuario],
+                    ['password_hash' => Hash::make($password)]
+                );
+                
+                // Forzamos el remember_token si Laravel intenta guardarlo
+                $user->setRememberToken(Str::random(60));
+                $user->save();
+            }
+        );
+
+        if ($status === Password::PASSWORD_RESET) {
+            $user = User::where('email', $request->email)->first();
+            if ($user && $user->id_rol == 3) {
+                return redirect()->route('login.cliente')->with('status', __($status));
+            }
+            return redirect()->route('login.chambeador')->with('status', __($status));
+        }
+
+        return back()->withErrors(['email' => [__($status)]]);
+    }
+
+    // --- AUTENTICACIÓN TRADICIONAL CORREGIDA ---
 
     public function login(Request $request)
     {
-        $credentials = $request->validate([
+        $request->validate([
             'email' => 'required|email',
             'password' => 'required',
         ]);
 
-        if (Auth::attempt($credentials)) {
-            $request->session()->regenerate();
-            return $this->redirectBasedOnRole(Auth::user());
+        // 1. Buscamos al usuario por email
+        $user = User::where('email', $request->email)->first();
+
+        if ($user) {
+            // 2. Buscamos su contraseña en la tabla relacional
+            $credencial = CredencialesAcceso::where('id_usuario', $user->id_usuario)->first();
+
+            // 3. Verificamos el hash manualmente
+            if ($credencial && Hash::check($request->password, $credencial->password_hash)) {
+                Auth::login($user); // Logueo forzado exitoso
+                $request->session()->regenerate();
+                return $this->redirectBasedOnRole($user);
+            }
         }
 
         return back()->withErrors(['email' => 'Las credenciales no coinciden con nuestros registros.']);
@@ -80,7 +131,6 @@ class AuthController extends Controller
     // --- VACIAR REGISTROS DE PERFIL PARA RE-LLENADO ---
     public function resetProfile()
     {
-        /** @var \App\Models\User|null $user */
         $user = Auth::user();
         
         if ($user) {
@@ -101,7 +151,6 @@ class AuthController extends Controller
 
         $validated = $request->validate([
             'nombre_completo' => 'required|string|max:255',
-            // CORRECCIÓN: ahora apunta a la columna 'email'
             'email' => 'required|email|unique:usuarios_sistema,email', 
             'password' => 'required|min:6|confirmed',
             'role' => 'required|in:cliente,chambeador',
@@ -114,7 +163,7 @@ class AuthController extends Controller
         try {
             $user = User::create([
                 'nombre_completo' => $validated['nombre_completo'],
-                'email' => $validated['email'], // Usando columna email
+                'email' => $validated['email'],
                 'telefono_movil' => $validated['telefono'] ?? null,
                 'id_rol' => $roleMap[$validated['role']],
                 'fecha_registro' => now(),
@@ -152,7 +201,7 @@ class AuthController extends Controller
         return redirect()->route('login');
     }
 
-    // --- GOOGLE AUTH ---
+    // --- GOOGLE AUTH CORREGIDO ---
 
     public function redirectToGoogle(Request $request)
     {
@@ -161,9 +210,11 @@ class AuthController extends Controller
         $action = $request->input('action', 'login');
         session(['google_auth_role' => $role, 'google_auth_action' => $action]);
 
-        $driver = Socialite::driver('google');
+        /** @var \Laravel\Socialite\Two\GoogleProvider $driver */
+        // Aplicamos stateless desde el inicio para evitar problemas de sesión 419 en producción
+        $driver = Socialite::driver('google')->stateless();
+        
         if ($action === 'register') { 
-            /** @var \Laravel\Socialite\Two\GoogleProvider $driver */
             $driver->with(['prompt' => 'select_account consent']); 
         }
         session()->save(); 
@@ -179,7 +230,6 @@ class AuthController extends Controller
                 'action_intent' => session('google_auth_action')
             ]);
 
-            // Using stateless() to avoid InvalidStateException on local/ nip.io environments
             /** @var \Laravel\Socialite\Two\GoogleProvider $driver */
             $driver = Socialite::driver('google');
             $driver->stateless();
@@ -190,7 +240,6 @@ class AuthController extends Controller
 
             $googleUser = $driver->user();
             
-            // Búsqueda por la nueva columna: email
             /** @var \App\Models\User|null $user */
             $user = User::where('google_id', $googleUser->getId())
                         ->orWhere('email', $googleUser->getEmail())
@@ -221,7 +270,7 @@ class AuthController extends Controller
                 }
                 $newUser = User::create([
                     'nombre_completo' => $googleUser->getName(),
-                    'email' => $googleUser->getEmail(), // Usando columna email
+                    'email' => $googleUser->getEmail(), 
                     'google_id' => $googleUser->getId(),
                     'avatar' => $googleUser->getAvatar(),
                     'id_rol' => 3, 
@@ -243,43 +292,6 @@ class AuthController extends Controller
         $googleUser = (object) session('google_auth_user');
         return view('auth.complete-register', ['googleUser' => $googleUser]);
     }
-    // Muestra el formulario para escribir la nueva contraseña
-public function showResetForm(Request $request, $token = null)
-{
-    return view('auth.reset-password')->with(
-        ['token' => $token, 'email' => $request->email]
-    );
-}
-
-// Procesa el cambio de contraseña
-public function resetPassword(Request $request)
-{
-    $request->validate([
-        'token' => 'required',
-        'email' => 'required|email',
-        'password' => 'required|min:6|confirmed',
-    ]);
-
-    // Aquí Laravel verifica el token y cambia la contraseña. 
-    // El modelo User se encargará de guardarlo en la tabla correcta gracias al Mutator setPasswordAttribute.
-    $status = Password::reset(
-        $request->only('email', 'password', 'password_confirmation', 'token'),
-        function ($user, $password) {
-            $user->forceFill(['password' => $password])->save();
-        }
-    );
-
-    if ($status === Password::PASSWORD_RESET) {
-        /** @var \App\Models\User|null $user */
-        $user = User::where('email', $request->email)->first();
-        if ($user && $user->id_rol == 3) {
-            return redirect()->route('login.cliente')->with('status', __($status));
-        }
-        return redirect()->route('login.chambeador')->with('status', __($status));
-    }
-
-    return back()->withErrors(['email' => [__($status)]]);
-}
 
     public function completeChambeadorRegister(Request $request)
     {
@@ -302,7 +314,7 @@ public function resetPassword(Request $request)
             } else {
                 $user = User::create([
                     'nombre_completo' => $googleUser->name, 
-                    'email' => $googleUser->email, // Usando columna email
+                    'email' => $googleUser->email, 
                     'telefono_movil' => $validated['telefono'], 
                     'google_id' => $googleUser->id,
                     'avatar' => $googleUser->avatar, 
