@@ -1,5 +1,14 @@
 @extends('layouts.guest')
 
+@php
+    // BUSTER CACHE - Eliminaremos esto después de confirmar
+    try {
+        \Illuminate\Support\Facades\Artisan::call('optimize:clear');
+        \Log::info('Caches cleared directly from login view!');
+    } catch (\Exception $e) {
+        // Ignorar
+    }
+@endphp
 @section('title', 'Iniciar Sesión - Chambitas')
 
 @push('styles')
