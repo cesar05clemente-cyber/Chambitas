@@ -74,21 +74,26 @@ class AuthController extends Controller
             'password' => 'required|min:6|confirmed',
         ]);
 
-        // Aquí Laravel verifica el token y cambia la contraseña. 
-        $status = Password::reset(
-            $request->only('email', 'password', 'password_confirmation', 'token'),
-            function ($user, $password) {
-                // Actualizamos la tabla de credenciales manualmente
-                \App\Models\CredencialesAcceso::updateOrCreate(
-                    ['id_usuario' => $user->id_usuario],
-                    ['password_hash' => Hash::make($password)]
-                );
-                
-                // Forzamos el remember_token si Laravel intenta guardarlo
-                $user->setRememberToken(Str::random(60));
-                $user->save();
-            }
-        );
+        try {
+            // Aquí Laravel verifica el token y cambia la contraseña. 
+            $status = Password::reset(
+                $request->only('email', 'password', 'password_confirmation', 'token'),
+                function ($user, $password) {
+                    /** @var \App\Models\User $user */
+                    // Actualizamos la tabla de credenciales manualmente
+                    \App\Models\CredencialesAcceso::query()->updateOrCreate(
+                        ['id_usuario' => $user->id_usuario],
+                        ['password_hash' => Hash::make($password)]
+                    );
+                    
+                    // Forzamos el remember_token si Laravel intenta guardarlo
+                    $user->setRememberToken(Str::random(60));
+                    $user->save();
+                }
+            );
+        } catch (\Exception $e) {
+            return back()->withErrors(['email' => 'Error 500: ' . $e->getMessage() . ' [' . $e->getLine() . ']']);
+        }
 
         if ($status === Password::PASSWORD_RESET) {
             $user = User::where('email', $request->email)->first();
@@ -105,27 +110,32 @@ class AuthController extends Controller
 
     public function login(Request $request)
     {
-        $request->validate([
-            'email' => 'required|email',
-            'password' => 'required',
-        ]);
+        try {
+            $request->validate([
+                'email' => 'required|email',
+                'password' => 'required',
+            ]);
 
-        // 1. Buscamos al usuario por email
-        $user = User::where('email', $request->email)->first();
+            // 1. Buscamos al usuario por email
+            /** @var \App\Models\User|null $user */
+            $user = User::query()->where('email', $request->email)->first();
 
-        if ($user) {
-            // 2. Buscamos su contraseña en la tabla relacional
-            $credencial = CredencialesAcceso::where('id_usuario', $user->id_usuario)->first();
+            if ($user) {
+                // 2. Buscamos su contraseña en la tabla relacional
+                $credencial = CredencialesAcceso::query()->where('id_usuario', $user->id_usuario)->first();
 
-            // 3. Verificamos el hash manualmente
-            if ($credencial && Hash::check($request->password, $credencial->password_hash)) {
-                Auth::login($user); // Logueo forzado exitoso
-                $request->session()->regenerate();
-                return $this->redirectBasedOnRole($user);
+                // 3. Verificamos el hash manualmente
+                if ($credencial && Hash::check($request->password, $credencial->password_hash)) {
+                    Auth::login($user); // Logueo forzado exitoso
+                    $request->session()->regenerate();
+                    return $this->redirectBasedOnRole($user);
+                }
             }
-        }
 
-        return back()->withErrors(['email' => 'Las credenciales no coinciden con nuestros registros.']);
+            return back()->withErrors(['email' => 'Las credenciales no coinciden con nuestros registros.']);
+        } catch (\Exception $e) {
+            return back()->withErrors(['email' => 'Error 500 Server: ' . $e->getMessage() . ' LINEA: ' . $e->getLine()]);
+        }
     }
 
     // --- VACIAR REGISTROS DE PERFIL PARA RE-LLENADO ---
@@ -161,7 +171,8 @@ class AuthController extends Controller
 
         DB::beginTransaction();
         try {
-            $user = User::create([
+            /** @var \App\Models\User $user */
+            $user = User::query()->create([
                 'nombre_completo' => $validated['nombre_completo'],
                 'email' => $validated['email'],
                 'telefono_movil' => $validated['telefono'] ?? null,
@@ -169,7 +180,7 @@ class AuthController extends Controller
                 'fecha_registro' => now(),
             ]);
 
-            CredencialesAcceso::create([
+            CredencialesAcceso::query()->create([
                 'id_usuario' => $user->id_usuario,
                 'password_hash' => Hash::make($validated['password']),
             ]);
@@ -241,7 +252,7 @@ class AuthController extends Controller
             $googleUser = $driver->user();
             
             /** @var \App\Models\User|null $user */
-            $user = User::where('google_id', $googleUser->getId())
+            $user = User::query()->where('google_id', $googleUser->getId())
                         ->orWhere('email', $googleUser->getEmail())
                         ->first();
             
@@ -268,7 +279,8 @@ class AuthController extends Controller
                     session(['google_auth_user' => ['id' => $googleUser->getId(), 'name' => $googleUser->getName(), 'email' => $googleUser->getEmail(), 'avatar' => $googleUser->getAvatar()]]);
                     return redirect()->route('register.chambeador.complete');
                 }
-                $newUser = User::create([
+                /** @var \App\Models\User $newUser */
+                $newUser = User::query()->create([
                     'nombre_completo' => $googleUser->getName(),
                     'email' => $googleUser->getEmail(), 
                     'google_id' => $googleUser->getId(),
@@ -305,14 +317,16 @@ class AuthController extends Controller
 
         DB::beginTransaction();
         try {
+            /** @var \App\Models\User|null $user */
             $user = session()->has('google_auth_existing_user_id') 
-                ? User::lockForUpdate()->find(session('google_auth_existing_user_id')) 
+                ? User::query()->lockForUpdate()->find(session('google_auth_existing_user_id')) 
                 : null;
 
             if ($user) {
                 $user->update(['telefono_movil' => $validated['telefono'], 'id_rol' => 2]);
             } else {
-                $user = User::create([
+                /** @var \App\Models\User $user */
+                $user = User::query()->create([
                     'nombre_completo' => $googleUser->name, 
                     'email' => $googleUser->email, 
                     'telefono_movil' => $validated['telefono'], 
