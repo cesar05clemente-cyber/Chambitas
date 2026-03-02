@@ -171,3 +171,7 @@ Route::prefix('cliente')->name('cliente.')->middleware(['auth', 'role:cliente'])
         Route::delete('/solicitud/{id}', 'destroy')->name('solicitud.destroy');
     });
 });
+
+Route::get('/debug/version', function () {
+    return 'Git Commit: ' . shell_exec('git log -1 --format=oneline');
+});
