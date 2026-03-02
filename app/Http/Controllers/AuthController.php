@@ -69,13 +69,9 @@ class AuthController extends Controller
             'password' => 'required',
         ]);
 
-        // Buscamos por la columna corregida: email
-        /** @var \App\Models\User|null $user */
-        $user = User::where('email', $credentials['email'])->first();
-
-        if ($user && Hash::check($credentials['password'], $user->credenciales?->password_hash)) {
-            Auth::login($user);
-            return $this->redirectBasedOnRole($user);
+        if (Auth::attempt($credentials)) {
+            $request->session()->regenerate();
+            return $this->redirectBasedOnRole(Auth::user());
         }
 
         return back()->withErrors(['email' => 'Las credenciales no coinciden con nuestros registros.']);
