@@ -13,31 +13,23 @@ class ChatController extends Controller
 {
     /**
      * Muestra la lista de chats activos.
-     * Corregido: Los orWhere ahora están agrupados correctamente para evitar
-     * que se filtren chats de otros usuarios.
      */
     public function index()
     {
         $userId = Auth::id();
         
         $chats = CanalChat::whereHas('solicitud', function ($query) use ($userId) {
-            // ✅ FIX: Agrupamos todas las condiciones OR dentro de un closure
-            // para que el SQL genere paréntesis y no contamine la query global
             $query->where(function($q) use ($userId) {
-                // 1. El usuario es el cliente de la solicitud
                 $q->where('id_cliente_usuario', $userId)
-                // 2. O el usuario es el técnico ya asignado oficialmente
-                ->orWhere('id_tecnico_usuario', $userId)
-                // 3. O el usuario tiene una propuesta enviada para esa solicitud
-                ->orWhereHas('propuestas', function($q2) use ($userId) {
-                    $q2->where('id_tecnico_usuario', $userId);
-                });
+                  ->orWhere('id_tecnico_usuario', $userId)
+                  ->orWhereHas('propuestas', function($q2) use ($userId) {
+                      $q2->where('id_tecnico_usuario', $userId);
+                  });
             });
         })
         ->with([
             'solicitud.cliente', 
             'solicitud.tecnico', 
-            // Cargamos el último mensaje y su remitente para el nombre dinámico
             'mensajes' => function($q) {
                 $q->latest('timestamp_envio')->with('remitente')->take(1);
             }
@@ -52,7 +44,11 @@ class ChatController extends Controller
 
     /**
      * Inicia un chat o redirige al existente.
-     * Crea una propuesta automática si el Chambeador inicia el chat.
+     * 
+     * SEGURIDAD CORREGIDA: 
+     * - Ya NO se crean propuestas automáticas.
+     * - Un Chambeador solo puede iniciar chat si YA envió una propuesta real.
+     * - Un Cliente solo puede iniciar chat en sus propias solicitudes.
      */
     public function iniciarChat($idSolicitud)
     {
@@ -60,25 +56,22 @@ class ChatController extends Controller
         $userId = Auth::id();
         $userRole = Auth::user()->id_rol;
 
+        // ✅ FIX: Verificamos si ya existe una propuesta REAL (no la creamos automáticamente)
         $hasProposal = \App\Modules\ServicesAndProposals\Models\PropuestaCotizacion::where('id_solicitud', $idSolicitud)
             ->where('id_tecnico_usuario', $userId)
             ->exists();
 
-        // Si es Chambeador (Rol 2) y no tiene propuesta, creamos una para permitir el chat
-        if (!$hasProposal && $userRole == 2 && $solicitud->id_cliente_usuario != $userId) {
-            \App\Modules\ServicesAndProposals\Models\PropuestaCotizacion::create([
-                'id_solicitud' => $idSolicitud,
-                'id_tecnico_usuario' => $userId,
-                'monto_presupuestado' => 0, 
-                'id_estatus_propuesta' => 1, 
-                'comentario_propuesta' => 'Iniciando chat de negociación'
-            ]);
-            $hasProposal = true;
-        }
+        // ✅ FIX: Reglas de acceso estrictas:
+        // - Cliente: solo puede acceder a sus propias solicitudes
+        // - Chambeador asignado oficialmente: puede acceder
+        // - Chambeador con propuesta enviada previamente: puede acceder
+        // - Cualquier otro: BLOQUEADO
+        $esCliente = $solicitud->id_cliente_usuario == $userId;
+        $esTecnicoAsignado = $solicitud->id_tecnico_usuario == $userId;
+        $esChambeadorConPropuesta = ($userRole == 2) && $hasProposal;
 
-        // Verificación de seguridad para acceder al canal
-        if ($solicitud->id_cliente_usuario != $userId && $solicitud->id_tecnico_usuario != $userId && !$hasProposal) {
-            abort(403, 'No tienes permiso para acceder a este chat.');
+        if (!$esCliente && !$esTecnicoAsignado && !$esChambeadorConPropuesta) {
+            abort(403, 'No tienes permiso para acceder a este chat. Debes enviar una propuesta primero.');
         }
 
         $canal = CanalChat::firstOrCreate(['id_solicitud' => $idSolicitud]);
@@ -102,11 +95,14 @@ class ChatController extends Controller
             ->where('id_tecnico_usuario', $userId)
             ->exists();
 
-        if ($solicitud->id_cliente_usuario != $userId && $solicitud->id_tecnico_usuario != $userId && !$hasProposal) {
+        $esCliente = $solicitud->id_cliente_usuario == $userId;
+        $esTecnicoAsignado = $solicitud->id_tecnico_usuario == $userId;
+        $esChambeadorConPropuesta = (Auth::user()->id_rol == 2) && $hasProposal;
+
+        if (!$esCliente && !$esTecnicoAsignado && !$esChambeadorConPropuesta) {
             abort(403, 'No tienes permiso para ver este chat.');
         }
 
-        // Marcar como leído lo que no es nuestro
         LogMensajeria::where('id_canal', $idCanal)
             ->where('id_remitente_usuario', '!=', $userId)
             ->where('is_read', false)
@@ -130,7 +126,11 @@ class ChatController extends Controller
             ->where('id_tecnico_usuario', $userId)
             ->exists();
 
-        if ($solicitud->id_cliente_usuario != $userId && $solicitud->id_tecnico_usuario != $userId && !$hasProposal) {
+        $esCliente = $solicitud->id_cliente_usuario == $userId;
+        $esTecnicoAsignado = $solicitud->id_tecnico_usuario == $userId;
+        $esChambeadorConPropuesta = (Auth::user()->id_rol == 2) && $hasProposal;
+
+        if (!$esCliente && !$esTecnicoAsignado && !$esChambeadorConPropuesta) {
             return response()->json(['error' => 'Unauthorized'], 403);
         }
 
