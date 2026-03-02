@@ -166,6 +166,8 @@ Route::prefix('cliente')->name('cliente.')->middleware(['auth', 'role:cliente'])
     Route::controller(ServiceRequestController::class)->group(function () {
         Route::get('/solicitud/crear', 'create')->name('solicitud.create');
         Route::post('/solicitud', 'store')->name('solicitud.store');
+        Route::get('/solicitud/{id}/editar', 'edit')->name('solicitud.edit');
+        Route::put('/solicitud/{id}', 'update')->name('solicitud.update');
         Route::delete('/solicitud/{id}', 'destroy')->name('solicitud.destroy');
     });
 });
