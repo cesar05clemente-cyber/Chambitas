@@ -13,6 +13,9 @@ use Illuminate\Support\Facades\Log;
 use App\Services\FirebaseService;
 use Illuminate\Support\Facades\Password;
 
+/**
+ * @method \Laravel\Socialite\Two\AbstractProvider stateless()
+ */
 class AuthController extends Controller
 {
     protected $firebaseService;
@@ -67,6 +70,7 @@ class AuthController extends Controller
         ]);
 
         // Buscamos por la columna corregida: email
+        /** @var \App\Models\User|null $user */
         $user = User::where('email', $credentials['email'])->first();
 
         if ($user && Hash::check($credentials['password'], $user->credenciales?->password_hash)) {
@@ -173,7 +177,6 @@ class AuthController extends Controller
     public function handleGoogleCallback()
     {
         try {
-<<<<<<< HEAD
             Log::info('Google Auth Callback Received', [
                 'session_id' => session()->getId(),
                 'role_intent' => session('google_auth_role'),
@@ -189,13 +192,9 @@ class AuthController extends Controller
             }
 
             $googleUser = $driver->user();
-=======
-            /** @var \Laravel\Socialite\Two\GoogleProvider $driver */
-            $driver = Socialite::driver('google');
-            $googleUser = $driver->stateless()->user();
->>>>>>> 7ceac8dceb042f4e5a4406940bfcfc5f9add7201
             
             // Búsqueda por la nueva columna: email
+            /** @var \App\Models\User|null $user */
             $user = User::where('google_id', $googleUser->getId())
                         ->orWhere('email', $googleUser->getEmail())
                         ->first();
@@ -276,6 +275,7 @@ public function resetPassword(Request $request)
     );
 
     if ($status === Password::PASSWORD_RESET) {
+        /** @var \App\Models\User|null $user */
         $user = User::where('email', $request->email)->first();
         if ($user && $user->id_rol == 3) {
             return redirect()->route('login.cliente')->with('status', __($status));
