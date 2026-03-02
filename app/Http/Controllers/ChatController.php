@@ -12,21 +12,24 @@ use Illuminate\Support\Facades\DB;
 class ChatController extends Controller
 {
     /**
-     * Muestra la lista de chats activos del usuario.
-     * Optimizada para identificar al remitente real.
+     * Muestra la lista de chats activos.
      */
     public function index()
     {
         $userId = Auth::id();
         
         $chats = CanalChat::whereHas('solicitud', function ($query) use ($userId) {
-            $query->where('id_cliente_usuario', $userId)
-                  ->orWhere('id_tecnico_usuario', $userId);
+            $query->where(function($q) use ($userId) {
+                $q->where('id_cliente_usuario', $userId)
+                  ->orWhere('id_tecnico_usuario', $userId)
+                  ->orWhereHas('propuestas', function($q2) use ($userId) {
+                      $q2->where('id_tecnico_usuario', $userId);
+                  });
+            });
         })
         ->with([
             'solicitud.cliente', 
             'solicitud.tecnico', 
-            // Cargamos el último mensaje con su remitente para la lista
             'mensajes' => function($q) {
                 $q->latest('timestamp_envio')->with('remitente')->take(1);
             }
@@ -41,7 +44,11 @@ class ChatController extends Controller
 
     /**
      * Inicia un chat o redirige al existente.
-     * Mantiene tu lógica de creación automática de propuestas.
+     * 
+     * SEGURIDAD CORREGIDA: 
+     * - Ya NO se crean propuestas automáticas.
+     * - Un Chambeador solo puede iniciar chat si YA envió una propuesta real.
+     * - Un Cliente solo puede iniciar chat en sus propias solicitudes.
      */
     public function iniciarChat($idSolicitud)
     {
@@ -49,24 +56,22 @@ class ChatController extends Controller
         $userId = Auth::id();
         $userRole = Auth::user()->id_rol;
 
+        // ✅ FIX: Verificamos si ya existe una propuesta REAL (no la creamos automáticamente)
         $hasProposal = \App\Modules\ServicesAndProposals\Models\PropuestaCotizacion::where('id_solicitud', $idSolicitud)
             ->where('id_tecnico_usuario', $userId)
             ->exists();
 
-        // Lógica para Chambeadores (Rol 2) sin propuesta previa
-        if (!$hasProposal && $userRole == 2 && $solicitud->id_cliente_usuario != $userId) {
-            \App\Modules\ServicesAndProposals\Models\PropuestaCotizacion::create([
-                'id_solicitud' => $idSolicitud,
-                'id_tecnico_usuario' => $userId,
-                'monto_presupuestado' => 0, 
-                'id_estatus_propuesta' => 1, 
-                'comentario_propuesta' => 'Iniciando chat de negociación'
-            ]);
-            $hasProposal = true;
-        }
+        // ✅ FIX: Reglas de acceso estrictas:
+        // - Cliente: solo puede acceder a sus propias solicitudes
+        // - Chambeador asignado oficialmente: puede acceder
+        // - Chambeador con propuesta enviada previamente: puede acceder
+        // - Cualquier otro: BLOQUEADO
+        $esCliente = $solicitud->id_cliente_usuario == $userId;
+        $esTecnicoAsignado = $solicitud->id_tecnico_usuario == $userId;
+        $esChambeadorConPropuesta = ($userRole == 2) && $hasProposal;
 
-        if ($solicitud->id_cliente_usuario != $userId && $solicitud->id_tecnico_usuario != $userId && !$hasProposal) {
-            abort(403, 'No tienes permiso para acceder a este chat.');
+        if (!$esCliente && !$esTecnicoAsignado && !$esChambeadorConPropuesta) {
+            abort(403, 'No tienes permiso para acceder a este chat. Debes enviar una propuesta primero.');
         }
 
         $canal = CanalChat::firstOrCreate(['id_solicitud' => $idSolicitud]);
@@ -78,24 +83,28 @@ class ChatController extends Controller
     }
 
     /**
-     * Muestra la ventana de chat específica y marca como leído.
+     * Muestra la ventana de chat y marca mensajes como leídos.
      */
     public function show($idCanal)
     {
         $canal = CanalChat::with(['solicitud', 'mensajes.remitente'])->findOrFail($idCanal);
         $solicitud = $canal->solicitud;
+        $userId = Auth::id();
         
         $hasProposal = \App\Modules\ServicesAndProposals\Models\PropuestaCotizacion::where('id_solicitud', $solicitud->id_solicitud)
-            ->where('id_tecnico_usuario', Auth::id())
+            ->where('id_tecnico_usuario', $userId)
             ->exists();
 
-        if ($solicitud->id_cliente_usuario != Auth::id() && $solicitud->id_tecnico_usuario != Auth::id() && !$hasProposal) {
+        $esCliente = $solicitud->id_cliente_usuario == $userId;
+        $esTecnicoAsignado = $solicitud->id_tecnico_usuario == $userId;
+        $esChambeadorConPropuesta = (Auth::user()->id_rol == 2) && $hasProposal;
+
+        if (!$esCliente && !$esTecnicoAsignado && !$esChambeadorConPropuesta) {
             abort(403, 'No tienes permiso para ver este chat.');
         }
 
-        // Marcar mensajes ajenos como leídos
         LogMensajeria::where('id_canal', $idCanal)
-            ->where('id_remitente_usuario', '!=', Auth::id())
+            ->where('id_remitente_usuario', '!=', $userId)
             ->where('is_read', false)
             ->update(['is_read' => true]);
 
@@ -103,7 +112,7 @@ class ChatController extends Controller
     }
 
     /**
-     * API: Envía un mensaje nuevo (AJAX).
+     * API: Envía un mensaje nuevo vía AJAX.
      */
     public function sendMessage(Request $request, $idCanal)
     {
@@ -111,18 +120,23 @@ class ChatController extends Controller
 
         $canal = CanalChat::findOrFail($idCanal);
         $solicitud = $canal->solicitud;
+        $userId = Auth::id();
         
         $hasProposal = \App\Modules\ServicesAndProposals\Models\PropuestaCotizacion::where('id_solicitud', $solicitud->id_solicitud)
-            ->where('id_tecnico_usuario', Auth::id())
+            ->where('id_tecnico_usuario', $userId)
             ->exists();
 
-        if ($solicitud->id_cliente_usuario != Auth::id() && $solicitud->id_tecnico_usuario != Auth::id() && !$hasProposal) {
+        $esCliente = $solicitud->id_cliente_usuario == $userId;
+        $esTecnicoAsignado = $solicitud->id_tecnico_usuario == $userId;
+        $esChambeadorConPropuesta = (Auth::user()->id_rol == 2) && $hasProposal;
+
+        if (!$esCliente && !$esTecnicoAsignado && !$esChambeadorConPropuesta) {
             return response()->json(['error' => 'Unauthorized'], 403);
         }
 
         $mensaje = LogMensajeria::create([
             'id_canal' => $idCanal,
-            'id_remitente_usuario' => Auth::id(),
+            'id_remitente_usuario' => $userId,
             'cuerpo_mensaje' => $request->mensaje,
             'timestamp_envio' => now(),
         ]);
@@ -133,11 +147,12 @@ class ChatController extends Controller
     }
 
     /**
-     * API: Obtiene mensajes nuevos (Polling).
+     * API: Polling de mensajes nuevos.
      */
     public function fetchMessages(Request $request, $idCanal)
     {
         $lastId = $request->query('last_id', 0);
+        $userId = Auth::id();
         
         $mensajes = LogMensajeria::where('id_canal', $idCanal)
             ->where('id_mensaje', '>', $lastId)
@@ -147,12 +162,12 @@ class ChatController extends Controller
 
         LogMensajeria::where('id_canal', $idCanal)
             ->where('id_mensaje', '>', $lastId)
-            ->where('id_remitente_usuario', '!=', Auth::id())
+            ->where('id_remitente_usuario', '!=', $userId)
             ->where('is_read', false)
             ->update(['is_read' => true]);
 
         $readMessagesByOther = LogMensajeria::where('id_canal', $idCanal)
-            ->where('id_remitente_usuario', Auth::id())
+            ->where('id_remitente_usuario', $userId)
             ->where('is_read', true)
             ->pluck('id_mensaje');
 
