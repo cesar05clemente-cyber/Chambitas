@@ -13,20 +13,25 @@ class ChatController extends Controller
 {
     /**
      * Muestra la lista de chats activos.
-     * Corregido: Ahora el Chambeador ve el chat si tiene una propuesta enviada.
+     * Corregido: Los orWhere ahora están agrupados correctamente para evitar
+     * que se filtren chats de otros usuarios.
      */
     public function index()
     {
         $userId = Auth::id();
         
         $chats = CanalChat::whereHas('solicitud', function ($query) use ($userId) {
-            // 1. El usuario es el cliente de la solicitud
-            $query->where('id_cliente_usuario', $userId)
-            // 2. O el usuario es el técnico ya asignado oficialmente
-            ->orWhere('id_tecnico_usuario', $userId)
-            // 3. O el usuario tiene una propuesta enviada para esa solicitud
-            ->orWhereHas('propuestas', function($q) use ($userId) {
-                $q->where('id_tecnico_usuario', $userId);
+            // ✅ FIX: Agrupamos todas las condiciones OR dentro de un closure
+            // para que el SQL genere paréntesis y no contamine la query global
+            $query->where(function($q) use ($userId) {
+                // 1. El usuario es el cliente de la solicitud
+                $q->where('id_cliente_usuario', $userId)
+                // 2. O el usuario es el técnico ya asignado oficialmente
+                ->orWhere('id_tecnico_usuario', $userId)
+                // 3. O el usuario tiene una propuesta enviada para esa solicitud
+                ->orWhereHas('propuestas', function($q2) use ($userId) {
+                    $q2->where('id_tecnico_usuario', $userId);
+                });
             });
         })
         ->with([
