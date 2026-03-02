@@ -46,9 +46,10 @@
                     <!-- Full Name -->
                     <div class="md:col-span-2">
                         <label class="block text-yellow-900 font-bold ml-1 mb-1 text-sm">Nombre completo</label>
-                        <input type="text" name="nombre_completo" value="{{ old('nombre_completo') }}" required
+                        <input type="text" name="nombre_completo" id="nombre_completo" value="{{ old('nombre_completo') }}" required
                             class="w-full px-4 py-3 bg-white rounded-xl border-none focus:ring-2 focus:ring-blue-600 outline-none shadow-sm text-gray-900 @error('nombre_completo') ring-2 ring-red-500 @enderror"
-                            placeholder="Tu nombre completo">
+                            placeholder="Ej: Juan Pérez">
+                        <p id="nombre-error" class="text-red-600 text-xs mt-1 ml-1 font-semibold hidden"></p>
                         @error('nombre_completo')
                             <p class="text-red-500 text-xs mt-1 ml-1">{{ $message }}</p>
                         @enderror
@@ -207,17 +208,47 @@
     </div>
 
     <script>
+        // ── Validación de nombre: mínimo 2 palabras de 3+ letras ──────────────
+        function validarNombreCompleto(input, errorId) {
+            const val   = input.value.trim();
+            const words = val.split(/\s+/).filter(w => /[a-záéíóúünA-ZÁÉÍÓÚÜÑ]{3,}/u.test(w));
+            const errorEl = document.getElementById(errorId);
+
+            if (words.length < 2) {
+                errorEl.textContent = 'Escribe tu nombre completo (mínimo 2 palabras con al menos 3 letras cada una). Ej: Juan Pérez';
+                errorEl.classList.remove('hidden');
+                input.classList.add('ring-2', 'ring-red-500');
+                input.focus();
+                input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                return false;
+            }
+
+            errorEl.classList.add('hidden');
+            input.classList.remove('ring-2', 'ring-red-500');
+            return true;
+        }
+
+        document.querySelector('form').addEventListener('submit', function(e) {
+            const input = document.getElementById('nombre_completo');
+            if (!validarNombreCompleto(input, 'nombre-error')) {
+                e.preventDefault();
+            }
+        });
+
+        document.getElementById('nombre_completo').addEventListener('input', function() {
+            document.getElementById('nombre-error').classList.add('hidden');
+            this.classList.remove('ring-2', 'ring-red-500');
+        });
+        // ──────────────────────────────────────────────────────────────────────
+
         function togglePassword(inputId, iconId) {
             const input = document.getElementById(inputId);
             const icon = document.getElementById(iconId);
-            
-            if (input.type === "password") {
-                input.type = "text";
-                // Optionally change icon to 'eye-off'
+            if (input.type === 'password') {
+                input.type = 'text';
                 icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />';
             } else {
-                input.type = "password";
-                // Revert icon
+                input.type = 'password';
                 icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />';
             }
         }
@@ -229,7 +260,6 @@
                 e.preventDefault();
                 alert('Debes aceptar los Términos y Condiciones para continuar.');
                 termsCheckbox.focus();
-                // Highlight checkbox area
                 termsCheckbox.classList.add('ring-4', 'ring-red-500');
                 setTimeout(() => termsCheckbox.classList.remove('ring-4', 'ring-red-500'), 2000);
             }

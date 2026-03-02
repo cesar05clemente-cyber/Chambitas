@@ -79,6 +79,28 @@
                         const icon = document.getElementById('categoria-icon');
                         
                         let isOpen = false;
+                        let highlightedIndex = -1;
+
+                        function getVisibleItems() {
+                            return Array.from(listItems).filter(item => !item.classList.contains('hidden'));
+                        }
+
+                        function setHighlight(index) {
+                            const visible = getVisibleItems();
+                            visible.forEach(item => item.classList.remove('bg-blue-100'));
+                            highlightedIndex = index;
+                            if (index >= 0 && index < visible.length) {
+                                visible[index].classList.add('bg-blue-100');
+                                visible[index].scrollIntoView({ block: 'nearest' });
+                            }
+                        }
+
+                        function selectItem(item) {
+                            hiddenInput.value = item.getAttribute('data-value');
+                            searchInput.value = item.textContent.trim();
+                            toggleDropdown(false);
+                            hiddenInput.dispatchEvent(new Event('change', { bubbles: true }));
+                        }
 
                         function toggleDropdown(forceState) {
                             isOpen = forceState !== undefined ? forceState : !isOpen;
@@ -86,11 +108,12 @@
                             if (isOpen) {
                                 dropdown.classList.remove('hidden');
                                 icon.style.transform = 'rotate(180deg)';
-                                // Optionally clear styling or show all when opening
                                 filterList(searchInput.value);
                             } else {
                                 dropdown.classList.add('hidden');
                                 icon.style.transform = 'rotate(0deg)';
+                                highlightedIndex = -1;
+                                getVisibleItems().forEach(item => item.classList.remove('bg-blue-100'));
                             }
                         }
 
@@ -124,23 +147,40 @@
                         searchInput.addEventListener('input', (e) => {
                             toggleDropdown(true);
                             filterList(e.target.value);
-                            // Clear hidden input if they start typing to ensure they pick a valid option
                             hiddenInput.value = '';
+                            highlightedIndex = -1;
                         });
 
-                            // Select Option
-                        listItems.forEach(item => {
-                            item.addEventListener('click', () => {
-                                const val = item.getAttribute('data-value');
-                                const text = item.textContent.trim();
-                                
-                                hiddenInput.value = val;
-                                searchInput.value = text;
-                                toggleDropdown(false);
+                        // ─── KEYBOARD NAVIGATION ───────────────────────────────────────
+                        searchInput.addEventListener('keydown', (e) => {
+                            const visible = getVisibleItems();
 
-                                // Trigger change event for the form observer
-                                hiddenInput.dispatchEvent(new Event('change', { bubbles: true }));
-                            });
+                            if (e.key === 'ArrowDown') {
+                                e.preventDefault();
+                                if (!isOpen) toggleDropdown(true);
+                                setHighlight(Math.min(highlightedIndex + 1, visible.length - 1));
+                            } else if (e.key === 'ArrowUp') {
+                                e.preventDefault();
+                                setHighlight(Math.max(highlightedIndex - 1, 0));
+                            } else if (e.key === 'Enter') {
+                                e.preventDefault(); // evita que el form se envíe
+                                if (!isOpen) {
+                                    toggleDropdown(true);
+                                    return;
+                                }
+                                // Selecciona el ítem resaltado; si no hay, el primero visible
+                                const target = highlightedIndex >= 0 ? visible[highlightedIndex] : visible[0];
+                                if (target) selectItem(target);
+                            } else if (e.key === 'Escape') {
+                                toggleDropdown(false);
+                                searchInput.blur();
+                            }
+                        });
+                        // ───────────────────────────────────────────────────────────────
+
+                        // Select Option (click)
+                        listItems.forEach(item => {
+                            item.addEventListener('click', () => selectItem(item));
                         });
 
                         // Close when clicking outside
@@ -148,11 +188,9 @@
                             if (!container.contains(e.target)) {
                                 toggleDropdown(false);
                                 
-                                // If they clicked outside without a valid selection, clear or revert
                                 if (!hiddenInput.value) {
                                     searchInput.value = '';
                                 } else {
-                                    // Reset input to matched name if clicked out
                                     const selectedItem = document.querySelector(`#categoria-list li[data-value="${hiddenInput.value}"]`);
                                     if(selectedItem) {
                                         searchInput.value = selectedItem.textContent.trim();

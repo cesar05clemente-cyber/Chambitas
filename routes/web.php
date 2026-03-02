@@ -9,12 +9,8 @@ use App\Http\Controllers\ChatController;
 use App\Modules\ServicesAndProposals\Controllers\ServiceRequestController;
 use App\Modules\ServicesAndProposals\Controllers\ProposalController;
 
-/*
-|--------------------------------------------------------------------------
-| Rutas Públicas & Autenticación
-|--------------------------------------------------------------------------
-*/
-Route::get('/', [AuthController::class, 'showWelcome'])->name('welcome');
+/* |-------------------------------------------------------------------------- | Rutas Públicas & Autenticación |-------------------------------------------------------------------------- */
+Route::get('/', [AuthController::class , 'showWelcome'])->name('welcome');
 Route::get('/quiero-ser-chambeador', function () {
     return view('auth.landing-chambeador');
 })->name('landing.chambeador');
@@ -25,17 +21,17 @@ Route::controller(AuthController::class)->group(function () {
     Route::get('/login/cliente', 'showLoginCliente')->name('login.cliente');
     Route::get('/login/chambeador', 'showLoginChambeador')->name('login.chambeador');
     // SEGURIDAD: Protección contra ataques de fuerza bruta (Límite: 5 intentos por minuto)
-    Route::post('/login', 'login')->middleware('throttle:5,1'); 
-    
+    Route::post('/login', 'login')->middleware('throttle:5,1');
+
     // FUNCIONALIDAD: Recuperación de contraseña (Utiliza la columna estándar 'email')
     Route::get('password/reset', 'showLinkRequestForm')->name('password.request');
     Route::post('password/email', 'sendResetLinkEmail')->name('password.email');
 
     Route::get('/createcount', 'showRegister')->name('createcount');
-    Route::get('/register/cliente', 'showRegisterCliente')->name('register.cliente'); 
-    Route::get('/register/chambeador', 'showRegisterChambeador')->name('register.chambeador'); 
-    Route::post('/register', 'register')->name('register'); 
-    
+    Route::get('/register/cliente', 'showRegisterCliente')->name('register.cliente');
+    Route::get('/register/chambeador', 'showRegisterChambeador')->name('register.chambeador');
+    Route::post('/register', 'register')->name('register');
+
     Route::get('/verification', 'showVerification')->name('verification');
     Route::get('/verification/pending', function () {
             return view('auth.verification-pending');
@@ -48,19 +44,18 @@ Route::controller(AuthController::class)->group(function () {
         Route::get('/auth/google', 'redirectToGoogle')->name('auth.google');
         Route::get('/auth/google/callback', 'handleGoogleCallback');
 
-    // Complete Register (Chambeador)
-    Route::get('/register/chambeador/complete', 'showCompleteChambeadorRegister')->name('register.chambeador.complete');
-    Route::post('/register/chambeador/complete', 'completeChambeadorRegister')->name('register.chambeador.complete.store');
+        // Complete Register (Chambeador)
+        Route::get('/register/chambeador/complete', 'showCompleteChambeadorRegister')->name('register.chambeador.complete');
+        Route::post('/register/chambeador/complete', 'completeChambeadorRegister')->name('register.chambeador.complete.store');
 
-    // VACIAR PERFIL: Para volver a rellenar datos a mano (Personal Oscar)
-    Route::post('/perfil/reset', 'resetProfile')->name('perfil.reset')->middleware('auth');
+        // VACIAR PERFIL: Para volver a rellenar datos a mano (Personal Oscar)
+        Route::post('/perfil/reset', 'resetProfile')->name('perfil.reset')->middleware('auth');
 
-    // ESTA ES LA RUTA QUE FALTA (La que pide el error):
-    Route::get('password/reset/{token}', 'showResetForm')->name('password.reset');
-    
-    // Y esta es la que procesará el cambio de contraseña:
-    Route::post('password/reset', 'resetPassword')->name('password.update');
-});
+        // ESTA ES LA RUTA QUE FALTA (La que pide el error):
+        Route::get('password/reset/{token}', 'showResetForm')->name('password.reset');
+
+        // Y esta es la que procesará el cambio de contraseña:
+        Route::post('password/reset', 'resetPassword')->name('password.update');    });
 
 /* |-------------------------------------------------------------------------- | Rutas Legales |-------------------------------------------------------------------------- */
 Route::prefix('legal')->name('legal.')->group(function () {
@@ -76,11 +71,7 @@ Route::prefix('legal')->name('legal.')->group(function () {
     });
 
 
-/*
-|--------------------------------------------------------------------------
-| Rutas Administrador
-|--------------------------------------------------------------------------
-*/
+/* |-------------------------------------------------------------------------- | Rutas Administrador |-------------------------------------------------------------------------- */
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->controller(AdminController::class)->group(function () {
     Route::get('/dashboard', 'dashboard')->name('dashboard');
     Route::get('/users', 'users')->name('users');
@@ -92,11 +83,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->cont
 });
 
 
-/*
-|--------------------------------------------------------------------------
-| Rutas Chambeador
-|--------------------------------------------------------------------------
-*/
+/* |-------------------------------------------------------------------------- | Rutas Chambeador |-------------------------------------------------------------------------- */
 Route::prefix('chambeador')->name('chambeador.')->middleware(['auth', 'role:chambeador', 'verified_chambeador'])->controller(ChambeadorController::class)->group(function () {
     Route::get('/dashboard', 'dashboard')->name('dashboard');
 
@@ -116,72 +103,73 @@ Route::prefix('chambeador')->name('chambeador.')->middleware(['auth', 'role:cham
 
     // Chat (Contexto Chambeador) - Implementación de mejoras de scroll y límite de texto
     Route::controller(ChatController::class)->prefix('mensajes')->name('chat.')->group(function () {
-        Route::get('/', 'index')->name('index');
-        Route::get('/iniciar/{idSolicitud}', 'iniciarChat')->name('iniciar');
-        Route::get('/{idCanal}', 'show')->name('show');
-        Route::post('/{idCanal}/send', 'sendMessage')->name('send');
-        Route::get('/{idCanal}/fetch', 'fetchMessages')->name('fetch');
-    });
+            Route::get('/', 'index')->name('index');
+            Route::get('/iniciar/{idSolicitud}', 'iniciarChat')->name('iniciar');
+            Route::get('/{idCanal}', 'show')->name('show');
+            Route::post('/{idCanal}/send', 'sendMessage')->name('send');
+            Route::get('/{idCanal}/fetch', 'fetchMessages')->name('fetch');
+        }
+        );
 
-    // Módulo Premium
-    Route::controller(\App\Http\Controllers\PremiumController::class)->name('premium.')->prefix('premium')->group(function () {
-        Route::get('/planes', 'index')->name('planes');
-        Route::get('/checkout', 'checkout')->name('checkout');
-        Route::post('/process', 'processPayment')->name('process');
-        Route::get('/success', 'success')->name('success');
-    });
-});
+        // Módulo Premium
+        Route::controller(\App\Http\Controllers\PremiumController::class)->name('premium.')->prefix('premium')->group(function () {
+            Route::get('/planes', 'index')->name('planes');
+            Route::get('/checkout', 'checkout')->name('checkout');
+            Route::post('/process', 'processPayment')->name('process');
+            Route::get('/success', 'success')->name('success');
+        }
+        );    });
 
 
-/*
-|--------------------------------------------------------------------------
-| Rutas Cliente
-|--------------------------------------------------------------------------
-*/
+/* |-------------------------------------------------------------------------- | Rutas Cliente |-------------------------------------------------------------------------- */
 Route::prefix('cliente')->name('cliente.')->middleware(['auth', 'role:cliente'])->group(function () {
 
     // Dashboard & Perfil
     Route::controller(ClienteController::class)->group(function () {
-        Route::get('/dashboard', 'dashboard')->name('dashboard');
-        Route::get('/chambitas-cercanas', 'chambitasCercanas')->name('chambitas-cercanas');
-        Route::get('/chambeador/{id}', 'verPerfilChambeador')->name('chambeador-perfil');
-        Route::get('/mis-solicitudes', 'misSolicitudes')->name('mis-solicitudes');
+            Route::get('/dashboard', 'dashboard')->name('dashboard');
+            Route::get('/chambitas-cercanas', 'chambitasCercanas')->name('chambitas-cercanas');
+            Route::get('/chambeador/{id}', 'verPerfilChambeador')->name('chambeador-perfil');
+            Route::get('/mis-solicitudes', 'misSolicitudes')->name('mis-solicitudes');
 
             // Flujo: Gestión de Ofertas Recibidas
             Route::get('/oferta/{solicitudId}', 'verOferta')->name('ver-oferta');
 
-        Route::get('/mensajes', 'mensajes')->name('mensajes');
-        Route::get('/perfil', 'miPerfil')->name('miperfil');
-        Route::get('/perfil/editar', 'editarPerfil')->name('editar-perfil');
-    });
+            Route::get('/mensajes', 'mensajes')->name('mensajes');
+            Route::get('/perfil', 'miPerfil')->name('miperfil');
+            Route::get('/perfil/editar', 'editarPerfil')->name('editar-perfil');
+            Route::post('/perfil/editar', 'updatePerfil')->name('perfil.update');
 
-    // Chat (Contexto Cliente) - Implementación de mejoras de scroll y límite de texto
-    Route::controller(ChatController::class)->prefix('chat')->name('chat.')->group(function () {
-        Route::get('/', 'index')->name('index');
-        Route::get('/iniciar/{idSolicitud}', 'iniciarChat')->name('iniciar');
-        Route::get('/{idCanal}', 'show')->name('show');
-        Route::post('/{idCanal}/send', 'sendMessage')->name('send');
-        Route::get('/{idCanal}/fetch', 'fetchMessages')->name('fetch');
-    });
+        }
+        );
 
-    // Flujo: Publicación de Solicitudes
-    Route::controller(ServiceRequestController::class)->group(function () {
-        Route::get('/solicitud/crear', 'create')->name('solicitud.create');
-        Route::post('/solicitud', 'store')->name('solicitud.store');
-        Route::get('/solicitud/{id}/editar', 'edit')->name('solicitud.edit');
-        Route::put('/solicitud/{id}', 'update')->name('solicitud.update');
-        Route::delete('/solicitud/{id}', 'destroy')->name('solicitud.destroy');
-    });
-});
+        // Chat (Contexto Cliente) - Implementación de mejoras de scroll y límite de texto
+        Route::controller(ChatController::class)->prefix('chat')->name('chat.')->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('/iniciar/{idSolicitud}', 'iniciarChat')->name('iniciar');
+            Route::get('/{idCanal}', 'show')->name('show');
+            Route::post('/{idCanal}/send', 'sendMessage')->name('send');
+            Route::get('/{idCanal}/fetch', 'fetchMessages')->name('fetch');
+        }
+        );
+
+        // Flujo: Publicación de Solicitudes
+        Route::controller(ServiceRequestController::class)->group(function () {
+            Route::get('/solicitud/crear', 'create')->name('solicitud.create');
+            Route::post('/solicitud', 'store')->name('solicitud.store');
+            Route::get('/solicitud/{id}/editar', 'edit')->name('solicitud.edit');
+            Route::put('/solicitud/{id}', 'update')->name('solicitud.update');
+            Route::delete('/solicitud/{id}', 'destroy')->name('solicitud.destroy');
+        }
+        );    });
 
 Route::get('/debug/version', function () {
     $hasEdit = Route::has('cliente.solicitud.edit');
     $hasUpdate = Route::has('cliente.solicitud.update');
     $hasDestroy = Route::has('cliente.solicitud.destroy');
     return response()->json([
-        'version' => 'VERSION_3_RESTORED_ROUTES',
-        'has_edit' => $hasEdit,
-        'has_update' => $hasUpdate,
-        'has_destroy' => $hasDestroy,
+    'version' => 'VERSION_3_RESTORED_ROUTES',
+    'has_edit' => $hasEdit,
+    'has_update' => $hasUpdate,
+    'has_destroy' => $hasDestroy,
     ]);
 });

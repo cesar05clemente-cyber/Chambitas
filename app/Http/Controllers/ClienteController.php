@@ -22,20 +22,18 @@ class ClienteController extends Controller
     {
         return view('cliente.chambitas-cercanas');
     }
-    public function resetProfile()
-{
-    $user = Auth::user();
-    $user->update([
-        'nombre' => null,
-        'apellidos' => null,
-        'telefono' => null,
-        'biografia' => null,
-        'ubicacion' => null,
-        // Agrega aquí cualquier otro campo que quieras vaciar
-    ]);
+    public function resetProfile()    {
+        $user = Auth::user();
+        $user->update([
+            'nombre' => null,
+            'apellidos' => null,
+            'telefono' => null,
+            'biografia' => null,
+            'ubicacion' => null,
+            // Agrega aquí cualquier otro campo que quieras vaciar
+        ]);
 
-    return back()->with('success', 'Perfil vaciado. Ahora puedes rellenarlo manualmente.');
-}
+        return back()->with('success', 'Perfil vaciado. Ahora puedes rellenarlo manualmente.');    }
 
     public function misSolicitudes()
     {
@@ -100,11 +98,30 @@ class ClienteController extends Controller
 
     public function miPerfil()
     {
-        return view('cliente.miperfil');
+        $user = Auth::user();
+        return view('cliente.miperfil', compact('user'));
     }
 
     public function editarPerfil()
     {
-        return view('cliente.editar-perfil');
+        $user = Auth::user();
+        return view('cliente.editar-perfil', compact('user'));
+    }
+
+    public function updatePerfil(Request $request)
+    {
+        $validated = $request->validate([
+            'nombre_completo' => 'required|string|max:200',
+            'telefono_movil' => 'nullable|string|max:30',
+            'descripcion' => 'nullable|string|max:2000',
+            'ubicacion_nombre' => 'nullable|string|max:200',
+            'coordenada_latitud' => 'nullable|numeric|between:-90,90',
+            'coordenada_longitud' => 'nullable|numeric|between:-180,180',
+        ]);
+
+        Auth::user()->update($validated);
+
+        return redirect()->route('cliente.miperfil')
+            ->with('success', '¡Perfil actualizado correctamente!');
     }
 }
