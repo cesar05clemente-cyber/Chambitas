@@ -31,7 +31,6 @@ class User extends Authenticatable
         'google_id',
         'avatar',
         'email_verified_at',
-        'password', 
     ];
 
     protected $hidden = [
@@ -40,11 +39,10 @@ class User extends Authenticatable
 
     /**
      * Define el nombre de la columna de identificación para Laravel.
-     * Usamos 'email' como dummy ya que el password real se obtiene via getAuthPassword().
      */
     public function getAuthPasswordName()
     {
-        return 'email'; 
+        return 'password'; 
     }
 
     /**
