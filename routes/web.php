@@ -144,6 +144,7 @@ Route::prefix('cliente')->name('cliente.')->middleware(['auth', 'role:cliente'])
     Route::controller(ClienteController::class)->group(function () {
         Route::get('/dashboard', 'dashboard')->name('dashboard');
         Route::get('/chambitas-cercanas', 'chambitasCercanas')->name('chambitas-cercanas');
+        Route::get('/chambeador/{id}', 'verPerfilChambeador')->name('chambeador-perfil');
         Route::get('/mis-solicitudes', 'misSolicitudes')->name('mis-solicitudes');
 
             // Flujo: Gestión de Ofertas Recibidas
