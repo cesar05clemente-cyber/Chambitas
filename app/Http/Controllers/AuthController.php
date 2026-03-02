@@ -144,6 +144,7 @@ class AuthController extends Controller
         $user = Auth::user();
         
         if ($user) {
+            /** @var \App\Models\User $user */
             $user->update([
                 'nombre_completo' => null,
                 'telefono_movil' => null,
@@ -242,8 +243,7 @@ class AuthController extends Controller
             ]);
 
             /** @var \Laravel\Socialite\Two\GoogleProvider $driver */
-            $driver = Socialite::driver('google');
-            $driver->stateless();
+            $driver = Socialite::driver('google')->stateless();
 
             if (app()->environment('local')) {
                 $driver->setHttpClient(new \GuzzleHttp\Client(['verify' => false]));
