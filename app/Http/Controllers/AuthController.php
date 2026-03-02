@@ -275,9 +275,15 @@ public function resetPassword(Request $request)
         }
     );
 
-    return $status === Password::PASSWORD_RESET
-        ? redirect()->route('login')->with('status', __($status))
-        : back()->withErrors(['email' => [__($status)]]);
+    if ($status === Password::PASSWORD_RESET) {
+        $user = User::where('email', $request->email)->first();
+        if ($user && $user->id_rol == 3) {
+            return redirect()->route('login.cliente')->with('status', __($status));
+        }
+        return redirect()->route('login.chambeador')->with('status', __($status));
+    }
+
+    return back()->withErrors(['email' => [__($status)]]);
 }
 
     public function completeChambeadorRegister(Request $request)
