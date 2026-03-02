@@ -143,6 +143,7 @@ Route::prefix('cliente')->name('cliente.')->middleware(['auth', 'role:cliente'])
     // Dashboard & Perfil
     Route::controller(ClienteController::class)->group(function () {
         Route::get('/dashboard', 'dashboard')->name('dashboard');
+        Route::get('/chambitas-cercanas', 'chambitasCercanas')->name('chambitas-cercanas');
         Route::get('/mis-solicitudes', 'misSolicitudes')->name('mis-solicitudes');
 
             // Flujo: Gestión de Ofertas Recibidas
