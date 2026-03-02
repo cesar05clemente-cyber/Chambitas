@@ -190,6 +190,10 @@ class AuthController extends Controller
             // Using stateless() to avoid InvalidStateException on local/nip.io environments
             /** @var \Laravel\Socialite\Two\GoogleProvider $driver */
             $driver = Socialite::driver('google');
+
+            if (app()->environment('local')) {
+                $driver->setHttpClient(new \GuzzleHttp\Client(['verify' => false]));
+            }
             
             if (method_exists($driver, 'stateless')) {
                 // @phpstan-ignore-next-line
