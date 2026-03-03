@@ -13,7 +13,7 @@ return new class extends Migration
             $table->unsignedBigInteger('id_tecnico_usuario')->nullable()->after('id_solicitud');
             $table->foreign('id_tecnico_usuario')
                   ->references('id_usuario')
-                  ->on('usuarios')
+                  ->on('usuarios_sistema')
                   ->onDelete('set null');
         });
     }

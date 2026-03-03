@@ -97,6 +97,8 @@ Route::prefix('chambeador')->name('chambeador.')->middleware(['auth', 'role:cham
     Route::get('/propuestas', 'propuestas')->name('propuestas');
     Route::get('/generarpropuesta/{id}', 'generarPropuesta')->name('generarpropuesta');
     Route::get('/modificarpropuesta/{id}', 'modificarPropuesta')->name('modificarpropuesta');
+    // ✅ AGREGADO: Ruta POST para guardar propuesta (protegida por middleware de chambeador)
+    Route::post('/propuesta/store', [ProposalController::class, 'store'])->name('propuesta.store');
 
     // Perfil y Mensajes
     Route::get('/miperfil', 'miPerfil')->name('miperfil');
@@ -145,6 +147,10 @@ Route::prefix('cliente')->name('cliente.')->middleware(['auth', 'role:cliente'])
 
         }
         );
+
+        // ✅ AGREGADO: Rutas accept/reject (protegidas por middleware de cliente)
+        Route::post('/propuesta/{id}/accept', [ProposalController::class, 'accept'])->name('propuesta.accept');
+        Route::post('/propuesta/{id}/reject', [ProposalController::class, 'reject'])->name('propuesta.reject');
 
         // Chat (Contexto Cliente) - Implementación de mejoras de scroll y límite de texto
         Route::controller(ChatController::class)->prefix('chat')->name('chat.')->group(function () {
