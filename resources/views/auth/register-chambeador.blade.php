@@ -69,7 +69,7 @@
                     <!-- Phone -->
                     <div>
                         <label class="block text-yellow-900 font-bold ml-1 mb-1 text-sm">Teléfono / WhatsApp</label>
-                        <input type="tel" name="telefono" value="{{ old('telefono') }}" maxlength="10" minlength="10" pattern="[0-9]{10}"
+                        <input type="tel" name="telefono" id="telefono" value="{{ old('telefono') }}" maxlength="10" minlength="10" pattern="[0-9]{10}" required
                             oninput="this.value = this.value.replace(/[^0-9]/g, '')"
                             class="w-full px-4 py-3 bg-white rounded-xl border-none focus:ring-2 focus:ring-blue-600 outline-none shadow-sm text-gray-900 @error('telefono') ring-2 ring-red-500 @enderror"
                             placeholder="Solo números (10 dígitos)">
@@ -81,7 +81,7 @@
                     <!-- Category/Profession (New Field for differentiation) -->
                     <div>
                         <label class="block text-yellow-900 font-bold ml-1 mb-1 text-sm">Oficio Principal</label>
-                        <select name="oficio"
+                        <select name="oficio" id="oficio" required
                             class="w-full px-4 py-3 bg-white rounded-xl border-none focus:ring-2 focus:ring-blue-600 outline-none shadow-sm text-gray-900 appearance-none @error('oficio') ring-2 ring-red-500 @enderror">
                             <option value="">Selecciona tu oficio...</option>
                             <option value="plomero" {{ old('oficio') == 'plomero' ? 'selected' : '' }}>Plomero</option>
@@ -99,7 +99,7 @@
                     <!-- Document Upload (New) -->
                     <div class="md:col-span-2">
                         <label class="block text-yellow-900 font-bold ml-1 mb-1 text-sm">Documento de Identidad (INE/DNI)</label>
-                        <input type="file" name="documento" required accept=".jpg,.jpeg,.png"
+                        <input type="file" name="documento" id="documento" required accept=".jpg,.jpeg,.png"
                             class="w-full px-4 py-3 bg-white rounded-xl border-none focus:ring-2 focus:ring-blue-600 outline-none shadow-sm text-gray-900 @error('documento') ring-2 ring-red-500 @enderror">
                         <p class="text-xs text-yellow-800 mt-1">Sube una foto clara de tu identificación. Formatos: JPG, PNG.</p>
                         @error('documento')
@@ -114,6 +114,7 @@
                         <label class="block text-yellow-900 font-bold ml-1 mb-1 text-sm">Contraseña</label>
                         <div class="relative">
                             <input type="password" name="password" id="password" required
+                                oninput="this.value = this.value.replace(/\s/g, '')"
                                 class="w-full px-4 py-3 bg-white rounded-xl border-none focus:ring-2 focus:ring-blue-600 outline-none shadow-sm text-gray-900 pr-10 @error('password') ring-2 ring-red-500 @enderror">
                             <button type="button" onclick="togglePassword('password', 'eye-icon-pass')" class="absolute inset-y-0 right-0 px-3 flex items-center text-gray-500 hover:text-gray-700 focus:outline-none">
                                 <svg id="eye-icon-pass" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -130,6 +131,7 @@
                         <label class="block text-yellow-900 font-bold ml-1 mb-1 text-sm">Confirmar contraseña</label>
                         <div class="relative">
                             <input type="password" name="password_confirmation" id="password_confirmation" required
+                                oninput="this.value = this.value.replace(/\s/g, '')"
                                 class="w-full px-4 py-3 bg-white rounded-xl border-none focus:ring-2 focus:ring-blue-600 outline-none shadow-sm text-gray-900 pr-10">
                             <button type="button" onclick="togglePassword('password_confirmation', 'eye-icon-conf')" class="absolute inset-y-0 right-0 px-3 flex items-center text-gray-500 hover:text-gray-700 focus:outline-none">
                                 <svg id="eye-icon-conf" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -253,16 +255,17 @@
             }
         }
 
-        // Google Auth Terms Validation
-        document.getElementById('google-register-btn').addEventListener('click', function(e) {
-            const termsCheckbox = document.getElementById('terms');
-            if (!termsCheckbox.checked) {
-                e.preventDefault();
-                alert('Debes aceptar los Términos y Condiciones para continuar.');
-                termsCheckbox.focus();
-                termsCheckbox.classList.add('ring-4', 'ring-red-500');
-                setTimeout(() => termsCheckbox.classList.remove('ring-4', 'ring-red-500'), 2000);
             }
         });
+
+        // ── Auto-focus en el primer error de Laravel ─────────────────────────
+        window.addEventListener('DOMContentLoaded', () => {
+            const firstError = document.querySelector('.ring-red-500');
+            if (firstError) {
+                firstError.focus();
+                firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        });
+        // ──────────────────────────────────────────────────────────────────────
     </script>
 @endsection

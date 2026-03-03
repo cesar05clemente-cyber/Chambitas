@@ -26,7 +26,7 @@ class UserFactory extends Factory
     {
         return [
             'nombre_completo' => fake()->name(),
-            'email_contacto' => fake()->unique()->safeEmail(),
+            'email' => fake()->unique()->safeEmail(),
             'telefono_movil' => fake()->phoneNumber(),
             'id_rol' => 3, // Default Cliente
             'avatar' => null,
@@ -52,8 +52,8 @@ class UserFactory extends Factory
      */
     public function unverified(): static
     {
-        return $this->state(fn (array $attributes) => [
-            // 'email_verified_at' => null, // Commented out as column might not exist or is different
+        return $this->state(fn(array $attributes) => [
+        // 'email_verified_at' => null, // Commented out as column might not exist or is different
         ]);
     }
 }

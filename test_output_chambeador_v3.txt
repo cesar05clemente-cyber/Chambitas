@@ -1,0 +1,9 @@
+
+   PASS  Tests\Feature\ChambeadorRegistrationTest
+  ✓ chambeador…  0.29s  
+  ✓ chambeador…  0.04s  
+  ✓ cliente reg… 0.01s  
+
+  Tests:    3 passed (7 assertions)
+  Duration: 0.46s
+

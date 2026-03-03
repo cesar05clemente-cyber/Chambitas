@@ -1,0 +1,11 @@
+
+   PASS  Tests\Feature\RegistrationValidationTest
+  ✓ registratio… 0.34s  
+  ✓ registratio… 0.04s  
+  ✓ login fails… 0.02s  
+  ✓ login succe… 0.03s  
+  ✓ password re… 0.02s  
+
+  Tests:    5 passed (15 assertions)
+  Duration: 0.57s
+

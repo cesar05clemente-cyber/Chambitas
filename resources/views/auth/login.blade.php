@@ -93,6 +93,7 @@
                             </svg>
                         </div>
                         <input type="password" name="password" placeholder="contraseña" required
+                            oninput="this.value = this.value.replace(/\s/g, '')"
                             class="block w-full pl-12 pr-4 py-4 bg-gray-400/30 border-none rounded-xl text-gray-800 placeholder-gray-600 focus:ring-2 {{ $role == 'cliente' ? 'focus:ring-blue-600' : 'focus:ring-yellow-500' }} outline-none transition-all @error('password') ring-2 ring-red-500 @enderror">
                     </div>
                     @error('password')

@@ -89,7 +89,9 @@ class AuthController extends Controller
         $request->validate([
             'token' => 'required',
             'email' => 'required|email',
-            'password' => 'required|min:6|confirmed',
+            'password' => 'required|min:6|confirmed|regex:/^\S*$/u',
+        ], [
+            'password.regex' => 'La contraseña no puede contener espacios.',
         ]);
 
         try {
@@ -129,12 +131,14 @@ class AuthController extends Controller
 
     public function login(Request $request)
     {
-        try {
-            $request->validate([
-                'email' => 'required|email',
-                'password' => 'required',
-            ]);
+        $request->validate([
+            'email' => 'required|email',
+            'password' => 'required|regex:/^\S*$/u',
+        ], [
+            'password.regex' => 'La contraseña no puede contener espacios.',
+        ]);
 
+        try {
             // 1. Buscamos al usuario por email
             /** @var \App\Models\User|null $user */
             $user = User::query()->where('email', $request->email)->first();
@@ -151,10 +155,10 @@ class AuthController extends Controller
                 }
             }
 
-            return back()->withErrors(['email' => 'Las credenciales no coinciden con nuestros registros.']);
+            return back()->withInput()->withErrors(['email' => 'Las credenciales no coinciden con nuestros registros.']);
         }
         catch (\Exception $e) {
-            return back()->withErrors(['email' => 'Error 500 Server: ' . $e->getMessage() . ' LINEA: ' . $e->getLine()]);
+            return back()->withInput()->withErrors(['email' => 'Error 500 Server: ' . $e->getMessage() . ' LINEA: ' . $e->getLine()]);
         }
     }
 
@@ -181,16 +185,45 @@ class AuthController extends Controller
         $roleMap = ['cliente' => 3, 'chambeador' => 2];
 
         $validated = $request->validate([
-            'nombre_completo' => 'required|string|max:255|unique:usuarios_sistema,nombre_completo',
+            'nombre_completo' => [
+                'required',
+                'string',
+                'max:255',
+                function ($attribute, $value, $fail) {
+            // Normalizamos el valor de la petición: minúsculas y sin acentos
+            $normalizedInput = Str::lower(Str::ascii($value));
+
+            // Buscamos en la base de datos aplicando la misma transformación
+            // NOTA: Para SQLite usamos una cadena de REPLACE para los acentos comunes en español
+            $exists = DB::table('usuarios_sistema')
+                    ->whereRaw("LOWER(
+                            REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(
+                            REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(
+                                nombre_completo, 
+                            'á', 'a'), 'é', 'e'), 'í', 'i'), 'ó', 'o'), 'ú', 'u'),
+                            'Á', 'A'), 'É', 'E'), 'Í', 'I'), 'Ó', 'O'), 'Ú', 'U')
+                        ) = ?", [$normalizedInput])
+                    ->exists();
+
+            if ($exists) {
+                $fail('Ya existe una cuenta con ese nombre completo. ¿Ya tienes cuenta? Intenta iniciar sesión.');
+            }
+        },
+            ],
             'email' => 'required|email|unique:usuarios_sistema,email',
-            'password' => 'required|min:6|confirmed',
+            'password' => 'required|min:6|confirmed|regex:/^\S*$/u',
             'role' => 'required|in:cliente,chambeador',
-            'telefono' => 'nullable|digits:10',
-            'documento' => 'nullable|file|mimes:jpg,jpeg,png|max:5120',
+            'telefono' => 'required_if:role,chambeador|digits:10',
+            'documento' => 'required_if:role,chambeador|file|mimes:jpg,jpeg,png|max:5120',
+            'oficio' => 'required_if:role,chambeador|string|max:100',
             'terms' => 'required|accepted',
         ], [
             'nombre_completo.unique' => 'Ya existe una cuenta con ese nombre completo. ¿Ya tienes cuenta? Intenta iniciar sesión.',
             'email.unique' => 'Ya existe una cuenta con ese correo electrónico.',
+            'password.regex' => 'La contraseña no puede contener espacios.',
+            'telefono.required_if' => 'El teléfono es obligatorio para chambeadores.',
+            'documento.required_if' => 'Debes subir tu documento de identidad.',
+            'oficio.required_if' => 'Debes seleccionar un oficio.',
         ]);
 
 
@@ -201,6 +234,7 @@ class AuthController extends Controller
                 'nombre_completo' => $validated['nombre_completo'],
                 'email' => $validated['email'],
                 'telefono_movil' => $validated['telefono'] ?? null,
+                'oficio' => $validated['oficio'] ?? null,
                 'id_rol' => $roleMap[$validated['role']],
                 'fecha_registro' => now(),
             ]);

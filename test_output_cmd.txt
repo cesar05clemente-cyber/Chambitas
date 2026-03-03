@@ -1,0 +1,29 @@
+
+   FAIL  Tests\Feature\RegistrationValidationTest
+  ✓ registratio… 0.34s  
+  ✓ registratio… 0.02s  
+  ⨯ password re… 0.04s  
+  ────────────────────  
+   F…  QueryException   
+  SQLSTATE[HY000]: General error: 1 table usuarios_sistema has no column named email_contacto (Connection: sqlite, Database: :memory:, SQL: insert into "usuarios_sistema" ("nombre_completo", "email_contacto", "telefono_movil", "id_rol", "avatar", "email") values (David Langworth, tillman.marlin@example.org, +1-223-866-8394, 3, ?, reset@test.com))
+
+  at vendor\laravel\framework\src\Illuminate\Database\Connection.php:838
+    834▕             $exceptionType = $this->isUniqueConstraintError($e)
+    835▕                 ? UniqueConstraintViolationException::class
+    836▕                 : QueryException::class;
+    837▕ 
+  ➜ 838▕             throw new $exceptionType(
+    839▕                 $this->getNameWithReadWriteType(),
+    840▕                 $query,
+    841▕                 $this->prepareBindings($bindings),
+    842▕                 $e,
+
+  1   vendor\laravel\framework\src\Illuminate\Database\Connection.php:838
+
+  2   vendor\laravel\framework\src\Illuminate\Database\Connection.php:578
+      NunoMaduro\Collision\Exceptions\TestException::("SQLSTATE[HY000]: General error: 1 table usuarios_sistema has no column named email_contacto")
+
+
+  Tests:    1 failed, 2 passed (5 assertions)
+  Duration: 0.53s
+

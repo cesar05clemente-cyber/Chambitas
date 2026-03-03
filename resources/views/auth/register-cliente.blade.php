@@ -86,6 +86,7 @@
                         <label class="block text-white font-semibold ml-1 mb-1 text-sm">Contraseña</label>
                         <div class="relative">
                             <input type="password" name="password" id="password" required
+                                oninput="this.value = this.value.replace(/\s/g, '')"
                                 class="w-full px-4 py-3 bg-white rounded-xl border-none focus:ring-2 focus:ring-yellow-400 outline-none shadow-sm text-gray-900 pr-10 @error('password') ring-2 ring-red-500 @enderror">
                             <button type="button" onclick="togglePassword('password', 'eye-icon-pass')" class="absolute inset-y-0 right-0 px-3 flex items-center text-gray-500 hover:text-gray-700 focus:outline-none">
                                 <svg id="eye-icon-pass" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -102,6 +103,7 @@
                          <label class="block text-white font-semibold ml-1 mb-1 text-sm">Confirmar Contraseña</label>
                          <div class="relative">
                              <input type="password" name="password_confirmation" id="password_confirmation" required
+                                 oninput="this.value = this.value.replace(/\s/g, '')"
                                  class="w-full px-4 py-3 bg-white rounded-xl border-none focus:ring-2 focus:ring-yellow-400 outline-none shadow-sm text-gray-900 pr-10">
                              <button type="button" onclick="togglePassword('password_confirmation', 'eye-icon-conf')" class="absolute inset-y-0 right-0 px-3 flex items-center text-gray-500 hover:text-gray-700 focus:outline-none">
                                 <svg id="eye-icon-conf" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">

@@ -1,0 +1,31 @@
+
+   FAIL  Tests\Feature\RegistrationValidationTest
+  ✓ registratio… 0.29s  
+  ✓ registratio… 0.02s  
+  ⨯ login fails… 0.04s  
+  ✓ login succe… 0.03s  
+  ✓ password re… 0.02s  
+  ────────────────────  
+   FAILED  Tests\Fea…   
+  Session missing error: password
+Failed asserting that false is true.
+
+The following errors occurred during the last request:
+
+Error 500 Server: La contraseña no puede contener espacios. LINEA: 418
+
+  at tests\Feature\RegistrationValidationTest.php:72
+     68▕             'email' => 'test@test.com',
+     69▕             'password' => 'pass word',
+     70▕         ]);
+     71▕ 
+  ➜  72▕         $response->assertSessionHasErrors(['password']);
+     73▕         $this->assertEquals(
+     74▕             'La contraseña no puede contener espacios.',
+     75▕             session('errors')->get('password')[0]
+     76▕         );
+
+
+  Tests:    1 failed, 4 passed (14 assertions)
+  Duration: 0.51s
+
