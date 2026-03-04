@@ -25,7 +25,7 @@
             </a>
             <div>
                 <h2 class="text-lg font-bold text-gray-800">
-                    {{ $otroUsuario->nombre_completo ?? 'Chambeador interesado' }}
+                    {{ $otroUsuario->nombre_completo ?? 'Usuario interesado' }}
                 </h2>
                 <span class="text-xs text-green-600 font-semibold">En línea</span>
             </div>
@@ -61,7 +61,7 @@
 @push('scripts')
 <script>
     const canalId = "{{ $canal->id_canal }}";
-    const currentUserId = "{{ Auth::id() }}"; // ID del usuario logueado en esta sesión
+    const currentUserId = "{{ Auth::id() }}";
     const messagesContainer = document.getElementById('messages-container');
     const chatForm = document.getElementById('chat-form');
     const messageInput = document.getElementById('message-input');
@@ -71,7 +71,6 @@
     let isFirstLoad = true;
     let isFetching = false;
 
-    // ACTUALIZAR CONTADOR DE CARACTERES
     messageInput.addEventListener('input', () => {
         const length = messageInput.value.length;
         charCounter.textContent = `${length} / 250`;
@@ -79,16 +78,13 @@
         else charCounter.className = 'text-[10px] text-gray-400 px-4 text-right';
     });
 
-    // FUNCIÓN DE PERSPECTIVA: DECIDE SI EL MENSAJE VA A LA DERECHA O IZQUIERDA
     function appendMessage(msg) {
-        // Comparamos el remitente del mensaje con el usuario logueado
         const isMyMessage = String(msg.id_remitente_usuario) === String(currentUserId);
         
         const div = document.createElement('div');
         div.id = `msg-${msg.id_mensaje}`;
         div.className = `flex flex-col mb-2 ${isMyMessage ? 'items-end' : 'items-start'}`;
         
-        // Solo mostramos nombre si es de la otra persona
         if (!isMyMessage && msg.remitente) {
             const nameSpan = document.createElement('span');
             nameSpan.className = 'text-[10px] text-gray-500 ml-2 mb-0.5 font-bold uppercase';
@@ -98,9 +94,7 @@
 
         const bubble = document.createElement('div');
         bubble.className = `max-w-[80%] rounded-2xl px-4 py-2 shadow-sm relative text-sm ${
-            isMyMessage 
-            ? 'bg-blue-600 text-white rounded-br-none' // Derecha - Azul (Yo)
-            : 'bg-white text-gray-800 border border-gray-200 rounded-bl-none' // Izquierda - Blanco (Otro)
+            isMyMessage ? 'bg-blue-600 text-white rounded-br-none' : 'bg-white text-gray-800 border border-gray-200 rounded-bl-none'
         }`;
         
         const text = document.createElement('p');
@@ -117,7 +111,6 @@
 
         infoDiv.appendChild(time);
 
-        // Lógica de palomitas de visto
         if (isMyMessage) {
             const statusSpan = document.createElement('span');
             statusSpan.id = `status-${msg.id_mensaje}`;
@@ -149,7 +142,6 @@
             const response = await fetch(`{{ url($urlPrefix) }}/${canalId}/fetch?last_id=${lastMessageId}`);
             const data = await response.json();
             
-            // Actualizar palomitas si el otro leyó
             if (data.read_messages && data.read_messages.length > 0) {
                 data.read_messages.forEach(id => {
                     const statusSpan = document.getElementById(`status-${id}`);
@@ -163,16 +155,19 @@
                 });
             }
 
-            if (data.mensajes.length > 0) {
-                if (isFirstLoad) messagesContainer.innerHTML = '';
+            if (data.mensajes && data.mensajes.length > 0) {
+                // MODIFICACIÓN CLAVE: Limpiar contenedor si hay mensajes reales y es carga inicial o está el placeholder
+                if (isFirstLoad || messagesContainer.innerHTML.includes('Cargando') || messagesContainer.innerHTML.includes('Di "Hola"')) {
+                    messagesContainer.innerHTML = '';
+                    isFirstLoad = false;
+                }
                 data.mensajes.forEach(msg => {
                     if (msg.id_mensaje > lastMessageId) {
                         appendMessage(msg);
                         lastMessageId = msg.id_mensaje;
                     }
                 });
-                scrollToBottom(isFirstLoad);
-                isFirstLoad = false;
+                scrollToBottom(true);
             } else if (isFirstLoad) {
                 messagesContainer.innerHTML = `<div class="flex flex-col h-full items-center justify-center text-gray-400 opacity-60"><p class="text-sm">¡Di "Hola" para comenzar!</p></div>`;
                 isFirstLoad = false;

@@ -3,6 +3,10 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+// Importamos los modelos necesarios para que las consultas funcionen
+use App\Modules\ServicesAndProposals\Models\SolicitudServicio;
+use App\Modules\ServicesAndProposals\Models\PropuestaCotizacion;
 
 class ChambeadorController extends Controller
 {
@@ -11,25 +15,34 @@ class ChambeadorController extends Controller
         return view('chambeador.dashboard');
     }
 
+    /**
+     * Muestra los servicios disponibles (general).
+     */
     public function servicios()
     {
         // Obtener solicitudes con estatus 1 (Pendiente) o 2 (Activa/Abierta)
-        $solicitudes = \App\Modules\ServicesAndProposals\Models\SolicitudServicio::with('categoria')
-            ->where('id_estatus_solicitud', 1)
-            ->orWhere('id_estatus_solicitud', 2)
+        $solicitudes = SolicitudServicio::with('categoria')
+            ->whereIn('id_estatus_solicitud', [1, 2])
             ->orderBy('fecha_creacion', 'desc')
             ->get();
 
         return view('chambeador.servicios', compact('solicitudes'));
     }
 
+    /**
+     * Muestra el detalle real de una solicitud.
+     */
     public function mostrarDetalle($id)
     {
-        // Mock data loading
-        return view('chambeador.detalle-servicio');
+        $solicitud = SolicitudServicio::with(['categoria', 'cliente'])->findOrFail($id);
+        return view('chambeador.detalle-servicio', compact('solicitud'));
     }
 
-    public function resetProfile()    {
+    /**
+     * Limpia el perfil del usuario (Corregido con Auth).
+     */
+    public function resetProfile()
+    {
         $user = Auth::user();
         $user->update([
             'nombre' => null,
@@ -37,10 +50,10 @@ class ChambeadorController extends Controller
             'telefono' => null,
             'biografia' => null,
             'ubicacion' => null,
-            // Agrega aquí cualquier otro campo que quieras vaciar
         ]);
 
-        return back()->with('success', 'Perfil vaciado. Ahora puedes rellenarlo manualmente.');    }
+        return back()->with('success', 'Perfil vaciado. Ahora puedes rellenarlo manualmente.');
+    }
 
     public function propuestas()
     {
@@ -62,48 +75,61 @@ class ChambeadorController extends Controller
         return view('chambeador.miperfiledit');
     }
 
+    /**
+     * Carga los datos reales para modificar una propuesta existente.
+     */
     public function modificarPropuesta($id)
     {
-        // Mock Data (Simulando una propuesta existente)
+        // Buscamos la propuesta real en la base de datos
+        $propuestaObj = PropuestaCotizacion::with('solicitud')->findOrFail($id);
+
+        // Mantenemos la estructura que esperaba tu vista pero con datos reales
         $propuesta = [
-            'id' => $id,
-            'precio' => 100.00,
-            'tiempo_cantidad' => 3,
-            'tiempo_unidad' => 'horas',
-            'descripcion' => 'Hola, puedo ir en una hora. Tengo las herramientas necesarias.',
+            'id' => $propuestaObj->id_propuesta,
+            'precio' => $propuestaObj->monto_presupuestado,
+            'descripcion' => $propuestaObj->comentario_propuesta,
             'solicitud' => [
-                'id' => 1,
-                'titulo' => 'Necesito un plomero urgente',
-                'presupuesto' => 120.00
+                'id' => $propuestaObj->solicitud->id_solicitud,
+                'titulo' => $propuestaObj->solicitud->titulo_problema,
+                'presupuesto' => $propuestaObj->solicitud->presupuesto_estimado ?? 0
             ]
         ];
+
         return view('chambeador.modificarpropuesta', compact('propuesta'));
     }
 
     public function aceptarChambero()
     {
-        // TODO: Validate logic location (This might belong to ClienteController or shared)
+        // TODO: Validar si esto pertenece aquí o al ClienteController
         return view('chambeador.aceptarchambero');
     }
 
+    /**
+     * Prepara el formulario de propuesta con los datos reales de la solicitud.
+     */
     public function generarPropuesta($id)
     {
-        // Mock Data (Simulando lo que vendría de la BD)
+        // IMPORTANTE: Ya no es Mock, ahora busca la solicitud real para que el ID sea correcto
+        $solicitudReal = SolicitudServicio::findOrFail($id);
+
         $solicitud = [
-            'id' => $id,
-            'titulo' => 'Necesito un plomero urgente',
-            'categoria' => 'Reparaciones del Hogar',
-            'presupuesto' => 120.00
+            'id' => $solicitudReal->id_solicitud,
+            'titulo' => $solicitudReal->titulo_problema,
+            'categoria' => $solicitudReal->categoria->nombre_servicio ?? 'General',
+            'presupuesto' => $solicitudReal->presupuesto_estimado ?? 0
         ];
+
         return view('chambeador.generarpropuesta', compact('solicitud'));
     }
+
+    /**
+     * Vista principal de búsqueda de trabajo (Usada en buscar.blade.php).
+     */
     public function buscarChamba()
     {
-        // Obtener solicitudes con estatus 1 (Pendiente) o 2 (Activa/Abierta) y que NO estén asignadas a este chambeador ya (opcional)
-        // Asumiendo estatus 1 = Pendiente
-        $solicitudes = \App\Modules\ServicesAndProposals\Models\SolicitudServicio::with('categoria')
-            ->where('id_estatus_solicitud', 1)
-            ->orWhere('id_estatus_solicitud', 2)
+        // Cargamos las solicitudes con sus propuestas para que el Blade pueda verificar si ya participamos
+        $solicitudes = SolicitudServicio::with(['categoria', 'propuestas'])
+            ->whereIn('id_estatus_solicitud', [1, 2])
             ->orderBy('fecha_creacion', 'desc')
             ->get();
 

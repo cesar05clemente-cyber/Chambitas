@@ -16,6 +16,7 @@ class CanalChat extends Model
 
     protected $fillable = [
         'id_solicitud',
+        'id_tecnico_usuario',
         'fecha_creacion',
     ];
 
