@@ -12,7 +12,10 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('usuarios_sistema', function (Blueprint $table) {
-            $table->renameColumn('email_contacto', 'email');
+            // Solo renombra si aún existe la columna original
+            if (Schema::hasColumn('usuarios_sistema', 'email_contacto')) {
+                $table->renameColumn('email_contacto', 'email');
+            }
         });
     }
 
