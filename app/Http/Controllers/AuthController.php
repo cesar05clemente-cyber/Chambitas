@@ -149,6 +149,19 @@ class AuthController extends Controller
 
                 // 3. Verificamos el hash manualmente
                 if ($credencial && Hash::check($request->password, $credencial->password_hash)) {
+
+                    // Verificamos si ya hay una sesión en este navegador
+                    if (Auth::check()) {
+                        /** @var \App\Models\User $currentUser */
+                        $currentUser = Auth::user();
+                        if ($currentUser->id_usuario == $user->id_usuario) {
+                            return back()->withInput()->withErrors(['already_logged_in' => 'Ya has iniciado sesión en otra ventana']);
+                        }
+                        else {
+                            return back()->withInput()->withErrors(['already_logged_in' => 'Para realizar esta acción, primero debes cerrar sesión']);
+                        }
+                    }
+
                     Auth::login($user); // Logueo forzado exitoso
                     $request->session()->regenerate();
                     return $this->redirectBasedOnRole($user);
@@ -266,9 +279,15 @@ class AuthController extends Controller
         }
     }
 
-    public function logout()
+    public function logout(Request $request)
     {
         Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        if ($request->has('redirect_to')) {
+            return redirect($request->input('redirect_to'));
+        }
         return redirect()->route('login');
     }
 

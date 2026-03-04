@@ -15,10 +15,10 @@ class ChambeadorController extends Controller
     {
         // Obtener solicitudes con estatus 1 (Pendiente) o 2 (Activa/Abierta)
         $solicitudes = \App\Modules\ServicesAndProposals\Models\SolicitudServicio::with('categoria')
-                        ->where('id_estatus_solicitud', 1) 
-                        ->orWhere('id_estatus_solicitud', 2)
-                        ->orderBy('fecha_creacion', 'desc')
-                        ->get();
+            ->where('id_estatus_solicitud', 1)
+            ->orWhere('id_estatus_solicitud', 2)
+            ->orderBy('fecha_creacion', 'desc')
+            ->get();
 
         return view('chambeador.servicios', compact('solicitudes'));
     }
@@ -29,20 +29,18 @@ class ChambeadorController extends Controller
         return view('chambeador.detalle-servicio');
     }
 
-    public function resetProfile()
-{
-    $user = Auth::user();
-    $user->update([
-        'nombre' => null,
-        'apellidos' => null,
-        'telefono' => null,
-        'biografia' => null,
-        'ubicacion' => null,
-        // Agrega aquí cualquier otro campo que quieras vaciar
-    ]);
+    public function resetProfile()    {
+        $user = Auth::user();
+        $user->update([
+            'nombre' => null,
+            'apellidos' => null,
+            'telefono' => null,
+            'biografia' => null,
+            'ubicacion' => null,
+            // Agrega aquí cualquier otro campo que quieras vaciar
+        ]);
 
-    return back()->with('success', 'Perfil vaciado. Ahora puedes rellenarlo manualmente.');
-}
+        return back()->with('success', 'Perfil vaciado. Ahora puedes rellenarlo manualmente.');    }
 
     public function propuestas()
     {
@@ -104,10 +102,10 @@ class ChambeadorController extends Controller
         // Obtener solicitudes con estatus 1 (Pendiente) o 2 (Activa/Abierta) y que NO estén asignadas a este chambeador ya (opcional)
         // Asumiendo estatus 1 = Pendiente
         $solicitudes = \App\Modules\ServicesAndProposals\Models\SolicitudServicio::with('categoria')
-                        ->where('id_estatus_solicitud', 1) 
-                        ->orWhere('id_estatus_solicitud', 2)
-                        ->orderBy('fecha_creacion', 'desc')
-                        ->get();
+            ->where('id_estatus_solicitud', 1)
+            ->orWhere('id_estatus_solicitud', 2)
+            ->orderBy('fecha_creacion', 'desc')
+            ->get();
 
         return view('chambeador.buscar', compact('solicitudes'));
     }

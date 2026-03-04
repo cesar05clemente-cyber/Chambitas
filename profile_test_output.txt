@@ -1,0 +1,36 @@
+
+   FAIL  Tests\Feature\ChambeadorProfileTest
+  ⨯ chambeador…  0.24s  
+  ⨯ chambeador…  0.01s  
+  ────────────────────  
+   FAILE…  ParseError   
+  syntax error, unexpected token "=", expecting variable
+
+  at app\Models\User.php:4
+      1▕ <?php
+      2▕ namespace App\Models;
+      3▕ use Illuminate\Foundation\Auth\User as Authenticatable;
+  ➜   4▕ class User extends Authenticatable { protected  = 'usuarios_sistema'; protected  = 'id_usuario'; public  = false; protected  = ['nombre_completo','email','telefono_movil','id_rol','oficio','descripcion','ubicacion_nombre','coordenada_latitud','coordenada_longitud']; public function credenciales() { return ->hasOne(CredencialesAcceso::class, 'id_usuario', 'id_usuario'); } public function kycVerification() { return ->hasOne(ValidacionIdentidad::class, 'id_usuario', 'id_usuario'); } }
+      5▕
+
+  1   app\Models\User.php:4
+  2   tests\Feature\ChambeadorProfileTest.php:15
+
+  ────────────────────  
+   FAILE…  ParseError   
+  syntax error, unexpected token "=", expecting variable
+
+  at app\Models\User.php:4
+      1▕ <?php
+      2▕ namespace App\Models;
+      3▕ use Illuminate\Foundation\Auth\User as Authenticatable;
+  ➜   4▕ class User extends Authenticatable { protected  = 'usuarios_sistema'; protected  = 'id_usuario'; public  = false; protected  = ['nombre_completo','email','telefono_movil','id_rol','oficio','descripcion','ubicacion_nombre','coordenada_latitud','coordenada_longitud']; public function credenciales() { return ->hasOne(CredencialesAcceso::class, 'id_usuario', 'id_usuario'); } public function kycVerification() { return ->hasOne(ValidacionIdentidad::class, 'id_usuario', 'id_usuario'); } }
+      5▕
+
+  1   app\Models\User.php:4
+  2   tests\Feature\ChambeadorProfileTest.php:31
+
+
+  Tests:    2 failed (0 assertions)
+  Duration: 0.36s
+

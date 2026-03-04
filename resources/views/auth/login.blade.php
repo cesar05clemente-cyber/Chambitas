@@ -64,6 +64,20 @@
                 <h1 class="text-3xl md:text-4xl font-extrabold {{ $role == 'cliente' ? 'text-blue-600' : 'text-chambitas-yellow' }} mb-12 tracking-tight">
                     Iniciar Sesión
                 </h1>
+                
+                @error('already_logged_in')
+                <div class="w-full max-w-sm bg-red-100 border border-red-400 text-red-700 px-4 py-4 rounded-xl relative text-sm text-center mb-6 z-20 shadow-md">
+                    <span class="block font-bold mb-3">{{ $message }}</span>
+                    <div class="flex justify-center gap-3">
+                        <a href="{{ $role == 'cliente' ? route('login.cliente') : route('login.chambeador') }}" class="px-4 py-2 bg-gray-500 hover:bg-gray-600 text-white font-bold rounded-lg transition-colors text-xs flex items-center">
+                            Cancelar
+                        </a>
+                        <button type="button" onclick="event.preventDefault(); document.getElementById('logout-form-modal').submit();" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white font-bold rounded-lg transition-colors text-xs flex items-center">
+                            Cerrar sesión
+                        </button>
+                    </div>
+                </div>
+                @enderror
 
                 <form method="POST" action="{{ route('login') }}" class="w-full max-w-sm space-y-6 flex flex-col items-center">
                     @csrf
@@ -128,6 +142,11 @@
                         </svg>
                         <span>Google</span>
                     </a>
+                </form>
+
+                <form id="logout-form-modal" action="{{ route('logout') }}" method="POST" class="hidden">
+                    @csrf
+                    <input type="hidden" name="redirect_to" value="{{ $role == 'cliente' ? route('login.cliente') : route('login.chambeador') }}">
                 </form>
             </div>
 

@@ -4,6 +4,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    
+    <!-- Prevents browser caching to fix the back button after logout -->
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
     <title>@yield('title', 'Chambitas') - Chambeador</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
@@ -128,17 +133,21 @@
         <!-- User Footer -->
         <div class="p-4 border-t border-gray-100 pb-safe space-y-2">
 
-
-            <a href="{{ route('welcome') }}" onclick="return confirm('¿Cerrar sesión?')"
+            <a href="{{ route('logout') }}" onclick="event.preventDefault(); document.getElementById('logout-form').submit();"
                 class="flex items-center gap-3 hover:opacity-80 transition-opacity">
                 <div class="w-9 h-9 rounded-full bg-gray-200 flex items-center justify-center shrink-0">
-                    <span class="font-bold text-gray-600 text-xs">MG</span>
+                    <span class="font-bold text-gray-600 text-xs">{{ auth()->check() ? strtoupper(substr(auth()->user()->nombre_completo, 0, 2)) : 'MG' }}</span>
                 </div>
                 <div class="hidden lg:block overflow-hidden">
-                    <p class="text-sm font-medium text-gray-900 truncate">María García</p>
+                    <p class="text-sm font-medium text-gray-900 truncate">{{ auth()->check() ? auth()->user()->nombre_completo : 'María García' }}</p>
                     <p class="text-xs text-gray-500 truncate">Cerrar Sesión</p>
                 </div>
             </a>
+            
+            <form id="logout-form" action="{{ route('logout') }}" method="POST" class="hidden">
+                @csrf
+                <input type="hidden" name="redirect_to" value="{{ route('login.chambeador') }}">
+            </form>
         </div>
     </aside>
 
@@ -253,6 +262,17 @@
         }
     </script>
     @stack('scripts')
+    <script>
+        // Interceptar la flecha de "Atrás" del navegador
+        history.pushState(null, null, location.href);
+        window.addEventListener('popstate', function(event) {
+            if (confirm("Estas saliendo de tu cuenta, ¿Quieres continuar?")) {
+                document.getElementById('logout-form').submit();
+            } else {
+                history.pushState(null, null, location.href);
+            }
+        });
+    </script>
 </body>
 
 </html>
