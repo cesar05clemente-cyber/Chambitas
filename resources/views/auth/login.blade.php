@@ -133,6 +133,7 @@
                     </div>
 
                     <a href="{{ route('auth.google', ['role' => $role ?? 'cliente', 'action' => 'login']) }}"
+                        id="btn-google-login"
                         class="w-full bg-white border border-gray-300 hover:bg-gray-50 text-gray-900 font-bold py-3 rounded-xl shadow-sm transform active:scale-95 transition-all flex items-center justify-center gap-2">
                         <svg class="w-5 h-5" viewBox="0 0 24 24">
                             <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4" />
@@ -171,3 +172,46 @@
         </div>
     </div>
 @endsection
+
+@push('scripts')
+<script>
+/**
+ * Google OAuth en Capacitor (app nativa)
+ * ----------------------------------------
+ * Problema: Google bloquea OAuth desde WebViews.
+ * Solucion: Abrimos el flujo en Chrome Custom Tab (Browser plugin).
+ *           Al regresar, appUrlOpen captura la URL de callback y
+ *           la navega dentro del WebView para completar el login.
+ */
+document.addEventListener('DOMContentLoaded', function () {
+    // Solo actuar si estamos corriendo en la app nativa
+    if (typeof window.Capacitor === 'undefined' || !Capacitor.isNativePlatform()) return;
+
+    const googleBtn = document.getElementById('btn-google-login');
+    if (!googleBtn) return;
+
+    // 1. Interceptar click del boton Google
+    googleBtn.addEventListener('click', async function (e) {
+        e.preventDefault();
+        const oauthUrl = this.getAttribute('href');
+
+        // Abre Chrome Custom Tab (permitido por Google, a diferencia del WebView)
+        await Capacitor.Plugins.Browser.open({
+            url: oauthUrl,
+            presentationStyle: 'popover'
+        });
+    });
+
+    // 2. Cuando Android detecta el deep link de regreso, navegar el WebView
+    Capacitor.Plugins.App.addListener('appUrlOpen', async function (data) {
+        if (!data || !data.url) return;
+
+        // Cerrar el Custom Tab si sigue abierto
+        try { await Capacitor.Plugins.Browser.close(); } catch(e) {}
+
+        // Navegar el WebView a la URL de callback para que Laravel complete el OAuth
+        window.location.href = data.url;
+    });
+});
+</script>
+@endpush
