@@ -28,9 +28,12 @@ class User extends Authenticatable
         'nombre_completo',
         'email',
         'telefono_movil',
+        'oficio',
+        'avatar',
+        'descripcion',
+        'ubicacion_nombre',
         'id_rol',
         'google_id',
-        'avatar',
         'email_verified_at',
     ];
 

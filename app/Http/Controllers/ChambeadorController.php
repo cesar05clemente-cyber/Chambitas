@@ -20,13 +20,28 @@ class ChambeadorController extends Controller
      */
     public function servicios()
     {
-        // Obtener solicitudes con estatus 1 (Pendiente) o 2 (Activa/Abierta)
-        $solicitudes = SolicitudServicio::with('categoria')
+        $solicitudes = SolicitudServicio::with(['categoria', 'propuestas'])
             ->whereIn('id_estatus_solicitud', [1, 2])
             ->orderBy('fecha_creacion', 'desc')
             ->get();
 
-        return view('chambeador.servicios', compact('solicitudes'));
+        $categoriaConfig = [
+            'Plomería'     => ['border' => '#0284C7', 'bg' => '#e0f2fe', 'text' => '#0369a1', 'icon' => 'droplets'],
+            'Electricidad' => ['border' => '#D97706', 'bg' => '#fef3c7', 'text' => '#92400e', 'icon' => 'zap'],
+            'Carpintería'  => ['border' => '#92400E', 'bg' => '#fef4e4', 'text' => '#78350f', 'icon' => 'hammer'],
+            'Albañilería'  => ['border' => '#475569', 'bg' => '#f1f5f9', 'text' => '#334155', 'icon' => 'layers'],
+            'Pintura'      => ['border' => '#7C3AED', 'bg' => '#ede9fe', 'text' => '#5b21b6', 'icon' => 'paintbrush'],
+            'Jardinería'   => ['border' => '#16A34A', 'bg' => '#dcfce7', 'text' => '#15803d', 'icon' => 'leaf'],
+            'Limpieza'     => ['border' => '#EC4899', 'bg' => '#fce7f3', 'text' => '#9d174d', 'icon' => 'sparkles'],
+            'Mecánica'     => ['border' => '#EA580C', 'bg' => '#fff0e6', 'text' => '#c2410c', 'icon' => 'wrench'],
+            'Tecnología'   => ['border' => '#0D9488', 'bg' => '#ccfbf1', 'text' => '#0f766e', 'icon' => 'monitor'],
+            'Herrería'     => ['border' => '#64748B', 'bg' => '#f8fafc', 'text' => '#475569', 'icon' => 'settings'],
+            'Cerrajería'   => ['border' => '#B45309', 'bg' => '#fef9c3', 'text' => '#92400e', 'icon' => 'key-round'],
+        ];
+
+        $categoriaDefault = ['border' => '#6B7280', 'bg' => '#F3F4F6', 'text' => '#374151', 'icon' => 'briefcase'];
+
+        return view('chambeador.servicios', compact('solicitudes', 'categoriaConfig', 'categoriaDefault'));
     }
 
     /**
@@ -43,13 +58,20 @@ class ChambeadorController extends Controller
      */
     public function resetProfile()
     {
+        /** @var \App\Models\User $user */
         $user = Auth::user();
+
+        if (!$user) {
+            return redirect()->route('login');
+        }
+
         $user->update([
-            'nombre' => null,
-            'apellidos' => null,
-            'telefono' => null,
-            'biografia' => null,
-            'ubicacion' => null,
+            'nombre_completo' => null,
+            'telefono_movil'  => null,
+            'oficio'          => null,
+            'avatar'          => null,
+            'descripcion'     => null,
+            'ubicacion_nombre'=> null,
         ]);
 
         return back()->with('success', 'Perfil vaciado. Ahora puedes rellenarlo manualmente.');
