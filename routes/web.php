@@ -11,6 +11,7 @@ use App\Modules\ServicesAndProposals\Controllers\ProposalController;
 
 /* |-------------------------------------------------------------------------- | Rutas Públicas & Autenticación |-------------------------------------------------------------------------- */
 Route::get('/', [AuthController::class , 'showWelcome'])->name('welcome');
+
 Route::get('/quiero-ser-chambeador', function () {
     return view('auth.landing-chambeador');
 })->name('landing.chambeador');
