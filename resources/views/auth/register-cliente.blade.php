@@ -48,7 +48,8 @@
                 <!-- Full Name -->
                 <div>
                     <label class="block text-white font-semibold ml-1 mb-1 text-sm">Nombre completo</label>
-                    <input type="text" name="nombre_completo" id="nombre_completo" value="{{ old('nombre_completo') }}" required
+                    <input type="text" name="nombre_completo" id="nombre_completo" value="{{ old('nombre_completo') }}"
+                        required
                         class="w-full px-4 py-3 bg-white rounded-xl border-none focus:ring-2 focus:ring-yellow-400 outline-none shadow-sm text-gray-900 @error('nombre_completo') ring-2 ring-red-500 @enderror"
                         placeholder="Ej: Juan Pérez">
                     <p id="nombre-error" class="text-red-300 text-xs mt-1 ml-1 hidden"></p>
@@ -71,8 +72,8 @@
                 <!-- Phone -->
                 <div>
                     <label class="block text-white font-semibold ml-1 mb-1 text-sm">Teléfono</label>
-                    <input type="tel" name="telefono" value="{{ old('telefono') }}" maxlength="10" minlength="10" pattern="[0-9]{10}"
-                        oninput="this.value = this.value.replace(/[^0-9]/g, '')"
+                    <input type="tel" name="telefono" value="{{ old('telefono') }}" maxlength="10" minlength="10"
+                        pattern="[0-9]{10}" oninput="this.value = this.value.replace(/[^0-9]/g, '')"
                         class="w-full px-4 py-3 bg-white rounded-xl border-none focus:ring-2 focus:ring-yellow-400 outline-none shadow-sm text-gray-900 @error('telefono') ring-2 ring-red-500 @enderror"
                         placeholder="Solo números (10 dígitos)">
                     @error('telefono')
@@ -88,10 +89,14 @@
                             <input type="password" name="password" id="password" required
                                 oninput="this.value = this.value.replace(/\s/g, '')"
                                 class="w-full px-4 py-3 bg-white rounded-xl border-none focus:ring-2 focus:ring-yellow-400 outline-none shadow-sm text-gray-900 pr-10 @error('password') ring-2 ring-red-500 @enderror">
-                            <button type="button" onclick="togglePassword('password', 'eye-icon-pass')" class="absolute inset-y-0 right-0 px-3 flex items-center text-gray-500 hover:text-gray-700 focus:outline-none">
-                                <svg id="eye-icon-pass" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                            <button type="button" onclick="togglePassword('password', 'eye-icon-pass')"
+                                class="absolute inset-y-0 right-0 px-3 flex items-center text-gray-500 hover:text-gray-700 focus:outline-none">
+                                <svg id="eye-icon-pass" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none"
+                                    viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                                 </svg>
                             </button>
                         </div>
@@ -100,19 +105,23 @@
                         @enderror
                     </div>
                     <div>
-                         <label class="block text-white font-semibold ml-1 mb-1 text-sm">Confirmar Contraseña</label>
-                         <div class="relative">
-                             <input type="password" name="password_confirmation" id="password_confirmation" required
-                                 oninput="this.value = this.value.replace(/\s/g, '')"
-                                 class="w-full px-4 py-3 bg-white rounded-xl border-none focus:ring-2 focus:ring-yellow-400 outline-none shadow-sm text-gray-900 pr-10">
-                             <button type="button" onclick="togglePassword('password_confirmation', 'eye-icon-conf')" class="absolute inset-y-0 right-0 px-3 flex items-center text-gray-500 hover:text-gray-700 focus:outline-none">
-                                <svg id="eye-icon-conf" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                        <label class="block text-white font-semibold ml-1 mb-1 text-sm">Confirmar Contraseña</label>
+                        <div class="relative">
+                            <input type="password" name="password_confirmation" id="password_confirmation" required
+                                oninput="this.value = this.value.replace(/\s/g, '')"
+                                class="w-full px-4 py-3 bg-white rounded-xl border-none focus:ring-2 focus:ring-yellow-400 outline-none shadow-sm text-gray-900 pr-10">
+                            <button type="button" onclick="togglePassword('password_confirmation', 'eye-icon-conf')"
+                                class="absolute inset-y-0 right-0 px-3 flex items-center text-gray-500 hover:text-gray-700 focus:outline-none">
+                                <svg id="eye-icon-conf" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none"
+                                    viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                                 </svg>
                             </button>
-                         </div>
-                     </div>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- Terms -->
@@ -145,7 +154,8 @@
                         <div class="flex-grow border-t border-blue-400"></div>
                     </div>
 
-                    <a href="{{ route('auth.google', ['role' => 'cliente', 'action' => 'register']) }}" id="google-register-btn"
+                    <a href="{{ route('auth.google', ['role' => 'cliente', 'action' => 'register']) }}"
+                        id="google-register-btn"
                         class="w-full bg-white hover:bg-gray-50 text-gray-900 font-bold py-4 rounded-xl shadow-lg transform active:scale-95 transition-all flex items-center justify-center gap-3">
                         <svg class="w-6 h-6" viewBox="0 0 24 24">
                             <path
@@ -163,6 +173,17 @@
                         </svg>
                         <span>Google</span>
                     </a>
+                    <div class="mt-4 flex justify-center">
+                        <a href="{{ route('welcome') }}"
+                            class="text-sm font-bold text-blue-200 hover:text-white transition flex items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
+                                stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                            </svg>
+                            Volver
+                        </a>
+                    </div>
                 </div>
 
                 <!-- Links -->
@@ -184,7 +205,7 @@
     <script>
         // ── Validación de nombre: mínimo 2 palabras de 3+ letras ──────────────
         function validarNombreCompleto(input, errorId) {
-            const val   = input.value.trim();
+            const val = input.value.trim();
             const words = val.split(/\s+/).filter(w => /[a-záéíóúüñA-ZÁÉÍÓÚÜÑ]{3,}/u.test(w));
             const errorEl = document.getElementById(errorId);
 
@@ -204,18 +225,26 @@
             return true;
         }
 
-        document.querySelector('form').addEventListener('submit', function(e) {
+        document.querySelector('form').addEventListener('submit', function (e) {
             const input = document.querySelector('[name="nombre_completo"]');
             if (!validarNombreCompleto(input, 'nombre-error')) {
                 e.preventDefault();
             }
         });
 
-        // Limpiar error al escribir
-        document.querySelector('[name="nombre_completo"]').addEventListener('input', function() {
+        // Limpiar error al escribir y capitalizar cada palabra
+        document.querySelector('[name="nombre_completo"]').addEventListener('input', function () {
             const errorEl = document.getElementById('nombre-error');
             errorEl.classList.add('hidden');
             this.classList.remove('ring-2', 'ring-red-500');
+
+            // Capitalizar cada palabra automáticamente
+            let start = this.selectionStart;
+            let end = this.selectionEnd;
+            this.value = this.value.split(' ').map(word => {
+                return word.charAt(0).toUpperCase() + word.slice(1);
+            }).join(' ');
+            this.setSelectionRange(start, end);
         });
         // ──────────────────────────────────────────────────────────────────────
 
@@ -232,7 +261,7 @@
         }
 
         // Google Auth Terms Validation
-        document.getElementById('google-register-btn').addEventListener('click', function(e) {
+        document.getElementById('google-register-btn').addEventListener('click', function (e) {
             const termsCheckbox = document.getElementById('terms');
             if (!termsCheckbox.checked) {
                 e.preventDefault();
@@ -242,5 +271,15 @@
                 setTimeout(() => termsCheckbox.classList.remove('ring-4', 'ring-red-500'), 2000);
             }
         });
+
+        // ── Auto-focus en el primer error de Laravel ─────────────────────────
+        window.addEventListener('DOMContentLoaded', () => {
+            const firstError = document.querySelector('.ring-red-500');
+            if (firstError) {
+                firstError.focus();
+                firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        });
+        // ──────────────────────────────────────────────────────────────────────
     </script>
 @endsection

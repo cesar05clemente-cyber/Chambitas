@@ -112,9 +112,22 @@ class AuthController extends Controller
         $request->validate([
             'token' => 'required',
             'email' => 'required|email',
-            'password' => 'required|min:6|confirmed|regex:/^\S*$/u',
+            'password' => [
+                'required',
+                'min:6',
+                'confirmed',
+                function ($attribute, $value, $fail) {
+                    if (preg_match('/\s/', $value)) {
+                        $fail('La contraseña no puede contener espacios.');
+                    }
+                    if (!preg_match('/[a-z]/', $value) || !preg_match('/[A-Z]/', $value) || !preg_match('/[0-9]/', $value) || !preg_match('/[^a-zA-Z\d\s]/', $value)) {
+                        $fail('La contraseña debe contener al menos una minúscula, una mayúscula, un número y un carácter especial.');
+                    }
+                },
+            ],
         ], [
-            'password.regex' => 'La contraseña no puede contener espacios.',
+            'password.min' => 'La contraseña debe tener al menos 6 caracteres.',
+            'password.confirmed' => 'La confirmación de la contraseña no coincide.',
         ]);
 
         try {
@@ -155,9 +168,7 @@ class AuthController extends Controller
     {
         $request->validate([
             'email' => 'required|email',
-            'password' => 'required|regex:/^\S*$/u',
-        ], [
-            'password.regex' => 'La contraseña no puede contener espacios.',
+            'password' => 'required',
         ]);
 
         try {
@@ -243,7 +254,19 @@ class AuthController extends Controller
                 },
             ],
             'email' => 'required|email|unique:usuarios_sistema,email',
-            'password' => 'required|min:6|confirmed|regex:/^\S*$/u',
+            'password' => [
+                'required',
+                'min:6',
+                'confirmed',
+                function ($attribute, $value, $fail) {
+                    if (preg_match('/\s/', $value)) {
+                        $fail('La contraseña no puede contener espacios.');
+                    }
+                    if (!preg_match('/[a-z]/', $value) || !preg_match('/[A-Z]/', $value) || !preg_match('/[0-9]/', $value) || !preg_match('/[^a-zA-Z\d\s]/', $value)) {
+                        $fail('La contraseña debe contener al menos una minúscula, una mayúscula, un número y un carácter especial.');
+                    }
+                },
+            ],
             'role' => 'required|in:cliente,chambeador',
             'telefono' => 'required_if:role,chambeador|digits:10',
             'documento' => 'required_if:role,chambeador|file|mimes:jpg,jpeg,png|max:5120',
@@ -252,9 +275,12 @@ class AuthController extends Controller
         ], [
             'nombre_completo.unique' => 'Ya existe una cuenta con ese nombre completo. ¿Ya tienes cuenta? Intenta iniciar sesión.',
             'email.unique' => 'Ya existe una cuenta con ese correo electrónico.',
-            'password.regex' => 'La contraseña no puede contener espacios.',
+            'password.min' => 'La contraseña debe tener al menos 6 caracteres.',
+            'password.confirmed' => 'La confirmación de la contraseña no coincide.',
             'telefono.required_if' => 'El teléfono es obligatorio para chambeadores.',
             'documento.required_if' => 'Debes subir tu documento de identidad.',
+            'documento.mimes' => 'El documento debe ser un archivo de tipo: jpg, jpeg, png.',
+            'documento.max' => 'El archivo no debe pesar más de 5MB.',
             'oficio.required_if' => 'Debes seleccionar un oficio.',
         ]);
 
