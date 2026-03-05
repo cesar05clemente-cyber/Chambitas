@@ -55,9 +55,11 @@ class AuthController extends Controller
 
     // --- LÓGICA DE RECUPERACIÓN DE CONTRASEÑA ---
 
-    public function showLinkRequestForm()
+    // ✅ MODIFICADO: Recibe el rol para que la vista sepa a qué login regresar
+    public function showLinkRequestForm(Request $request)
     {
-        return view('auth.email');
+        $role = $request->query('role', 'chambeador');
+        return view('auth.email', compact('role'));
     }
 
     public function sendResetLinkEmail(Request $request)
@@ -72,8 +74,10 @@ class AuthController extends Controller
 
         $status = Password::sendResetLink($request->only('email'));
 
+        // ✅ MODIFICADO: Pasa el rol a la vista para que el botón "Volver" sepa a qué login ir
+        $role = $request->input('role', 'chambeador');
         return $status === Password::RESET_LINK_SENT
-            ? back()->with('status', __($status))
+            ? back()->with(['status' => __($status), 'role' => $role])
             : back()->withErrors(['email' => __($status)]);
     }
 
@@ -83,6 +87,7 @@ class AuthController extends Controller
         ['token' => $token, 'email' => $request->email]
         );
     }
+    
 
     public function resetPassword(Request $request)
     {

@@ -26,7 +26,9 @@
                 </p>
             </div>
 
-            <a href="{{ route('login') }}"
+            {{-- ✅ MODIFICADO: Regresa al login correcto según el rol --}}
+            @php $role = session('role', 'chambeador'); @endphp
+            <a href="{{ $role == 'cliente' ? route('login.cliente') : route('login.chambeador') }}"
                 class="w-full block bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl transition-all text-center">
                 Volver al inicio de sesión
             </a>
@@ -54,6 +56,8 @@
 
             <form method="POST" action="{{ route('password.email') }}" class="space-y-5">
                 @csrf
+                {{-- ✅ AGREGADO: Pasa el rol para mantenerlo después de enviar --}}
+                <input type="hidden" name="role" value="{{ $role ?? 'chambeador' }}">
                 <div>
                     <label class="block text-sm font-bold text-gray-700 mb-2">Correo Electrónico</label>
                     <input type="email" name="email" value="{{ old('email') }}" required autofocus
@@ -71,7 +75,9 @@
             </form>
 
             <div class="text-center mt-6">
-                <a href="{{ route('login') }}" class="text-sm text-gray-500 hover:text-blue-600 transition-colors">
+                {{-- ✅ MODIFICADO: Regresa al login correcto según el rol --}}
+                <a href="{{ isset($role) && $role == 'cliente' ? route('login.cliente') : route('login.chambeador') }}"
+                    class="text-sm text-gray-500 hover:text-blue-600 transition-colors">
                     ← Volver al inicio de sesión
                 </a>
             </div>
