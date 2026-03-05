@@ -8,8 +8,9 @@ use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Facades\Hash;
 use App\Models\CredencialesAcceso;
+use Illuminate\Contracts\Auth\MustVerifyEmail; // ✅ AGREGADO
 
-class User extends Authenticatable
+class User extends Authenticatable implements MustVerifyEmail // ✅ MODIFICADO
 {
     use HasFactory, Notifiable;
 
@@ -28,9 +29,12 @@ class User extends Authenticatable
         'nombre_completo',
         'email',
         'telefono_movil',
+        'oficio',
+        'avatar',
+        'descripcion',
+        'ubicacion_nombre',
         'id_rol',
         'google_id',
-        'avatar',
         'email_verified_at',
     ];
 
@@ -43,7 +47,7 @@ class User extends Authenticatable
      */
     public function getAuthPasswordName()
     {
-        return 'password'; 
+        return 'password';
     }
 
     /**
@@ -55,7 +59,7 @@ class User extends Authenticatable
         $password = Hash::needsRehash($value) ? Hash::make($value) : $value;
 
         // IMPORTANTE: No guardar en $this->attributes['password'] ya que la columna no existe en DB.
-        
+
         // Si el usuario ya existe, sincronizamos con la tabla de credenciales
         if ($this->exists) {
             CredencialesAcceso::updateOrCreate(

@@ -74,9 +74,11 @@ class AuthController extends Controller
 
     // --- LÓGICA DE RECUPERACIÓN DE CONTRASEÑA ---
 
-    public function showLinkRequestForm()
+    // ✅ Recibe el rol para que la vista sepa a qué login regresar
+    public function showLinkRequestForm(Request $request)
     {
-        return view('auth.email');
+        $role = $request->query('role', 'chambeador');
+        return view('auth.email', compact('role'));
     }
 
     public function sendResetLinkEmail(Request $request)
@@ -91,15 +93,17 @@ class AuthController extends Controller
 
         $status = Password::sendResetLink($request->only('email'));
 
+        // ✅ Pasa el rol a la vista para que el botón "Volver" sepa a qué login ir
+        $role = $request->input('role', 'chambeador');
         return $status === Password::RESET_LINK_SENT
-            ? back()->with('status', __($status))
+            ? back()->with(['status' => __($status), 'role' => $role])
             : back()->withErrors(['email' => __($status)]);
     }
 
     public function showResetForm(Request $request, $token = null)
     {
         return view('auth.reset-password')->with(
-        ['token' => $token, 'email' => $request->email]
+            ['token' => $token, 'email' => $request->email]
         );
     }
 
@@ -114,24 +118,23 @@ class AuthController extends Controller
         ]);
 
         try {
-            // Aquí Laravel verifica el token y cambia la contraseña. 
+            // Aquí Laravel verifica el token y cambia la contraseña.
             $status = Password::reset(
                 $request->only('email', 'password', 'password_confirmation', 'token'),
                 function ($user, $password) {
-                /** @var \App\Models\User $user */
-                // Actualizamos la tabla de credenciales manualmente
-                \App\Models\CredencialesAcceso::query()->updateOrCreate(
-                ['id_usuario' => $user->id_usuario],
-                ['password_hash' => Hash::make($password)]
-                );
+                    /** @var \App\Models\User $user */
+                    // Actualizamos la tabla de credenciales manualmente
+                    \App\Models\CredencialesAcceso::query()->updateOrCreate(
+                        ['id_usuario' => $user->id_usuario],
+                        ['password_hash' => Hash::make($password)]
+                    );
 
-                // Forzamos el remember_token si Laravel intenta guardarlo
-                $user->setRememberToken(Str::random(60));
-                $user->save();
-            }
+                    // Forzamos el remember_token si Laravel intenta guardarlo
+                    $user->setRememberToken(Str::random(60));
+                    $user->save();
+                }
             );
-        }
-        catch (\Exception $e) {
+        } catch (\Exception $e) {
             return back()->withErrors(['email' => 'Error 500: ' . $e->getMessage() . ' [' . $e->getLine() . ']']);
         }
 
@@ -175,8 +178,7 @@ class AuthController extends Controller
                         $currentUser = Auth::user();
                         if ($currentUser->id_usuario == $user->id_usuario) {
                             return back()->withInput()->withErrors(['already_logged_in' => 'Ya has iniciado sesión en otra ventana']);
-                        }
-                        else {
+                        } else {
                             return back()->withInput()->withErrors(['already_logged_in' => 'Para realizar esta acción, primero debes cerrar sesión']);
                         }
                     }
@@ -188,8 +190,7 @@ class AuthController extends Controller
             }
 
             return back()->withInput()->withErrors(['email' => 'Las credenciales no coinciden con nuestros registros.']);
-        }
-        catch (\Exception $e) {
+        } catch (\Exception $e) {
             return back()->withInput()->withErrors(['email' => 'Error 500 Server: ' . $e->getMessage() . ' LINEA: ' . $e->getLine()]);
         }
     }
@@ -222,25 +223,24 @@ class AuthController extends Controller
                 'string',
                 'max:255',
                 function ($attribute, $value, $fail) {
-            // Normalizamos el valor de la petición: minúsculas y sin acentos
-            $normalizedInput = Str::lower(Str::ascii($value));
+                    // Normalizamos el valor de la petición: minúsculas y sin acentos
+                    $normalizedInput = Str::lower(Str::ascii($value));
 
-            // Buscamos en la base de datos aplicando la misma transformación
-            // NOTA: Para SQLite usamos una cadena de REPLACE para los acentos comunes en español
-            $exists = DB::table('usuarios_sistema')
-                    ->whereRaw("LOWER(
+                    // Buscamos en la base de datos aplicando la misma transformación
+                    $exists = DB::table('usuarios_sistema')
+                        ->whereRaw("LOWER(
                             REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(
                             REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(
-                                nombre_completo, 
+                                nombre_completo,
                             'á', 'a'), 'é', 'e'), 'í', 'i'), 'ó', 'o'), 'ú', 'u'),
                             'Á', 'A'), 'É', 'E'), 'Í', 'I'), 'Ó', 'O'), 'Ú', 'U')
                         ) = ?", [$normalizedInput])
-                    ->exists();
+                        ->exists();
 
-            if ($exists) {
-                $fail('Ya existe una cuenta con ese nombre completo. ¿Ya tienes cuenta? Intenta iniciar sesión.');
-            }
-        },
+                    if ($exists) {
+                        $fail('Ya existe una cuenta con ese nombre completo. ¿Ya tienes cuenta? Intenta iniciar sesión.');
+                    }
+                },
             ],
             'email' => 'required|email|unique:usuarios_sistema,email',
             'password' => 'required|min:6|confirmed|regex:/^\S*$/u',
@@ -257,7 +257,6 @@ class AuthController extends Controller
             'documento.required_if' => 'Debes subir tu documento de identidad.',
             'oficio.required_if' => 'Debes seleccionar un oficio.',
         ]);
-
 
         DB::beginTransaction();
         try {
@@ -289,10 +288,16 @@ class AuthController extends Controller
 
             DB::commit();
             Auth::login($user, true); // Logueo con "remember me"
+
+            // ✅ MODIFICADO: Si es cliente, mandar correo de verificación
+            // Si es chambeador, flujo normal (tiene su propio sistema KYC)
+            if ($validated['role'] === 'cliente') {
+                $user->sendEmailVerificationNotification();
+                return redirect()->route('verification.notice');
+            }
             return $this->redirectBasedOnRole($user);
 
-        }
-        catch (\Exception $e) {
+        } catch (\Exception $e) {
             DB::rollBack();
             return back()->with('error', 'Error al registrar: ' . $e->getMessage())->withInput();
         }
@@ -369,8 +374,7 @@ class AuthController extends Controller
 
                 if ($isSameUser) {
                     return redirect()->route($loginRoute)->withErrors(['already_logged_in' => 'Ya has iniciado sesión en otra ventana']);
-                }
-                else {
+                } else {
                     return redirect()->route($loginRoute)->withErrors(['already_logged_in' => 'Para realizar esta acción, primero debes cerrar sesión']);
                 }
             }
@@ -386,8 +390,7 @@ class AuthController extends Controller
                 }
                 Auth::login($user, true); // Logueo con "remember me"
                 return $this->redirectBasedOnRole($user, $intentRole);
-            }
-            else {
+            } else {
                 if ($authAction === 'login') {
                     $route = ($intentRole === 'chambeador') ? 'register.chambeador' : 'register.cliente';
                     return redirect()->route($route)->withErrors(['email' => 'No tienes cuenta creada. Por favor regístrate para continuar.']);
@@ -409,8 +412,7 @@ class AuthController extends Controller
                 Auth::login($newUser, true); // Logueo con "remember me"
                 return $this->redirectBasedOnRole($newUser, $intentRole);
             }
-        }
-        catch (\Exception $e) {
+        } catch (\Exception $e) {
             Log::error('Google Auth Failed: ' . $e->getMessage());
             return redirect()->route('login')->withErrors(['email' => 'Error al iniciar sesión con Google.']);
         }
@@ -420,7 +422,7 @@ class AuthController extends Controller
     {
         if (!session()->has('google_auth_user'))
             return redirect()->route('login');
-        $googleUser = (object)session('google_auth_user');
+        $googleUser = (object) session('google_auth_user');
         return view('auth.complete-register', ['googleUser' => $googleUser]);
     }
 
@@ -428,7 +430,7 @@ class AuthController extends Controller
     {
         if (!session()->has('google_auth_user'))
             return redirect()->route('login');
-        $googleUser = (object)session('google_auth_user');
+        $googleUser = (object) session('google_auth_user');
         $validated = $request->validate([
             'telefono' => 'required|digits:10',
             'documento' => 'required|file|mimes:jpg,jpeg,png|max:5120',
@@ -439,13 +441,12 @@ class AuthController extends Controller
         try {
             /** @var \App\Models\User|null $user */
             $user = session()->has('google_auth_existing_user_id')
-                ?User::query()->lockForUpdate()->find(session('google_auth_existing_user_id'))
+                ? User::query()->lockForUpdate()->find(session('google_auth_existing_user_id'))
                 : null;
 
             if ($user) {
                 $user->update(['telefono_movil' => $validated['telefono'], 'id_rol' => 2]);
-            }
-            else {
+            } else {
                 /** @var \App\Models\User $user */
                 $user = User::query()->create([
                     'nombre_completo' => $googleUser->name,
@@ -474,8 +475,7 @@ class AuthController extends Controller
             session()->forget(['google_auth_user', 'google_auth_role', 'google_auth_existing_user_id']);
             Auth::login($user, true); // Logueo con "remember me"
             return $this->redirectBasedOnRole($user);
-        }
-        catch (\Exception $e) {
+        } catch (\Exception $e) {
             DB::rollBack();
             return back()->with('error', 'Error al completar registro: ' . $e->getMessage());
         }

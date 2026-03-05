@@ -11,6 +11,7 @@ use App\Modules\ServicesAndProposals\Controllers\ProposalController;
 
 /* |-------------------------------------------------------------------------- | Rutas Públicas & Autenticación |-------------------------------------------------------------------------- */
 Route::get('/', [AuthController::class , 'showWelcome'])->name('welcome');
+
 Route::get('/quiero-ser-chambeador', function () {
     if (\Illuminate\Support\Facades\Auth::check()) {
         $user = \Illuminate\Support\Facades\Auth::user();
@@ -67,6 +68,21 @@ Route::controller(AuthController::class)->group(function () {
         // Y esta es la que procesará el cambio de contraseña:
         Route::post('password/reset', 'resetPassword')->name('password.update');
     });
+
+// ✅ AGREGADO: Verificación de email para clientes
+Route::get('/email/verify', function () {
+    return view('auth.verify-email');
+})->middleware('auth')->name('verification.notice');
+
+Route::get('/email/verify/{id}/{hash}', function (\Illuminate\Foundation\Auth\EmailVerificationRequest $request) {
+    $request->fulfill();
+    return redirect()->route('cliente.mis-solicitudes');
+})->middleware(['auth', 'signed'])->name('verification.verify');
+
+Route::post('/email/verification-notification', function (\Illuminate\Http\Request $request) {
+    $request->user()->sendEmailVerificationNotification();
+    return back()->with('status', 'verification-link-sent');
+})->middleware(['auth', 'throttle:6,1'])->name('verification.send');
 
 /* |-------------------------------------------------------------------------- | Rutas Legales |-------------------------------------------------------------------------- */
 Route::prefix('legal')->name('legal.')->group(function () {
@@ -137,7 +153,8 @@ Route::prefix('chambeador')->name('chambeador.')->middleware(['auth', 'role:cham
 
 
 /* |-------------------------------------------------------------------------- | Rutas Cliente |-------------------------------------------------------------------------- */
-Route::prefix('cliente')->name('cliente.')->middleware(['auth', 'role:cliente'])->group(function () {
+// ✅ MODIFICADO: Agregado 'verified' al middleware para que solo entren clientes con email verificado
+Route::prefix('cliente')->name('cliente.')->middleware(['auth', 'role:cliente', 'verified'])->group(function () {
 
     // Dashboard & Perfil
     Route::controller(ClienteController::class)->group(function () {
