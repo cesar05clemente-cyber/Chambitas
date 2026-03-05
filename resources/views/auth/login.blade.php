@@ -175,42 +175,50 @@
 
 @push('scripts')
 <script>
-/**
- * Google OAuth en Capacitor (app nativa)
- * ----------------------------------------
- * Problema: Google bloquea OAuth desde WebViews.
- * Solucion: Abrimos el flujo en Chrome Custom Tab (Browser plugin).
- *           Al regresar, appUrlOpen captura la URL de callback y
- *           la navega dentro del WebView para completar el login.
- */
 document.addEventListener('DOMContentLoaded', function () {
-    // Solo actuar si estamos corriendo en la app nativa
     if (typeof window.Capacitor === 'undefined' || !Capacitor.isNativePlatform()) return;
 
     const googleBtn = document.getElementById('btn-google-login');
     if (!googleBtn) return;
 
-    // 1. Interceptar click del boton Google
+    // 1. Click Google: guardar role/action en localStorage ANTES de abrir Custom Tab
     googleBtn.addEventListener('click', async function (e) {
         e.preventDefault();
         const oauthUrl = this.getAttribute('href');
 
-        // Abre Chrome Custom Tab (permitido por Google, a diferencia del WebView)
+        // Extraer el role del URL del botón y guardarlo para después
+        const urlParams = new URLSearchParams(new URL(oauthUrl).search);
+        const role   = urlParams.get('role')   || 'cliente';
+        const action = urlParams.get('action') || 'login';
+        localStorage.setItem('chambitas_oauth_role',   role);
+        localStorage.setItem('chambitas_oauth_action', action);
+
         await Capacitor.Plugins.Browser.open({
             url: oauthUrl,
             presentationStyle: 'popover'
         });
     });
 
-    // 2. Cuando Android detecta el deep link de regreso, navegar el WebView
+    // 2. Regreso de OAuth: recuperar role y añadirlo al callback URL como query param
     Capacitor.Plugins.App.addListener('appUrlOpen', async function (data) {
         if (!data || !data.url) return;
 
-        // Cerrar el Custom Tab si sigue abierto
         try { await Capacitor.Plugins.Browser.close(); } catch(e) {}
 
-        // Navegar el WebView a la URL de callback para que Laravel complete el OAuth
-        window.location.href = data.url;
+        let callbackUrl = data.url;
+
+        // Si viene del callback de Google, añadir role/action para que Laravel los use
+        if (callbackUrl.includes('/auth/google/callback')) {
+            const savedRole   = localStorage.getItem('chambitas_oauth_role')   || 'cliente';
+            const savedAction = localStorage.getItem('chambitas_oauth_action') || 'login';
+            const sep = callbackUrl.includes('?') ? '&' : '?';
+            callbackUrl += `${sep}cap_role=${savedRole}&cap_action=${savedAction}`;
+            // Limpiar localStorage
+            localStorage.removeItem('chambitas_oauth_role');
+            localStorage.removeItem('chambitas_oauth_action');
+        }
+
+        window.location.href = callbackUrl;
     });
 });
 </script>
