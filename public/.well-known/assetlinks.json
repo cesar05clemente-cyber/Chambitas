@@ -1,0 +1,14 @@
+[
+    {
+        "relation": [
+            "delegate_permission/common.handle_all_urls"
+        ],
+        "target": {
+            "namespace": "android_app",
+            "package_name": "com.chambitas.app",
+            "sha256_cert_fingerprints": [
+                "7C:5E:E9:83:BE:02:64:80:EA:98:F6:06:98:23:11:62:0C:73:59:FA:05:50:2C:14:77:33:10:2B:80:5A:2E:3A"
+            ]
+        }
+    }
+]
