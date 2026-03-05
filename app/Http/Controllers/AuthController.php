@@ -339,10 +339,8 @@ class AuthController extends Controller
                 ->orWhere('email', $googleUser->getEmail())
                 ->first();
 
-            // Fallback a query params cuando la sesión no está disponible
-            // (ocurre en Capacitor: Custom Tab y WebView tienen cookies distintas)
-            $authAction = session('google_auth_action') ?? request()->input('cap_action', 'login');
-            $intentRole = session('google_auth_role')   ?? request()->input('cap_role');
+            $authAction = session('google_auth_action', 'login');
+            $intentRole = session('google_auth_role');
 
             if ($user) {
                 if (!$user->google_id) {

@@ -133,7 +133,6 @@
                     </div>
 
                     <a href="{{ route('auth.google', ['role' => $role ?? 'cliente', 'action' => 'login']) }}"
-                        id="btn-google-login"
                         class="w-full bg-white border border-gray-300 hover:bg-gray-50 text-gray-900 font-bold py-3 rounded-xl shadow-sm transform active:scale-95 transition-all flex items-center justify-center gap-2">
                         <svg class="w-5 h-5" viewBox="0 0 24 24">
                             <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4" />
@@ -172,54 +171,3 @@
         </div>
     </div>
 @endsection
-
-@push('scripts')
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-    if (typeof window.Capacitor === 'undefined' || !Capacitor.isNativePlatform()) return;
-
-    const googleBtn = document.getElementById('btn-google-login');
-    if (!googleBtn) return;
-
-    // 1. Click Google: guardar role/action en localStorage ANTES de abrir Custom Tab
-    googleBtn.addEventListener('click', async function (e) {
-        e.preventDefault();
-        const oauthUrl = this.getAttribute('href');
-
-        // Extraer el role del URL del botón y guardarlo para después
-        const urlParams = new URLSearchParams(new URL(oauthUrl).search);
-        const role   = urlParams.get('role')   || 'cliente';
-        const action = urlParams.get('action') || 'login';
-        localStorage.setItem('chambitas_oauth_role',   role);
-        localStorage.setItem('chambitas_oauth_action', action);
-
-        await Capacitor.Plugins.Browser.open({
-            url: oauthUrl,
-            presentationStyle: 'popover'
-        });
-    });
-
-    // 2. Regreso de OAuth: recuperar role y añadirlo al callback URL como query param
-    Capacitor.Plugins.App.addListener('appUrlOpen', async function (data) {
-        if (!data || !data.url) return;
-
-        try { await Capacitor.Plugins.Browser.close(); } catch(e) {}
-
-        let callbackUrl = data.url;
-
-        // Si viene del callback de Google, añadir role/action para que Laravel los use
-        if (callbackUrl.includes('/auth/google/callback')) {
-            const savedRole   = localStorage.getItem('chambitas_oauth_role')   || 'cliente';
-            const savedAction = localStorage.getItem('chambitas_oauth_action') || 'login';
-            const sep = callbackUrl.includes('?') ? '&' : '?';
-            callbackUrl += `${sep}cap_role=${savedRole}&cap_action=${savedAction}`;
-            // Limpiar localStorage
-            localStorage.removeItem('chambitas_oauth_role');
-            localStorage.removeItem('chambitas_oauth_action');
-        }
-
-        window.location.href = callbackUrl;
-    });
-});
-</script>
-@endpush

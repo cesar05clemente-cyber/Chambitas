@@ -10,13 +10,6 @@ use App\Modules\ServicesAndProposals\Controllers\ServiceRequestController;
 use App\Modules\ServicesAndProposals\Controllers\ProposalController;
 
 /* |-------------------------------------------------------------------------- | Rutas Públicas & Autenticación |-------------------------------------------------------------------------- */
-// Android App Links verification
-Route::get('/.well-known/assetlinks.json', function () {
-    return response()->file(public_path('.well-known/assetlinks.json'), [
-        'Content-Type' => 'application/json',
-    ]);
-});
-
 Route::get('/', [AuthController::class , 'showWelcome'])->name('welcome');
 
 Route::get('/quiero-ser-chambeador', function () {
