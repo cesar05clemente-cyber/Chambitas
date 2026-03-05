@@ -12,6 +12,16 @@ use App\Modules\ServicesAndProposals\Controllers\ProposalController;
 /* |-------------------------------------------------------------------------- | Rutas Públicas & Autenticación |-------------------------------------------------------------------------- */
 Route::get('/', [AuthController::class , 'showWelcome'])->name('welcome');
 Route::get('/quiero-ser-chambeador', function () {
+    if (\Illuminate\Support\Facades\Auth::check()) {
+        $user = \Illuminate\Support\Facades\Auth::user();
+        if ($user->id_rol == 2)
+            return redirect()->route('chambeador.dashboard');
+        if ($user->id_rol == 3)
+            return redirect()->route('cliente.mis-solicitudes');
+        if ($user->id_rol == 1)
+            return redirect()->route('admin.dashboard');
+        return redirect('/');
+    }
     return view('auth.landing-chambeador');
 })->name('landing.chambeador');
 
@@ -98,7 +108,7 @@ Route::prefix('chambeador')->name('chambeador.')->middleware(['auth', 'role:cham
     Route::get('/generarpropuesta/{id}', 'generarPropuesta')->name('generarpropuesta');
     Route::get('/modificarpropuesta/{id}', 'modificarPropuesta')->name('modificarpropuesta');
     // ✅ AGREGADO: Ruta POST para guardar propuesta (protegida por middleware de chambeador)
-    Route::post('/propuesta/store', [ProposalController::class, 'store'])->name('propuesta.store');
+    Route::post('/propuesta/store', [ProposalController::class , 'store'])->name('propuesta.store');
 
     // Perfil y Mensajes
     Route::get('/miperfil', 'miPerfil')->name('miperfil');
@@ -149,8 +159,8 @@ Route::prefix('cliente')->name('cliente.')->middleware(['auth', 'role:cliente'])
         );
 
         // ✅ AGREGADO: Rutas accept/reject (protegidas por middleware de cliente)
-        Route::post('/propuesta/{id}/accept', [ProposalController::class, 'accept'])->name('propuesta.accept');
-        Route::post('/propuesta/{id}/reject', [ProposalController::class, 'reject'])->name('propuesta.reject');
+        Route::post('/propuesta/{id}/accept', [ProposalController::class , 'accept'])->name('propuesta.accept');
+        Route::post('/propuesta/{id}/reject', [ProposalController::class , 'reject'])->name('propuesta.reject');
 
         // Chat (Contexto Cliente) - Implementación de mejoras de scroll y límite de texto
         Route::controller(ChatController::class)->prefix('chat')->name('chat.')->group(function () {

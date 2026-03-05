@@ -30,27 +30,46 @@ class AuthController extends Controller
 
     public function showWelcome()
     {
+        if (Auth::check())
+            return $this->redirectBasedOnRole(Auth::user());
         return view('auth.landing');
     }
     public function showLogin()
     {
+        if (Auth::check())
+            return $this->redirectBasedOnRole(Auth::user());
         return view('auth.login', ['role' => 'chambeador']);
     }
     public function showLoginCliente()
     {
+        if (Auth::check())
+            return $this->redirectBasedOnRole(Auth::user());
         return view('auth.login', ['role' => 'cliente']);
     }
     public function showLoginChambeador()
     {
+        if (Auth::check())
+            return $this->redirectBasedOnRole(Auth::user());
         return view('auth.login', ['role' => 'chambeador']);
     }
     public function showRegisterCliente()
     {
+        if (Auth::check())
+            return $this->redirectBasedOnRole(Auth::user());
         return view('auth.register-cliente');
     }
     public function showRegisterChambeador()
     {
+        if (Auth::check())
+            return $this->redirectBasedOnRole(Auth::user());
         return view('auth.register-chambeador');
+    }
+
+    public function showRegister()
+    {
+        if (Auth::check())
+            return $this->redirectBasedOnRole(Auth::user());
+        return view('auth.register');
     }
 
     // --- LÓGICA DE RECUPERACIÓN DE CONTRASEÑA ---
@@ -162,7 +181,7 @@ class AuthController extends Controller
                         }
                     }
 
-                    Auth::login($user); // Logueo forzado exitoso
+                    Auth::login($user, true); // Logueo forzado exitoso con "remember me"
                     $request->session()->regenerate();
                     return $this->redirectBasedOnRole($user);
                 }
@@ -269,7 +288,7 @@ class AuthController extends Controller
             }
 
             DB::commit();
-            Auth::login($user);
+            Auth::login($user, true); // Logueo con "remember me"
             return $this->redirectBasedOnRole($user);
 
         }
@@ -337,6 +356,25 @@ class AuthController extends Controller
             $authAction = session('google_auth_action', 'login');
             $intentRole = session('google_auth_role');
 
+            if (Auth::check()) {
+                /** @var \App\Models\User $currentUser */
+                $currentUser = Auth::user();
+                $isSameUser = false;
+
+                if ($user && $currentUser->id_usuario == $user->id_usuario) {
+                    $isSameUser = true;
+                }
+
+                $loginRoute = $intentRole === 'chambeador' ? 'login.chambeador' : 'login.cliente';
+
+                if ($isSameUser) {
+                    return redirect()->route($loginRoute)->withErrors(['already_logged_in' => 'Ya has iniciado sesión en otra ventana']);
+                }
+                else {
+                    return redirect()->route($loginRoute)->withErrors(['already_logged_in' => 'Para realizar esta acción, primero debes cerrar sesión']);
+                }
+            }
+
             if ($user) {
                 if (!$user->google_id) {
                     $user->update(['google_id' => $googleUser->getId(), 'avatar' => $googleUser->getAvatar()]);
@@ -346,7 +384,7 @@ class AuthController extends Controller
                     session(['google_auth_existing_user_id' => $user->id_usuario]);
                     return redirect()->route('register.chambeador.complete');
                 }
-                Auth::login($user);
+                Auth::login($user, true); // Logueo con "remember me"
                 return $this->redirectBasedOnRole($user, $intentRole);
             }
             else {
@@ -368,7 +406,7 @@ class AuthController extends Controller
                     'email_verified_at' => now(),
                     'fecha_registro' => now(),
                 ]);
-                Auth::login($newUser);
+                Auth::login($newUser, true); // Logueo con "remember me"
                 return $this->redirectBasedOnRole($newUser, $intentRole);
             }
         }
@@ -434,7 +472,7 @@ class AuthController extends Controller
 
             DB::commit();
             session()->forget(['google_auth_user', 'google_auth_role', 'google_auth_existing_user_id']);
-            Auth::login($user);
+            Auth::login($user, true); // Logueo con "remember me"
             return $this->redirectBasedOnRole($user);
         }
         catch (\Exception $e) {
