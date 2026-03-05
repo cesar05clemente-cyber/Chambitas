@@ -55,7 +55,7 @@ class AuthController extends Controller
 
     // --- LÓGICA DE RECUPERACIÓN DE CONTRASEÑA ---
 
-    // ✅ MODIFICADO: Recibe el rol para que la vista sepa a qué login regresar
+    // ✅ Recibe el rol para que la vista sepa a qué login regresar
     public function showLinkRequestForm(Request $request)
     {
         $role = $request->query('role', 'chambeador');
@@ -74,7 +74,7 @@ class AuthController extends Controller
 
         $status = Password::sendResetLink($request->only('email'));
 
-        // ✅ MODIFICADO: Pasa el rol a la vista para que el botón "Volver" sepa a qué login ir
+        // ✅ Pasa el rol a la vista para que el botón "Volver" sepa a qué login ir
         $role = $request->input('role', 'chambeador');
         return $status === Password::RESET_LINK_SENT
             ? back()->with(['status' => __($status), 'role' => $role])
@@ -87,7 +87,6 @@ class AuthController extends Controller
         ['token' => $token, 'email' => $request->email]
         );
     }
-    
 
     public function resetPassword(Request $request)
     {
@@ -100,7 +99,7 @@ class AuthController extends Controller
         ]);
 
         try {
-            // Aquí Laravel verifica el token y cambia la contraseña. 
+            // Aquí Laravel verifica el token y cambia la contraseña.
             $status = Password::reset(
                 $request->only('email', 'password', 'password_confirmation', 'token'),
                 function ($user, $password) {
@@ -212,12 +211,11 @@ class AuthController extends Controller
             $normalizedInput = Str::lower(Str::ascii($value));
 
             // Buscamos en la base de datos aplicando la misma transformación
-            // NOTA: Para SQLite usamos una cadena de REPLACE para los acentos comunes en español
             $exists = DB::table('usuarios_sistema')
                     ->whereRaw("LOWER(
                             REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(
                             REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(
-                                nombre_completo, 
+                                nombre_completo,
                             'á', 'a'), 'é', 'e'), 'í', 'i'), 'ó', 'o'), 'ú', 'u'),
                             'Á', 'A'), 'É', 'E'), 'Í', 'I'), 'Ó', 'O'), 'Ú', 'U')
                         ) = ?", [$normalizedInput])
@@ -243,7 +241,6 @@ class AuthController extends Controller
             'documento.required_if' => 'Debes subir tu documento de identidad.',
             'oficio.required_if' => 'Debes seleccionar un oficio.',
         ]);
-
 
         DB::beginTransaction();
         try {
@@ -275,6 +272,14 @@ class AuthController extends Controller
 
             DB::commit();
             Auth::login($user);
+
+            // ✅ MODIFICADO: Si es cliente, mandar correo de verificación
+            // Si es chambeador, flujo normal (tiene su propio sistema KYC)
+            if ($validated['role'] === 'cliente') {
+                $user->sendEmailVerificationNotification();
+                return redirect()->route('verification.notice');
+            }
+
             return $this->redirectBasedOnRole($user);
 
         }
