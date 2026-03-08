@@ -52,26 +52,9 @@
                 <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
                     <table class="w-full text-sm text-left text-gray-600">
                         <tbody class="divide-y divide-gray-50">
-                            <!-- Item 1 -->
-                            <tr class="hover:bg-gray-50 transition">
-                                <td class="px-6 py-4">
-                                    <div class="flex items-center gap-3">
-                                        <div class="p-2 bg-blue-50 text-blue-600 rounded-lg">
-                                            <i data-lucide="send" class="w-4 h-4"></i>
-                                        </div>
-                                        <div>
-                                            <p class="text-gray-900 font-medium">Propuesta Enviada</p>
-                                            <p class="text-xs text-gray-500">Reparación de fuga en baño - Juan
-                                                Pérez</p>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td class="px-6 py-4 text-right">
-                                    <span class="text-xs text-gray-400">Hace 2 horas</span>
-                                </td>
-                            </tr>
-                            <!-- Item 2 -->
-                            <tr class="hover:bg-gray-50 transition">
+                            <!-- Item de Mensaje (Real o Vacío) -->
+                            <tr class="hover:bg-gray-50 transition cursor-pointer"
+                                onclick="window.location='{{ route('chambeador.chat.index') }}'">
                                 <td class="px-6 py-4">
                                     <div class="flex items-center gap-3">
                                         <div class="p-2 bg-green-50 text-green-600 rounded-lg">
@@ -79,16 +62,54 @@
                                         </div>
                                         <div>
                                             <p class="text-gray-900 font-medium">Nuevo Mensaje</p>
-                                            <p class="text-xs text-gray-500">Cliente Roberto: "¿Puedes venir
-                                                mañana?"</p>
+                                            @if($ultimoMensaje)
+                                                <p class="text-xs text-gray-500">
+                                                    {{ $ultimoMensaje->remitente->nombre_completo }}:
+                                                    "{{ Str::limit($ultimoMensaje->cuerpo_mensaje, 40, '...') }}"
+                                                    @if(strlen($ultimoMensaje->cuerpo_mensaje) > 40)
+                                                        <span class="text-blue-500 font-semibold italic ml-1">ver mensajes...</span>
+                                                    @endif
+                                                </p>
+                                            @else
+                                                <p class="text-xs text-gray-500 italic">Sin mensajes nuevos</p>
+                                            @endif
                                         </div>
                                     </div>
                                 </td>
                                 <td class="px-6 py-4 text-right">
-                                    <span class="text-xs text-gray-400">Hace 5 horas</span>
+                                    <span class="text-xs text-gray-400">
+                                        {{ $ultimoMensaje ? $ultimoMensaje->timestamp_envio->diffForHumans() : '—' }}
+                                    </span>
                                 </td>
                             </tr>
-                            <!-- Item 3 -->
+
+                            <!-- Item de Propuesta (Real o Vacía) -->
+                            <tr class="hover:bg-gray-50 transition cursor-pointer"
+                                onclick="window.location='{{ route('chambeador.propuestas') }}'">
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center gap-3">
+                                        <div class="p-2 bg-blue-50 text-blue-600 rounded-lg">
+                                            <i data-lucide="send" class="w-4 h-4"></i>
+                                        </div>
+                                        <div>
+                                            <p class="text-gray-900 font-medium">Propuesta Enviada</p>
+                                            @if($ultimaPropuesta)
+                                                <p class="text-xs text-gray-500">
+                                                    {{ $ultimaPropuesta->solicitud->titulo_problema }} -
+                                                    {{ $ultimaPropuesta->solicitud->cliente->nombre_completo ?: 'Cliente' }}
+                                                </p>
+                                            @else
+                                                <p class="text-xs text-gray-500 italic">Sin propuestas enviadas</p>
+                                            @endif
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4 text-right">
+                                    <span class="text-xs text-gray-400">—</span>
+                                </td>
+                            </tr>
+
+                            <!-- Item 3 (Trabajo Completado) - Se mantiene estático por ahora -->
                             <tr class="hover:bg-gray-50 transition">
                                 <td class="px-6 py-4">
                                     <div class="flex items-center gap-3">

@@ -7,12 +7,39 @@ use Illuminate\Support\Facades\Auth;
 // Importamos los modelos necesarios para que las consultas funcionen
 use App\Modules\ServicesAndProposals\Models\SolicitudServicio;
 use App\Modules\ServicesAndProposals\Models\PropuestaCotizacion;
+use App\Models\LogMensajeria;
+use App\Models\CanalChat;
+use App\Services\FirebaseService;
 
 class ChambeadorController extends Controller
 {
+    protected $firebaseService;
+
+    public function __construct(FirebaseService $firebaseService)
+    {
+        $this->firebaseService = $firebaseService;
+    }
+
     public function dashboard()
     {
-        return view('chambeador.dashboard');
+        $user = Auth::user();
+
+        // Buscamos el último mensaje recibido por este chambeador en cualquiera de sus chats
+        $ultimoMensaje = LogMensajeria::whereHas('canal', function ($query) use ($user) {
+            $query->where('id_tecnico_usuario', $user->id_usuario);
+        })
+            ->where('id_remitente_usuario', '!=', $user->id_usuario)
+            ->with('remitente')
+            ->orderBy('timestamp_envio', 'desc')
+            ->first();
+
+        // Buscamos la última propuesta enviada por este chambeador
+        $ultimaPropuesta = PropuestaCotizacion::where('id_tecnico_usuario', $user->id_usuario)
+            ->with(['solicitud.cliente'])
+            ->orderBy('id_propuesta', 'desc')
+            ->first();
+
+        return view('chambeador.dashboard', compact('ultimoMensaje', 'ultimaPropuesta'));
     }
 
     /**
@@ -167,6 +194,7 @@ class ChambeadorController extends Controller
             'telefono_movil' => ['required', 'regex:/^[0-9]{10}$/'],
             'oficio' => 'required|string|in:Plomero,Electricista,Carpintero,Albañil,Pintor,Jardinero,Limpieza,Mecánico,Tecnología,Herrero,Cerrajero',
             'descripcion' => 'nullable|string',
+            'avatar' => 'nullable|image|max:2048',
             'ubicacion_nombre' => 'nullable|string|max:255',
             'coordenada_latitud' => 'nullable|numeric',
             'coordenada_longitud' => 'nullable|numeric',
@@ -174,6 +202,12 @@ class ChambeadorController extends Controller
             'telefono_movil.regex' => 'El teléfono debe tener exactamente 10 dígitos numéricos.',
             'oficio.in' => 'El oficio seleccionado no es válido.',
         ]);
+
+        if ($request->hasFile('avatar')) {
+            $validated['avatar'] = $this->firebaseService->uploadFile($request->file('avatar'), 'avatars');
+        } else {
+            unset($validated['avatar']);
+        }
 
         Auth::user()->update($validated);
 

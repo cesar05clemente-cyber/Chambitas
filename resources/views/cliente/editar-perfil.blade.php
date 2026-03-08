@@ -7,14 +7,26 @@
 
         {{-- Tarjeta Izquierda --}}
         <div class="w-full md:w-80 flex flex-col items-center">
-            <div class="relative z-10 -mb-24">
+            <div class="relative z-10 -mb-24 group">
                 <div
-                    class="w-56 h-56 bg-gray-300 rounded-full border-4 border-gray-400 shadow-md flex items-center justify-center overflow-hidden">
+                    class="w-56 h-56 bg-gray-300 rounded-full border-4 border-gray-400 shadow-md flex items-center justify-center overflow-hidden relative">
                     @if($user->avatar)
-                        <img src="{{ $user->avatar }}" alt="Avatar" class="w-full h-full object-cover">
+                        <img id="avatar-preview" src="{{ $user->avatar }}" alt="Avatar" class="w-full h-full object-cover">
                     @else
-                        <i data-lucide="camera" class="w-16 h-16 text-black"></i>
+                        <div id="avatar-placeholder" class="flex items-center justify-center w-full h-full">
+                            <i data-lucide="camera" class="w-16 h-16 text-black"></i>
+                        </div>
+                        <img id="avatar-preview" src="" alt="Avatar" class="w-full h-full object-cover hidden">
                     @endif
+
+                    <!-- Overlay button -->
+                    <label for="avatar-input"
+                        class="absolute inset-0 bg-black bg-opacity-40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer">
+                        <span
+                            class="text-white font-bold text-sm bg-black bg-opacity-50 px-3 py-1 rounded-full flex items-center gap-2">
+                            <i data-lucide="camera" class="w-4 h-4"></i> Cambiar
+                        </span>
+                    </label>
                 </div>
             </div>
 
@@ -77,8 +89,9 @@
                 </div>
             @endif
 
-            <form id="perfil-form" action="{{ route('cliente.perfil.update') }}" method="POST" class="space-y-6">
+            <form id="perfil-form" action="{{ route('cliente.perfil.update') }}" method="POST" enctype="multipart/form-data" class="space-y-6">
                 @csrf
+                <input type="file" name="avatar" id="avatar-input" accept="image/*" class="hidden">
 
                 {{-- Nombre --}}
                 <div class="mb-2">
@@ -147,7 +160,7 @@
 
                     {{-- Mapa preview --}}
                     <div id="map-container" class="border-2 border-gray-300 rounded-2xl overflow-hidden w-full max-w-md h-64 shadow-lg
-                            {{ ($user->coordenada_latitud && $user->coordenada_longitud) ? '' : 'hidden' }}">
+                                {{ ($user->coordenada_latitud && $user->coordenada_longitud) ? '' : 'hidden' }}">
                         <iframe id="map-iframe" src="{{ ($user->coordenada_latitud && $user->coordenada_longitud)
         ? 'https://maps.google.com/maps?q=' . $user->coordenada_latitud . ',' . $user->coordenada_longitud . '&z=15&output=embed'
         : '' }}" width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy"
@@ -169,8 +182,25 @@
             const lonInput = document.getElementById('coordenada_longitud');
             const mapContainer = document.getElementById('map-container');
             const mapIframe = document.getElementById('map-iframe');
-            const ubicInput = document.getElementById('ubicacion_nombre');
             const previewUbic = document.getElementById('preview-ubicacion');
+
+            // Preview de Avatar
+            const avatarInput = document.getElementById('avatar-input');
+            const avatarPreview = document.getElementById('avatar-preview');
+            const avatarPlaceholder = document.getElementById('avatar-placeholder');
+
+            avatarInput.addEventListener('change', function() {
+                const file = this.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        avatarPreview.src = e.target.result;
+                        avatarPreview.classList.remove('hidden');
+                        if (avatarPlaceholder) avatarPlaceholder.classList.add('hidden');
+                    }
+                    reader.readAsDataURL(file);
+                }
+            });
 
             // Sincronizar la tarjeta preview al escribir en el campo de texto
             ubicInput.addEventListener('input', function () {
