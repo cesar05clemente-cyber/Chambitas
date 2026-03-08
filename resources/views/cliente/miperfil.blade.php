@@ -8,7 +8,8 @@
         {{-- Tarjeta Izquierda --}}
         <div class="w-full md:w-80 flex flex-col items-center">
             <div class="relative z-10 -mb-24">
-                <div class="w-56 h-56 bg-gray-300 rounded-full border-4 border-gray-400 shadow-md flex items-center justify-center overflow-hidden">
+                <div
+                    class="w-56 h-56 bg-gray-300 rounded-full border-4 border-gray-400 shadow-md flex items-center justify-center overflow-hidden">
                     @if($user->avatar)
                         <img src="{{ $user->avatar }}" alt="Avatar" class="w-full h-full object-cover">
                     @else
@@ -69,7 +70,8 @@
         {{-- Detalles Derecha --}}
         <div class="flex-1 pt-4 w-full">
             @if(session('success'))
-                <div class="mb-4 bg-green-50 border border-green-200 text-green-800 rounded-xl px-4 py-3 text-sm font-semibold flex items-center gap-2">
+                <div
+                    class="mb-4 bg-green-50 border border-green-200 text-green-800 rounded-xl px-4 py-3 text-sm font-semibold flex items-center gap-2">
                     <i data-lucide="check-circle" class="w-4 h-4"></i>
                     {{ session('success') }}
                 </div>
@@ -82,7 +84,8 @@
                     </h1>
                 </div>
                 <p class="text-[10px] text-orange-500 font-bold mb-8 italic">
-                    Miembro desde {{ $user->fecha_registro ? \Carbon\Carbon::parse($user->fecha_registro)->diffForHumans() : 'hace un momento' }}
+                    Miembro desde
+                    {{ $user->fecha_registro ? \Carbon\Carbon::parse($user->fecha_registro)->diffForHumans() : 'hace un momento' }}
                 </p>
 
                 <div class="space-y-6">
@@ -90,7 +93,7 @@
                     <section>
                         <h2 class="text-gray-600 font-bold text-sm mb-2 uppercase">Descripción</h2>
                         @if($user->descripcion)
-                            <p class="text-sm leading-relaxed text-gray-700 font-medium">
+                            <p class="text-sm leading-relaxed text-gray-700 font-medium whitespace-pre-line">
                                 {{ $user->descripcion }}
                             </p>
                         @else

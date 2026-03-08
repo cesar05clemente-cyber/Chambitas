@@ -51,153 +51,108 @@
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100">
-                    <!-- User Row 1 -->
-                    <tr class="hover:bg-gray-50 transition group">
-                        <td class="px-6 py-4">
-                            <div class="flex items-center gap-3">
-                                <div
-                                    class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-700 font-bold">
-                                    JP
+                    @forelse($users as $user)
+                        <tr class="hover:bg-gray-50 transition group">
+                            <td class="px-6 py-4">
+                                <div class="flex items-center gap-3">
+                                    @if($user->avatar)
+                                        <img src="{{ $user->avatar }}" alt="{{ $user->nombre_completo }}"
+                                            class="w-10 h-10 rounded-full object-cover">
+                                    @else
+                                        <div
+                                            class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-700 font-bold">
+                                            {{ strtoupper(substr($user->nombre_completo, 0, 2)) }}
+                                        </div>
+                                    @endif
+                                    <div>
+                                        <div class="font-bold text-gray-900">{{ $user->nombre_completo }}</div>
+                                        <div class="text-xs text-gray-500">{{ $user->email }}</div>
+                                    </div>
                                 </div>
-                                <div>
-                                    <div class="font-bold text-gray-900">Juan Pérez</div>
-                                    <div class="text-xs text-gray-500">juan.perez@email.com</div>
-                                </div>
-                            </div>
-                        </td>
-                        <td class="px-6 py-4">
-                            <span
-                                class="bg-blue-100 text-blue-800 text-xs px-2.5 py-1 rounded-full font-bold border border-blue-200">Cliente</span>
-                        </td>
-                        <td class="px-6 py-4">
-                            <span
-                                class="text-green-600 flex items-center gap-1.5 font-medium bg-green-50 px-2 py-1 rounded-md w-fit">
-                                <div class="w-1.5 h-1.5 rounded-full bg-green-600"></div> Activo
-                            </span>
-                        </td>
-                        <td class="px-6 py-4 text-gray-500">
-                            CDMX, México
-                        </td>
-                        <td class="px-6 py-4">
-                            <div class="flex justify-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                                <button class="p-1.5 hover:bg-gray-100 rounded text-gray-500 hover:text-blue-600 transition"
-                                    title="Editar">
-                                    <i data-lucide="pencil" class="w-4 h-4"></i>
-                                </button>
-                                <button class="p-1.5 hover:bg-gray-100 rounded text-gray-500 hover:text-red-600 transition"
-                                    title="Bloquear">
-                                    <i data-lucide="ban" class="w-4 h-4"></i>
-                                </button>
-                                <button class="p-1.5 hover:bg-gray-100 rounded text-gray-500 hover:text-gray-800 transition"
-                                    title="Más opciones">
-                                    <i data-lucide="more-vertical" class="w-4 h-4"></i>
-                                </button>
-                            </div>
-                        </td>
-                    </tr>
+                            </td>
+                            <td class="px-6 py-4">
+                                @php
+                                    $roleClass = match ($user->id_rol) {
+                                        1 => 'bg-purple-100 text-purple-800 border-purple-200',
+                                        2 => 'bg-yellow-100 text-yellow-800 border-yellow-200',
+                                        default => 'bg-blue-100 text-blue-800 border-blue-200',
+                                    };
+                                    $roleLabel = match ($user->id_rol) {
+                                        1 => 'Admin',
+                                        2 => 'Chambeador',
+                                        default => 'Cliente',
+                                    };
+                                @endphp
+                                <span class="{{ $roleClass }} text-xs px-2.5 py-1 rounded-full font-bold border">
+                                    {{ $roleLabel }}
+                                </span>
+                            </td>
+                            <td class="px-6 py-4">
+                                <span
+                                    class="text-green-600 flex items-center gap-1.5 font-medium bg-green-50 px-2 py-1 rounded-md w-fit">
+                                    <div class="w-1.5 h-1.5 rounded-full bg-green-600"></div> Activo
+                                </span>
+                            </td>
+                            <td class="px-6 py-4 text-gray-500">
+                                {{ $user->ubicacion_nombre ?: 'N/A' }}
+                            </td>
+                            <td class="px-6 py-4">
+                                <div class="flex justify-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                                    <button class="p-1.5 hover:bg-gray-100 rounded text-gray-500 hover:text-blue-600 transition"
+                                        title="Editar">
+                                        <i data-lucide="pencil" class="w-4 h-4"></i>
+                                    </button>
+                                    <button class="p-1.5 hover:bg-gray-100 rounded text-gray-500 hover:text-red-600 transition"
+                                        title="Bloquear">
+                                        <i data-lucide="ban" class="w-4 h-4"></i>
+                                    </button>
 
-                    <!-- User Row 2 -->
-                    <tr class="hover:bg-gray-50 transition group">
-                        <td class="px-6 py-4">
-                            <div class="flex items-center gap-3">
-                                <div
-                                    class="w-10 h-10 rounded-full bg-yellow-100 flex items-center justify-center text-yellow-700 font-bold">
-                                    MG
-                                </div>
-                                <div>
-                                    <div class="font-bold text-gray-900">María García</div>
-                                    <div class="text-xs text-gray-500">maria.garcia@email.com</div>
-                                </div>
-                            </div>
-                        </td>
-                        <td class="px-6 py-4">
-                            <span
-                                class="bg-yellow-100 text-yellow-800 text-xs px-2.5 py-1 rounded-full font-bold border border-yellow-200">Chambeador</span>
-                        </td>
-                        <td class="px-6 py-4">
-                            <span
-                                class="text-green-600 flex items-center gap-1.5 font-medium bg-green-50 px-2 py-1 rounded-md w-fit">
-                                <div class="w-1.5 h-1.5 rounded-full bg-green-600"></div> Activo
-                            </span>
-                        </td>
-                        <td class="px-6 py-4 text-gray-500">
-                            Guadalajara, Jalisco
-                        </td>
-                        <td class="px-6 py-4">
-                            <div class="flex justify-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                                <button class="p-1.5 hover:bg-gray-100 rounded text-gray-500 hover:text-blue-600 transition"
-                                    title="Editar">
-                                    <i data-lucide="pencil" class="w-4 h-4"></i>
-                                </button>
-                                <button class="p-1.5 hover:bg-gray-100 rounded text-gray-500 hover:text-red-600 transition"
-                                    title="Bloquear">
-                                    <i data-lucide="ban" class="w-4 h-4"></i>
-                                </button>
-                                <button class="p-1.5 hover:bg-gray-100 rounded text-gray-500 hover:text-gray-800 transition"
-                                    title="Más opciones">
-                                    <i data-lucide="more-vertical" class="w-4 h-4"></i>
-                                </button>
-                            </div>
-                        </td>
-                    </tr>
+                                    <div class="relative group/menu">
+                                        <button
+                                            class="p-1.5 hover:bg-gray-100 rounded text-gray-500 hover:text-gray-800 transition">
+                                            <i data-lucide="more-vertical" class="w-4 h-4"></i>
+                                        </button>
 
-                    <!-- User Row 3 -->
-                    <tr class="hover:bg-gray-50 transition group">
-                        <td class="px-6 py-4">
-                            <div class="flex items-center gap-3">
-                                <div
-                                    class="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center text-gray-600 font-bold">
-                                    CR
+                                        <div
+                                            class="hidden group-hover/menu:block absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg border border-gray-100 z-50">
+                                            <div class="py-1">
+                                                <form action="{{ route('admin.users.delete', $user->id_usuario) }}"
+                                                    method="POST"
+                                                    onsubmit="return confirm('¿Estás seguro de que deseas eliminar permanentemente a este usuario y todos sus registros (propuestas, solicitudes, mensajes)? Esta acción no se puede deshacer.')">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button type="submit"
+                                                        class="flex w-full items-center px-4 py-2 text-sm text-red-600 hover:bg-red-50 gap-2">
+                                                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                                        Eliminar usuario
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
-                                <div>
-                                    <div class="font-bold text-gray-900">Carlos Ruiz</div>
-                                    <div class="text-xs text-gray-500">carlos.ruiz@email.com</div>
-                                </div>
-                            </div>
-                        </td>
-                        <td class="px-6 py-4">
-                            <span
-                                class="bg-blue-100 text-blue-800 text-xs px-2.5 py-1 rounded-full font-bold border border-blue-200">Cliente</span>
-                        </td>
-                        <td class="px-6 py-4">
-                            <span
-                                class="text-red-600 flex items-center gap-1.5 font-medium bg-red-50 px-2 py-1 rounded-md w-fit">
-                                <div class="w-1.5 h-1.5 rounded-full bg-red-600"></div> Bloqueado
-                            </span>
-                        </td>
-                        <td class="px-6 py-4 text-gray-500">
-                            Monterrey, Nuevo León
-                        </td>
-                        <td class="px-6 py-4">
-                            <div class="flex justify-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                                <button class="p-1.5 hover:bg-gray-100 rounded text-gray-500 hover:text-blue-600 transition"
-                                    title="Editar">
-                                    <i data-lucide="pencil" class="w-4 h-4"></i>
-                                </button>
-                                <button
-                                    class="p-1.5 hover:bg-gray-100 rounded text-gray-500 hover:text-green-600 transition"
-                                    title="Desbloquear">
-                                    <i data-lucide="unlock" class="w-4 h-4"></i>
-                                </button>
-                                <button class="p-1.5 hover:bg-gray-100 rounded text-gray-500 hover:text-gray-800 transition"
-                                    title="Más opciones">
-                                    <i data-lucide="more-vertical" class="w-4 h-4"></i>
-                                </button>
-                            </div>
-                        </td>
-                    </tr>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="5" class="px-6 py-10 text-center text-gray-500 italic">
+                                No se encontraron usuarios.
+                            </td>
+                        </tr>
+                    @endforelse
                 </tbody>
             </table>
         </div>
 
         <!-- Pagination -->
         <div class="px-6 py-4 border-t border-gray-100 flex items-center justify-between bg-gray-50">
-            <span class="text-sm text-gray-500">Mostrando <span class="font-bold text-gray-800">1-10</span> de
-                <span class="font-bold text-gray-800">1,245</span> usuarios</span>
+            <span class="text-sm text-gray-500">
+                Mostrando <span
+                    class="font-bold text-gray-800">{{ $users->firstItem() ?? 0 }}-{{ $users->lastItem() ?? 0 }}</span> de
+                <span class="font-bold text-gray-800">{{ $users->total() }}</span> usuarios
+            </span>
             <div class="flex gap-2">
-                <button class="px-3 py-1 text-sm border border-gray-300 rounded hover:bg-white disabled:opacity-50"
-                    disabled>Anterior</button>
-                <button class="px-3 py-1 text-sm border border-gray-300 rounded hover:bg-white">Siguiente</button>
+                {{ $users->links() }}
             </div>
         </div>
     </div>

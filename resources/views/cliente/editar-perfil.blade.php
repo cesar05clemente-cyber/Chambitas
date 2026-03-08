@@ -8,7 +8,8 @@
         {{-- Tarjeta Izquierda --}}
         <div class="w-full md:w-80 flex flex-col items-center">
             <div class="relative z-10 -mb-24">
-                <div class="w-56 h-56 bg-gray-300 rounded-full border-4 border-gray-400 shadow-md flex items-center justify-center overflow-hidden">
+                <div
+                    class="w-56 h-56 bg-gray-300 rounded-full border-4 border-gray-400 shadow-md flex items-center justify-center overflow-hidden">
                     @if($user->avatar)
                         <img src="{{ $user->avatar }}" alt="Avatar" class="w-full h-full object-cover">
                     @else
@@ -23,7 +24,8 @@
                     <h3 class="text-4xl font-bold">0,0</h3>
                     <div class="flex justify-center gap-1 mt-1">
                         @for($i = 1; $i <= 5; $i++)
-                            <i data-lucide="star" class="w-6 h-6 {{ $i === 1 ? 'fill-current text-yellow-400' : 'text-gray-800' }}"></i>
+                            <i data-lucide="star"
+                                class="w-6 h-6 {{ $i === 1 ? 'fill-current text-yellow-400' : 'text-gray-800' }}"></i>
                         @endfor
                     </div>
                 </div>
@@ -91,17 +93,20 @@
                         </div>
                     </div>
                     <p class="text-[10px] text-orange-500 font-bold mt-2 italic">
-                        Miembro desde {{ $user->fecha_registro ? \Carbon\Carbon::parse($user->fecha_registro)->diffForHumans() : 'hace un momento' }}
+                        Miembro desde
+                        {{ $user->fecha_registro ? \Carbon\Carbon::parse($user->fecha_registro)->diffForHumans() : 'hace un momento' }}
                     </p>
                 </div>
 
                 {{-- Teléfono --}}
                 <div class="space-y-1">
-                    <label class="block text-sm font-bold text-gray-800">Teléfono</label>
+                    <label class="block text-sm font-bold text-gray-800">Teléfono (10 dígitos)</label>
                     <input type="text" name="telefono_movil" id="telefono_movil"
-                        value="{{ old('telefono_movil', $user->telefono_movil) }}"
-                        placeholder="(55) 123-456-7890"
-                        class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all text-gray-700">
+                        value="{{ old('telefono_movil', $user->telefono_movil) }}" maxlength="10" minlength="10"
+                        pattern="[0-9]{10}" oninput="this.value = this.value.replace(/[^0-9]/g, '')"
+                        placeholder="Ej: 5512345678"
+                        class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all text-gray-700 font-mono tracking-widest"
+                        required>
                 </div>
 
                 {{-- Descripción --}}
@@ -142,12 +147,10 @@
 
                     {{-- Mapa preview --}}
                     <div id="map-container" class="border-2 border-gray-300 rounded-2xl overflow-hidden w-full max-w-md h-64 shadow-lg
-                        {{ ($user->coordenada_latitud && $user->coordenada_longitud) ? '' : 'hidden' }}">
-                        <iframe id="map-iframe"
-                            src="{{ ($user->coordenada_latitud && $user->coordenada_longitud)
-                                ? 'https://maps.google.com/maps?q='.$user->coordenada_latitud.','.$user->coordenada_longitud.'&z=15&output=embed'
-                                : '' }}"
-                            width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy"
+                            {{ ($user->coordenada_latitud && $user->coordenada_longitud) ? '' : 'hidden' }}">
+                        <iframe id="map-iframe" src="{{ ($user->coordenada_latitud && $user->coordenada_longitud)
+        ? 'https://maps.google.com/maps?q=' . $user->coordenada_latitud . ',' . $user->coordenada_longitud . '&z=15&output=embed'
+        : '' }}" width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy"
                             referrerpolicy="no-referrer-when-downgrade">
                         </iframe>
                     </div>
@@ -158,93 +161,93 @@
     </div>
 
     <script>
-    document.addEventListener('DOMContentLoaded', function () {
-        const geoBtn      = document.getElementById('geo-btn');
-        const geoText     = document.getElementById('geo-text');
-        const geoStatus   = document.getElementById('geo-status');
-        const latInput    = document.getElementById('coordenada_latitud');
-        const lonInput    = document.getElementById('coordenada_longitud');
-        const mapContainer= document.getElementById('map-container');
-        const mapIframe   = document.getElementById('map-iframe');
-        const ubicInput   = document.getElementById('ubicacion_nombre');
-        const previewUbic = document.getElementById('preview-ubicacion');
+        document.addEventListener('DOMContentLoaded', function () {
+            const geoBtn = document.getElementById('geo-btn');
+            const geoText = document.getElementById('geo-text');
+            const geoStatus = document.getElementById('geo-status');
+            const latInput = document.getElementById('coordenada_latitud');
+            const lonInput = document.getElementById('coordenada_longitud');
+            const mapContainer = document.getElementById('map-container');
+            const mapIframe = document.getElementById('map-iframe');
+            const ubicInput = document.getElementById('ubicacion_nombre');
+            const previewUbic = document.getElementById('preview-ubicacion');
 
-        // Sincronizar la tarjeta preview al escribir en el campo de texto
-        ubicInput.addEventListener('input', function () {
-            previewUbic.textContent = this.value || '—';
-        });
+            // Sincronizar la tarjeta preview al escribir en el campo de texto
+            ubicInput.addEventListener('input', function () {
+                previewUbic.textContent = this.value || '—';
+            });
 
-        // ─── Reverse geocoding con Nominatim (gratuito, sin API key) ──────────
-        async function obtenerNombreLugar(lat, lon) {
-            try {
-                const res = await fetch(
-                    `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}&accept-language=es`,
-                    { headers: { 'Accept-Language': 'es' } }
-                );
-                const data = await res.json();
-                const addr = data.address || {};
+            // ─── Reverse geocoding con Nominatim (gratuito, sin API key) ──────────
+            async function obtenerNombreLugar(lat, lon) {
+                try {
+                    const res = await fetch(
+                        `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}&accept-language=es`,
+                        { headers: { 'Accept-Language': 'es' } }
+                    );
+                    const data = await res.json();
+                    const addr = data.address || {};
 
-                // Construir nombre legible: colonia/barrio, ciudad, estado
-                const partes = [
-                    addr.suburb || addr.neighbourhood || addr.village || addr.town || addr.county || '',
-                    addr.city || addr.municipality || addr.state_district || '',
-                    addr.state || '',
-                ].filter(Boolean);
+                    // Construir nombre legible: colonia/barrio, ciudad, estado
+                    const partes = [
+                        addr.suburb || addr.neighbourhood || addr.village || addr.town || addr.county || '',
+                        addr.city || addr.municipality || addr.state_district || '',
+                        addr.state || '',
+                    ].filter(Boolean);
 
-                return partes.length ? partes.join(', ') : (data.display_name?.split(',').slice(0, 3).join(',') || '');
-            } catch (e) {
-                return '';
-            }
-        }
-        // ────────────────────────────────────────────────────────────────────────
-
-        geoBtn.addEventListener('click', function () {
-            if (!navigator.geolocation) {
-                geoText.textContent = 'Tu navegador no soporta geolocalización.';
-                return;
-            }
-            geoText.textContent = 'Obteniendo ubicación...';
-            geoBtn.disabled = true;
-
-            navigator.geolocation.getCurrentPosition(
-                async function (pos) {
-                    const lat = pos.coords.latitude;
-                    const lon = pos.coords.longitude;
-
-                    // 1. Guardar coordenadas en inputs ocultos
-                    latInput.value = lat;
-                    lonInput.value = lon;
-
-                    // 2. Obtener nombre del lugar y rellenarlo
-                    geoText.textContent = 'Obteniendo nombre del lugar...';
-                    const nombreLugar = await obtenerNombreLugar(lat, lon);
-                    if (nombreLugar) {
-                        ubicInput.value = nombreLugar;
-                        previewUbic.textContent = nombreLugar;
-                    }
-
-                    // 3. Actualizar mapa
-                    mapIframe.src = `https://maps.google.com/maps?q=${lat},${lon}&z=15&output=embed`;
-                    mapContainer.classList.remove('hidden');
-
-                    // 4. Actualizar estado visual
-                    geoStatus.classList.remove('bg-blue-50','text-blue-800');
-                    geoStatus.classList.add('bg-green-50','text-green-800');
-                    geoText.textContent = `Ubicación obtenida correctamente`;
-                    geoBtn.textContent = 'Actualizar';
-                    geoBtn.disabled = false;
-                    geoBtn.classList.remove('bg-blue-600','hover:bg-blue-700');
-                    geoBtn.classList.add('bg-green-600','hover:bg-green-700');
-                },
-                function () {
-                    geoStatus.classList.remove('bg-blue-50','text-blue-800');
-                    geoStatus.classList.add('bg-red-50','text-red-800');
-                    geoText.textContent = 'No se pudo obtener la ubicación. Escríbela manualmente.';
-                    geoBtn.textContent = 'Reintentar';
-                    geoBtn.disabled = false;
+                    return partes.length ? partes.join(', ') : (data.display_name?.split(',').slice(0, 3).join(',') || '');
+                } catch (e) {
+                    return '';
                 }
-            );
+            }
+            // ────────────────────────────────────────────────────────────────────────
+
+            geoBtn.addEventListener('click', function () {
+                if (!navigator.geolocation) {
+                    geoText.textContent = 'Tu navegador no soporta geolocalización.';
+                    return;
+                }
+                geoText.textContent = 'Obteniendo ubicación...';
+                geoBtn.disabled = true;
+
+                navigator.geolocation.getCurrentPosition(
+                    async function (pos) {
+                        const lat = pos.coords.latitude;
+                        const lon = pos.coords.longitude;
+
+                        // 1. Guardar coordenadas en inputs ocultos
+                        latInput.value = lat;
+                        lonInput.value = lon;
+
+                        // 2. Obtener nombre del lugar y rellenarlo
+                        geoText.textContent = 'Obteniendo nombre del lugar...';
+                        const nombreLugar = await obtenerNombreLugar(lat, lon);
+                        if (nombreLugar) {
+                            ubicInput.value = nombreLugar;
+                            previewUbic.textContent = nombreLugar;
+                        }
+
+                        // 3. Actualizar mapa
+                        mapIframe.src = `https://maps.google.com/maps?q=${lat},${lon}&z=15&output=embed`;
+                        mapContainer.classList.remove('hidden');
+
+                        // 4. Actualizar estado visual
+                        geoStatus.classList.remove('bg-blue-50', 'text-blue-800');
+                        geoStatus.classList.add('bg-green-50', 'text-green-800');
+                        geoText.textContent = `Ubicación obtenida correctamente`;
+                        geoBtn.textContent = 'Actualizar';
+                        geoBtn.disabled = false;
+                        geoBtn.classList.remove('bg-blue-600', 'hover:bg-blue-700');
+                        geoBtn.classList.add('bg-green-600', 'hover:bg-green-700');
+                    },
+                    function () {
+                        geoStatus.classList.remove('bg-blue-50', 'text-blue-800');
+                        geoStatus.classList.add('bg-red-50', 'text-red-800');
+                        geoText.textContent = 'No se pudo obtener la ubicación. Escríbela manualmente.';
+                        geoBtn.textContent = 'Reintentar';
+                        geoBtn.disabled = false;
+                    }
+                );
+            });
         });
-    });
     </script>
 @endsection

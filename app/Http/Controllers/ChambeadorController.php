@@ -26,17 +26,17 @@ class ChambeadorController extends Controller
             ->get();
 
         $categoriaConfig = [
-            'Plomería'     => ['border' => '#0284C7', 'bg' => '#e0f2fe', 'text' => '#0369a1', 'icon' => 'droplets'],
+            'Plomería' => ['border' => '#0284C7', 'bg' => '#e0f2fe', 'text' => '#0369a1', 'icon' => 'droplets'],
             'Electricidad' => ['border' => '#D97706', 'bg' => '#fef3c7', 'text' => '#92400e', 'icon' => 'zap'],
-            'Carpintería'  => ['border' => '#92400E', 'bg' => '#fef4e4', 'text' => '#78350f', 'icon' => 'hammer'],
-            'Albañilería'  => ['border' => '#475569', 'bg' => '#f1f5f9', 'text' => '#334155', 'icon' => 'layers'],
-            'Pintura'      => ['border' => '#7C3AED', 'bg' => '#ede9fe', 'text' => '#5b21b6', 'icon' => 'paintbrush'],
-            'Jardinería'   => ['border' => '#16A34A', 'bg' => '#dcfce7', 'text' => '#15803d', 'icon' => 'leaf'],
-            'Limpieza'     => ['border' => '#EC4899', 'bg' => '#fce7f3', 'text' => '#9d174d', 'icon' => 'sparkles'],
-            'Mecánica'     => ['border' => '#EA580C', 'bg' => '#fff0e6', 'text' => '#c2410c', 'icon' => 'wrench'],
-            'Tecnología'   => ['border' => '#0D9488', 'bg' => '#ccfbf1', 'text' => '#0f766e', 'icon' => 'monitor'],
-            'Herrería'     => ['border' => '#64748B', 'bg' => '#f8fafc', 'text' => '#475569', 'icon' => 'settings'],
-            'Cerrajería'   => ['border' => '#B45309', 'bg' => '#fef9c3', 'text' => '#92400e', 'icon' => 'key-round'],
+            'Carpintería' => ['border' => '#92400E', 'bg' => '#fef4e4', 'text' => '#78350f', 'icon' => 'hammer'],
+            'Albañilería' => ['border' => '#475569', 'bg' => '#f1f5f9', 'text' => '#334155', 'icon' => 'layers'],
+            'Pintura' => ['border' => '#7C3AED', 'bg' => '#ede9fe', 'text' => '#5b21b6', 'icon' => 'paintbrush'],
+            'Jardinería' => ['border' => '#16A34A', 'bg' => '#dcfce7', 'text' => '#15803d', 'icon' => 'leaf'],
+            'Limpieza' => ['border' => '#EC4899', 'bg' => '#fce7f3', 'text' => '#9d174d', 'icon' => 'sparkles'],
+            'Mecánica' => ['border' => '#EA580C', 'bg' => '#fff0e6', 'text' => '#c2410c', 'icon' => 'wrench'],
+            'Tecnología' => ['border' => '#0D9488', 'bg' => '#ccfbf1', 'text' => '#0f766e', 'icon' => 'monitor'],
+            'Herrería' => ['border' => '#64748B', 'bg' => '#f8fafc', 'text' => '#475569', 'icon' => 'settings'],
+            'Cerrajería' => ['border' => '#B45309', 'bg' => '#fef9c3', 'text' => '#92400e', 'icon' => 'key-round'],
         ];
 
         $categoriaDefault = ['border' => '#6B7280', 'bg' => '#F3F4F6', 'text' => '#374151', 'icon' => 'briefcase'];
@@ -67,11 +67,11 @@ class ChambeadorController extends Controller
 
         $user->update([
             'nombre_completo' => null,
-            'telefono_movil'  => null,
-            'oficio'          => null,
-            'avatar'          => null,
-            'descripcion'     => null,
-            'ubicacion_nombre'=> null,
+            'telefono_movil' => null,
+            'oficio' => null,
+            'avatar' => null,
+            'descripcion' => null,
+            'ubicacion_nombre' => null,
         ]);
 
         return back()->with('success', 'Perfil vaciado. Ahora puedes rellenarlo manualmente.');
@@ -89,12 +89,14 @@ class ChambeadorController extends Controller
 
     public function miPerfil()
     {
-        return view('chambeador.miperfil');
+        $user = Auth::user();
+        return view('chambeador.miperfil', compact('user'));
     }
 
     public function editarPerfil()
     {
-        return view('chambeador.miperfiledit');
+        $user = Auth::user();
+        return view('chambeador.miperfiledit', compact('user'));
     }
 
     /**
@@ -156,5 +158,26 @@ class ChambeadorController extends Controller
             ->get();
 
         return view('chambeador.buscar', compact('solicitudes'));
+    }
+
+    public function updatePerfil(Request $request)
+    {
+        $validated = $request->validate([
+            'nombre_completo' => 'required|string|max:255',
+            'telefono_movil' => ['required', 'regex:/^[0-9]{10}$/'],
+            'oficio' => 'required|string|in:Plomero,Electricista,Carpintero,Albañil,Pintor,Jardinero,Limpieza,Mecánico,Tecnología,Herrero,Cerrajero',
+            'descripcion' => 'nullable|string',
+            'ubicacion_nombre' => 'nullable|string|max:255',
+            'coordenada_latitud' => 'nullable|numeric',
+            'coordenada_longitud' => 'nullable|numeric',
+        ], [
+            'telefono_movil.regex' => 'El teléfono debe tener exactamente 10 dígitos numéricos.',
+            'oficio.in' => 'El oficio seleccionado no es válido.',
+        ]);
+
+        Auth::user()->update($validated);
+
+        return redirect()->route('chambeador.miperfil')
+            ->with('success', '¡Perfil actualizado correctamente!');
     }
 }

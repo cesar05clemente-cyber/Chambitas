@@ -22,7 +22,8 @@ class ClienteController extends Controller
     {
         return view('cliente.chambitas-cercanas');
     }
-    public function resetProfile()    {
+    public function resetProfile()
+    {
         $user = Auth::user();
         $user->update([
             'nombre' => null,
@@ -33,7 +34,8 @@ class ClienteController extends Controller
             // Agrega aquí cualquier otro campo que quieras vaciar
         ]);
 
-        return back()->with('success', 'Perfil vaciado. Ahora puedes rellenarlo manualmente.');    }
+        return back()->with('success', 'Perfil vaciado. Ahora puedes rellenarlo manualmente.');
+    }
 
     public function misSolicitudes()
     {
@@ -111,12 +113,14 @@ class ClienteController extends Controller
     public function updatePerfil(Request $request)
     {
         $validated = $request->validate([
-            'nombre_completo' => 'required|string|max:200',
-            'telefono_movil' => 'nullable|string|max:30',
-            'descripcion' => 'nullable|string|max:2000',
-            'ubicacion_nombre' => 'nullable|string|max:200',
-            'coordenada_latitud' => 'nullable|numeric|between:-90,90',
-            'coordenada_longitud' => 'nullable|numeric|between:-180,180',
+            'nombre_completo' => 'required|string|max:255',
+            'telefono_movil' => ['required', 'regex:/^[0-9]{10}$/'],
+            'descripcion' => 'nullable|string',
+            'ubicacion_nombre' => 'nullable|string|max:255',
+            'coordenada_latitud' => 'nullable|numeric',
+            'coordenada_longitud' => 'nullable|numeric',
+        ], [
+            'telefono_movil.regex' => 'El teléfono debe tener exactamente 10 dígitos numéricos.',
         ]);
 
         Auth::user()->update($validated);

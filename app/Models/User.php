@@ -33,6 +33,8 @@ class User extends Authenticatable implements MustVerifyEmail // ✅ MODIFICADO
         'avatar',
         'descripcion',
         'ubicacion_nombre',
+        'coordenada_latitud',
+        'coordenada_longitud',
         'id_rol',
         'google_id',
         'email_verified_at',
@@ -105,9 +107,9 @@ class User extends Authenticatable implements MustVerifyEmail // ✅ MODIFICADO
     {
         return \App\Models\LogMensajeria::where('is_read', false)
             ->where('id_remitente_usuario', '!=', $this->id_usuario)
-            ->whereHas('canal.solicitud', function($query) {
+            ->whereHas('canal.solicitud', function ($query) {
                 $query->where('id_cliente_usuario', $this->id_usuario)
-                      ->orWhere('id_tecnico_usuario', $this->id_usuario);
+                    ->orWhere('id_tecnico_usuario', $this->id_usuario);
             })->count();
     }
 }

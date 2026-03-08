@@ -38,9 +38,9 @@
                 padding-top: 40px !important;
             }
 
-                .pt-safe {
-                    padding-top: max(24px, env(safe-area-inset-top)) !important;
-                }
+            .pt-safe {
+                padding-top: max(24px, env(safe-area-inset-top)) !important;
+            }
         }
     </style>
     @stack('styles')
@@ -118,15 +118,21 @@
 
         <!-- User Profile (Bottom) -->
         <div class="p-4 border-t border-slate-800 bg-slate-950 pb-safe">
-            <a href="{{ route('welcome') }}" class="flex items-center gap-3 hover:opacity-80 transition-opacity">
+            <div class="flex items-center gap-3">
                 <div class="w-10 h-10 rounded-full bg-slate-700 flex items-center justify-center">
                     <i data-lucide="user" class="text-slate-300"></i>
                 </div>
-                <div>
+                <div class="flex-1">
                     <p class="text-sm font-medium">Administrador</p>
-                    <p class="text-xs text-slate-500">Cerrar Sesión</p>
+                    <form action="{{ route('logout') }}" method="POST">
+                        @csrf
+                        <input type="hidden" name="redirect_to" value="{{ route('welcome') }}">
+                        <button type="submit" class="text-xs text-slate-500 hover:text-white transition-colors">
+                            Cerrar Sesión
+                        </button>
+                    </form>
                 </div>
-            </a>
+            </div>
         </div>
     </aside>
 
