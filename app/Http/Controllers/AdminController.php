@@ -84,7 +84,6 @@ class AdminController extends Controller
             'is_blocked' => $user->is_blocked,
             'message' => "Usuario $action correctamente."
         ]);
->>>>>>> Stashed changes
     }
 
     public function verifications()
