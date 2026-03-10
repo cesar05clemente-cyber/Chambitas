@@ -3,62 +3,56 @@
 @section('title', 'Chambeadores Cercanos')
 
 @section('content')
-    <!-- Cuadrícula de Tarjetas -->
+    <!-- Cuadrícula de Tarjetas Reales -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-
-        <!-- Tarjeta Repetible -->
-        <!-- He creado un bucle simulado para mostrar 4 tarjetas como en la imagen -->
-        <template id="card-template">
-            <div class="flex flex-col bg-white p-4 rounded-lg shadow-sm">
+        @forelse($chambeadores as $chambeador)
+            <div class="flex flex-col bg-white p-4 rounded-lg shadow-sm border border-gray-100 hover:shadow-md transition-shadow cursor-pointer" 
+                 onclick="if(!event.target.closest('a')) window.location='{{ route('cliente.chambeador-perfil', ['id' => $chambeador->id_usuario]) }}'">
                 <!-- Imagen de Cabecera (Rectángulo Azul) -->
-                <div class="w-full h-32 bg-[#556096] rounded-sm mb-3 shadow-inner"></div>
+                <div class="w-full h-32 bg-[#556096] rounded-sm mb-3 shadow-inner relative overflow-hidden">
+                    <div class="absolute inset-0 opacity-20 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-white via-transparent to-transparent"></div>
+                </div>
 
                 <!-- Info del Perfil -->
                 <div class="flex items-start gap-3 mb-2">
                     <!-- Avatar Círculo -->
-                    <div class="w-10 h-10 rounded-full border border-gray-400 bg-gray-100 flex-shrink-0"></div>
-                    <div>
-                        <h3 class="font-bold text-sm leading-none">Karen Días</h3>
-                        <p class="text-[10px] text-yellow-500 font-bold mt-1 uppercase tracking-tighter">
-                            Puntuación</p>
+                    <div class="w-10 h-10 rounded-full border border-gray-200 bg-gray-50 flex-shrink-0 overflow-hidden flex items-center justify-center">
+                        @if($chambeador->avatar)
+                            <img src="{{ $chambeador->avatar }}" alt="{{ $chambeador->nombre_completo }}" class="w-full h-full object-cover">
+                        @else
+                            <span class="text-blue-600 font-bold text-sm">{{ strtoupper(substr($chambeador->nombre_completo, 0, 1)) }}</span>
+                        @endif
+                    </div>
+                    <div class="min-w-0">
+                        <h3 class="font-bold text-sm leading-none truncate text-gray-900">{{ $chambeador->nombre_completo }}</h3>
+                        <p class="text-[10px] text-yellow-500 font-bold mt-1 uppercase tracking-wider flex items-center gap-1">
+                            <i data-lucide="star" class="w-2.5 h-2.5 fill-current"></i>
+                            Puntuación 
+                            <span class="text-gray-400 font-medium normal-case ml-1">
+                                {{ $chambeador->expediente->promedio_estrellas ?? '5.0' }}
+                            </span>
+                        </p>
                     </div>
                 </div>
 
                 <!-- Descripción -->
-                <p class="text-[11px] leading-tight text-gray-600 mb-4 line-clamp-6">
-                    Hola, busco un electricista con experiencia para revisar el centro de carga de mi casa.
-                    Desde ayer, una de las pastillas se bota constantemente al encender el aire acondicionado.
-                    Necesito un diagnóstico para saber si es un corto o si requiere cambiar el interruptor por
-                    uno de mayor capacidad.
+                <p class="text-[11px] leading-snug text-gray-600 mb-4 line-clamp-4 h-[60px]">
+                    {{ $chambeador->descripcion ?: 'Este chambeador aún no ha añadido una descripción a su perfil profesional.' }}
                 </p>
 
                 <!-- Botón Contactar -->
                 <div class="mt-auto">
-                    <a href="{{ route('cliente.chambeador-perfil', ['id' => 1]) }}"
-                        class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-1 px-4 rounded-md text-xs shadow-sm transition inline-block">
+                    <a href="{{ route('cliente.contactar-directo', ['id' => $chambeador->id_usuario]) }}"
+                        class="w-full text-center bg-blue-600 hover:bg-blue-700 text-white font-bold py-1.5 px-4 rounded-md text-xs shadow-sm transition-colors inline-block">
                         Contactar
                     </a>
                 </div>
             </div>
-        </template>
-
-        <!-- Renderizado de las 4 tarjetas de la imagen -->
-        <div class="contents" id="cards-container"></div>
+        @empty
+            <div class="col-span-full py-12 text-center bg-white rounded-xl border border-dashed border-gray-300">
+                <i data-lucide="users" class="w-12 h-12 text-gray-300 mx-auto mb-3"></i>
+                <p class="text-gray-500 font-medium">No se encontraron chambeadores disponibles en este momento.</p>
+            </div>
+        @endforelse
     </div>
-
-    @push('scripts')
-        <script>
-            // Renderizar las 4 tarjetas para coincidir con la captura
-            const container = document.getElementById('cards-container');
-            const template = document.getElementById('card-template');
-
-            // Check if template content exists (it should)
-            if (template && container) {
-                for (let i = 0; i < 4; i++) {
-                    const clone = template.content.cloneNode(true);
-                    container.appendChild(clone);
-                }
-            }
-        </script>
-    @endpush
 @endsection

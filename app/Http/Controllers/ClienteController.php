@@ -7,6 +7,8 @@ use Illuminate\Http\Request;
 use App\Modules\ServicesAndProposals\Models\SolicitudServicio;
 use Illuminate\Support\Facades\Auth;
 use App\Services\FirebaseService;
+use App\Models\User;
+use App\Models\ExpedienteTecnico;
 
 class ClienteController extends Controller
 {
@@ -27,7 +29,12 @@ class ClienteController extends Controller
 
     public function chambitasCercanas()
     {
-        return view('cliente.chambitas-cercanas');
+        // Rol 2 = Chambeador
+        $chambeadores = User::where('id_rol', 2)
+            ->with(['kycVerification']) // Podríamos agregar expediente si existiera relación en User
+            ->get();
+
+        return view('cliente.chambitas-cercanas', compact('chambeadores'));
     }
     public function resetProfile()
     {
@@ -56,8 +63,11 @@ class ClienteController extends Controller
 
     public function verPerfilChambeador($id)
     {
-        // TODO: Fetch chambeador data using $id
-        return view('cliente.chambeadores-cercanos'); // Nombre de vista confuso, pero es lo que hay
+        $chambeador = User::where('id_rol', 2)
+            ->with(['expediente', 'kycVerification'])
+            ->findOrFail($id);
+
+        return view('cliente.chambeadores-cercanos', compact('chambeador'));
     }
 
     public function crearPropuesta($chambeadorId)
@@ -141,5 +151,34 @@ class ClienteController extends Controller
 
         return redirect()->route('cliente.miperfil')
             ->with('success', '¡Perfil actualizado correctamente!');
+    }
+
+    public function contactarChambeador($id)
+    {
+        $chambeador = User::where('id_rol', 2)->findOrFail($id);
+        $userId = Auth::id();
+
+        // 1. Buscamos si ya existe una "Consulta Directa" activa con este técnico
+        $solicitud = SolicitudServicio::where('id_cliente_usuario', $userId)
+            ->where('id_tecnico_usuario', $id)
+            ->where('titulo_problema', 'like', 'Consulta Directa%')
+            ->whereIn('id_estatus_solicitud', [1, 2, 3]) // Pendiente, Activa, En Proceso
+            ->first();
+
+        // 2. Si no existe, creamos una nueva para anclar el chat
+        if (!$solicitud) {
+            $solicitud = SolicitudServicio::create([
+                'id_cliente_usuario' => $userId,
+                'id_tecnico_usuario' => $id,
+                'id_categoria_servicio' => 1, // Por defecto Plomería o General
+                'titulo_problema' => "Consulta Directa con " . $chambeador->nombre_completo,
+                'descripcion_detallada' => "Chat iniciado directamente desde el listado de chambeadores.",
+                'id_estatus_solicitud' => 1, // Pendiente
+                'fecha_creacion' => now(),
+            ]);
+        }
+
+        // 3. Redirigimos al flujo de inicio de chat
+        return redirect()->route('cliente.chat.iniciar', $solicitud->id_solicitud);
     }
 }

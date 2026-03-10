@@ -60,7 +60,7 @@
 
             <!-- Botón Contactar -->
             <div class="pt-4">
-                <a href="{{ route('cliente.chat.iniciar', $oferta['solicitud']['id'] ?? 1) }}"
+                <a href="{{ route('cliente.contactar-directo', ['id' => $oferta['chambeador']['id']]) }}"
                     class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-4 rounded-xl shadow-lg shadow-green-500/30 transition-all transform active:scale-95 text-lg flex justify-center items-center gap-2 mb-4">
                     <span>Contactar con Chambeador</span>
                     <i data-lucide="message-circle" class="w-5 h-5"></i>

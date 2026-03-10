@@ -184,6 +184,9 @@ Route::prefix('cliente')->name('cliente.')->middleware(['auth', 'role:cliente', 
             Route::get('/perfil/editar', 'editarPerfil')->name('editar-perfil');
             Route::post('/perfil/editar', 'updatePerfil')->name('perfil.update');
 
+            // ✅ AGREGADO: Ruta para iniciar contacto directo
+            Route::get('/chambeador/{id}/contactar', 'contactarChambeador')->name('contactar-directo');
+
         }
     );
 

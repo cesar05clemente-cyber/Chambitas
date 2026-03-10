@@ -94,6 +94,11 @@ class User extends Authenticatable implements MustVerifyEmail // ✅ MODIFICADO
         return $this->hasOne(\App\Models\ValidacionIdentidad::class, 'id_usuario', 'id_usuario');
     }
 
+    public function expediente(): HasOne
+    {
+        return $this->hasOne(\App\Models\ExpedienteTecnico::class, 'id_usuario', 'id_usuario');
+    }
+
     protected function casts(): array
     {
         return [
