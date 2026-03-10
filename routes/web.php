@@ -108,6 +108,7 @@ Route::prefix('legal')->name('legal.')->group(function () {
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->controller(AdminController::class)->group(function () {
     Route::get('/dashboard', 'dashboard')->name('dashboard');
     Route::get('/users', 'users')->name('users');
+    Route::post('/users/{id}/toggle-block', 'toggleUserBlock')->name('users.toggle-block');
     Route::get('/verifications', 'verifications')->name('verifications');
     Route::post('/verifications/{id}/approve', 'approveChambeador')->name('verifications.approve');
     Route::post('/verifications/{id}/reject', 'rejectChambeador')->name('verifications.reject');

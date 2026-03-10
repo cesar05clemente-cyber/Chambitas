@@ -171,12 +171,20 @@ class AuthController extends Controller
             'password' => 'required',
         ]);
 
+        $routeArgs = $request->input('role_view') === 'cliente' ? 'login.cliente' : 'login.chambeador';
+
         try {
             // 1. Buscamos al usuario por email
             /** @var \App\Models\User|null $user */
             $user = User::query()->where('email', $request->email)->first();
 
             if ($user) {
+                if ($user->is_blocked) {
+                    $motivo = $user->motivo_bloqueo;
+                    $motivoTexto = $motivo ? " Motivo: $motivo." : "";
+                    return redirect()->route($routeArgs)->withInput()->withErrors(['email' => "Tu cuenta ha sido bloqueada.$motivoTexto Por favor, contacta a soporte para más información."]);
+                }
+
                 // 2. Buscamos su contraseña en la tabla relacional
                 $credencial = CredencialesAcceso::query()->where('id_usuario', $user->id_usuario)->first();
 
@@ -371,7 +379,8 @@ class AuthController extends Controller
             ]);
 
             /** @var \Laravel\Socialite\Two\GoogleProvider $driver */
-            $driver = Socialite::driver('google')->stateless();
+            $driver = Socialite::driver('google');
+            $driver = $driver->stateless();
 
             if (app()->environment('local')) {
                 $driver->setHttpClient(new \GuzzleHttp\Client(['verify' => false]));
@@ -406,6 +415,13 @@ class AuthController extends Controller
             }
 
             if ($user) {
+                if ($user->is_blocked) {
+                    $motivo = $user->motivo_bloqueo;
+                    $motivoTexto = $motivo ? " Motivo: $motivo." : "";
+                    $route = ($intentRole === 'chambeador') ? 'login.chambeador' : 'login.cliente';
+                    return redirect()->route($route)->withErrors(['email' => "Tu cuenta ha sido bloqueada.$motivoTexto Por favor, contacta a soporte para más información."]);
+                }
+
                 if (!$user->google_id) {
                     $user->update(['google_id' => $googleUser->getId(), 'avatar' => $googleUser->getAvatar()]);
                 }

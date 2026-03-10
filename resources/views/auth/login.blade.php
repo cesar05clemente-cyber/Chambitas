@@ -89,6 +89,7 @@
                 <form method="POST" action="{{ route('login') }}"
                     class="w-full max-w-sm space-y-6 flex flex-col items-center">
                     @csrf
+                    <input type="hidden" name="role_view" value="{{ $role }}">
                     <!-- Email Input -->
                     <div class="relative w-full">
                         <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">

@@ -20,6 +20,11 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->authenticateSessions();
 
         /**
+         * Middleware global para rutas WEB: Verifica si la cuenta está bloqueada
+         */
+        $middleware->appendToGroup('web', \App\Http\Middleware\CheckIfBlocked::class);
+
+        /**
          * TUS ALIAS EXISTENTES + verified para verificación de email
          */
         $middleware->alias([

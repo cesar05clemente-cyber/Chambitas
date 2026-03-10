@@ -13,10 +13,78 @@ class AdminController extends Controller
         return view('admin.dashboard');
     }
 
-    public function users()
+    public function users(Request $request)
     {
-        $users = \App\Models\User::orderBy('fecha_registro', 'desc')->paginate(10);
-        return view('admin.users', compact('users'));
+
+        $query = \App\Models\User::query()
+            ->whereIn('id_rol', [2, 3]) // Solo clientes (3) y chambeadores (2)
+            ->orderBy('fecha_registro', 'desc');
+
+        // Búsqueda por texto (nombre, correo)
+        if ($request->filled('search')) {
+            $search = $request->input('search');
+            $query->where(function ($q) use ($search) {
+                $q->where('nombre_completo', 'like', "%{$search}%")
+                  ->orWhere('email', 'like', "%{$search}%");
+            });
+        }
+
+        // Búsqueda por rol
+        if ($request->filled('role')) {
+            $roleStr = $request->input('role');
+            if ($roleStr === 'cliente') {
+                $query->where('id_rol', 3);
+            } elseif ($roleStr === 'chambeador') {
+                $query->where('id_rol', 2);
+            }
+        }
+
+        // Búsqueda por estado
+        if ($request->filled('status')) {
+            $statusStr = $request->input('status');
+            if ($statusStr === 'activo') {
+                $query->where('is_blocked', false);
+            } elseif ($statusStr === 'bloqueado') {
+                $query->where('is_blocked', true);
+            }
+        }
+
+        $usuarios = $query->paginate(10)->withQueryString();
+
+        // Si es una petición AJAX, devolvemos solo el HTML de la tabla
+        if ($request->ajax()) {
+            return view('admin.partials.users_table', compact('usuarios'))->render();
+        }
+
+        return view('admin.users', compact('usuarios'));
+    }
+
+    public function toggleUserBlock(Request $request, $id)
+    {
+        $user = \App\Models\User::find($id);
+        
+        if (!$user) {
+            return response()->json(['success' => false, 'message' => 'Usuario no encontrado.'], 404);
+        }
+
+        // Alternar el estado de bloqueo
+        $user->is_blocked = !$user->is_blocked;
+        if ($user->is_blocked) {
+            $user->motivo_bloqueo = $request->input('motivo');
+        } else {
+            $user->motivo_bloqueo = null;
+        }
+
+        $user->save();
+
+        $action = $user->is_blocked ? 'bloqueado' : 'desbloqueado';
+
+        return response()->json([
+            'success' => true,
+            'is_blocked' => $user->is_blocked,
+            'message' => "Usuario $action correctamente."
+        ]);
+>>>>>>> Stashed changes
     }
 
     public function verifications()
