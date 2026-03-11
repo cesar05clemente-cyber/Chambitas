@@ -8,8 +8,8 @@
                     $userId = Auth::id();
                     $prefix = request()->is('chambeador*') ? 'chambeador.chat.' : 'cliente.chat.';
                     $urlPrefix = request()->is('chambeador*') ? 'chambeador/mensajes' : 'cliente/chat';
+                    $esChambeador = request()->is('chambeador*');
 
-                    // Determinamos quién es la otra persona en la conversación
                     $esCliente = $userId == $canal->solicitud->id_cliente_usuario;
                     $otroUsuario = $esCliente ? $canal->solicitud->tecnico : $canal->solicitud->cliente;
 
@@ -17,18 +17,30 @@
                         $propuesta = $canal->solicitud->propuestas->first();
                         $otroUsuario = $propuesta ? $propuesta->tecnico : null;
                     }
+
+                    $estatusSolicitud = $canal->solicitud->id_estatus_solicitud;
+
+                    // ✅ Verificar si el usuario ya calificó (para no mostrar el botón de nuevo)
+                    $tipoEvaluador = $esChambeador ? 'chambeador' : 'cliente';
+                    $yaCalifico = $estatusSolicitud === 9
+                        ? \App\Models\ResenaValoracion::where('id_solicitud', $canal->solicitud->id_solicitud)
+                            ->where('tipo_evaluador', $tipoEvaluador)
+                            ->exists()
+                        : false;
+
+                    // Ruta de calificación según rol
+                    $rutaCalificar = $esChambeador
+                        ? route('chambeador.calificacion.create', $canal->solicitud->id_solicitud)
+                        : route('cliente.calificacion.create', $canal->solicitud->id_solicitud);
                 @endphp
                 <a href="{{ route($prefix . 'index') }}" class="mr-4 text-gray-500 hover:text-gray-700">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
-                        stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
                     </svg>
                 </a>
 
                 <div class="flex items-center gap-3">
-                    <div
-                        class="w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center text-white font-bold text-lg shadow-sm overflow-hidden border border-gray-100">
+                    <div class="w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center text-white font-bold text-lg shadow-sm overflow-hidden border border-gray-100">
                         @if($otroUsuario && $otroUsuario->avatar)
                             <img src="{{ $otroUsuario->avatar }}" alt="Avatar" class="w-full h-full object-cover">
                         @else
@@ -46,6 +58,69 @@
             <span class="text-[10px] text-gray-400 font-bold uppercase">{{ $canal->solicitud->titulo_problema }}</span>
         </div>
 
+        {{-- Barra de acciones según rol y estatus --}}
+        @if($estatusSolicitud == 2 && $esChambeador)
+            {{-- Chambeador puede iniciar el trabajo cuando está Activa --}}
+            <div class="bg-yellow-50 border-b border-yellow-200 px-4 py-2 flex items-center justify-between">
+                <span class="text-xs text-yellow-700 font-bold">⏳ Propuesta aceptada — ¿Listo para comenzar?</span>
+                <form action="{{ route('chat.iniciar-trabajo', $canal->id_canal) }}" method="POST">
+                    @csrf
+                    <button type="submit"
+                        onclick="return confirm('¿Confirmas que vas a iniciar el trabajo?')"
+                        class="bg-yellow-400 hover:bg-yellow-500 text-white font-bold text-xs py-1.5 px-4 rounded-lg transition">
+                        🔧 Iniciar Trabajo
+                    </button>
+                </form>
+            </div>
+
+        @elseif($estatusSolicitud == 3 && $esChambeador)
+            {{-- Chambeador puede marcar como terminado --}}
+            <div class="bg-blue-50 border-b border-blue-200 px-4 py-2 flex items-center justify-between">
+                <span class="text-xs text-blue-700 font-bold">🔧 Trabajo en proceso</span>
+                <form action="{{ route('chat.terminar-trabajo', $canal->id_canal) }}" method="POST">
+                    @csrf
+                    <button type="submit"
+                        onclick="return confirm('¿Confirmas que terminaste el trabajo?')"
+                        class="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs py-1.5 px-4 rounded-lg transition">
+                        ✅ Marcar como Terminado
+                    </button>
+                </form>
+            </div>
+
+        @elseif($estatusSolicitud == 4 && !$esChambeador)
+            {{-- Cliente puede confirmar cuando el chambeador lo marcó como terminado --}}
+            <div class="bg-green-50 border-b border-green-200 px-4 py-2 flex items-center justify-between">
+                <span class="text-xs text-green-700 font-bold">✅ El chambeador marcó el trabajo como terminado</span>
+                <form action="{{ route('chat.confirmar-trabajo', $canal->id_canal) }}" method="POST">
+                    @csrf
+                    <button type="submit"
+                        onclick="return confirm('¿Confirmas que el trabajo fue completado satisfactoriamente?')"
+                        class="bg-green-600 hover:bg-green-700 text-white font-bold text-xs py-1.5 px-4 rounded-lg transition">
+                        🎉 Confirmar Completado
+                    </button>
+                </form>
+            </div>
+
+        @elseif($estatusSolicitud == 9)
+            {{-- ✅ Trabajo finalizado — mostrar badge + botón calificar si no ha calificado --}}
+            <div class="bg-gray-50 border-b border-gray-200 px-4 py-2 flex items-center justify-between">
+                <span class="text-xs text-gray-500 font-bold">🎉 Chambita finalizada</span>
+                @if(!$yaCalifico)
+                    <a href="{{ $rutaCalificar }}"
+                        class="bg-yellow-400 hover:bg-yellow-500 text-white font-bold text-xs py-1.5 px-4 rounded-lg transition">
+                        ⭐ Calificar
+                    </a>
+                @else
+                    <span class="text-xs text-green-600 font-bold flex items-center gap-1">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                        </svg>
+                        Ya calificaste
+                    </span>
+                @endif
+            </div>
+        @endif
+
         <div id="messages-container" class="flex-1 overflow-y-auto p-4 space-y-4 bg-gray-50">
             <div class="flex justify-center h-full items-center">
                 <span class="text-gray-400 text-sm">Cargando historial...</span>
@@ -62,8 +137,7 @@
                     <button type="submit" id="submit-btn"
                         class="bg-blue-600 hover:bg-blue-700 text-white rounded-full p-2 w-10 h-10 flex items-center justify-center transition disabled:opacity-50">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                            <path
-                                d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z" />
+                            <path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z" />
                         </svg>
                     </button>
                 </div>
@@ -100,33 +174,31 @@
                 div.className = `flex flex-col mb-2 ${isMyMessage ? 'items-end' : 'items-start'}`;
 
                 if (!isMyMessage && msg.remitente) {
-            const senderArea = document.createElement('div');
-            senderArea.className = 'flex items-center gap-2 mb-1 ml-1';
-            
-            // Avatar pequeño para el mensaje recibido
-            const avatarDiv = document.createElement('div');
-            avatarDiv.className = 'w-5 h-5 rounded-full bg-blue-500 flex items-center justify-center text-white text-[8px] font-bold overflow-hidden';
-            if (msg.remitente.avatar) {
-                const img = document.createElement('img');
-                img.src = msg.remitente.avatar;
-                img.className = 'w-full h-full object-cover';
-                avatarDiv.appendChild(img);
-            } else {
-                avatarDiv.textContent = msg.remitente.nombre_completo.charAt(0).toUpperCase();
-            }
-            
-            const nameSpan = document.createElement('span');
-            nameSpan.className = 'text-[10px] text-gray-500 font-bold uppercase';
-            nameSpan.textContent = msg.remitente.nombre_completo.split(' ')[0];
-            
-            senderArea.appendChild(avatarDiv);
-            senderArea.appendChild(nameSpan);
-            div.appendChild(senderArea);
-        }
+                    const senderArea = document.createElement('div');
+                    senderArea.className = 'flex items-center gap-2 mb-1 ml-1';
+
+                    const avatarDiv = document.createElement('div');
+                    avatarDiv.className = 'w-5 h-5 rounded-full bg-blue-500 flex items-center justify-center text-white text-[8px] font-bold overflow-hidden';
+                    if (msg.remitente.avatar) {
+                        const img = document.createElement('img');
+                        img.src = msg.remitente.avatar;
+                        img.className = 'w-full h-full object-cover';
+                        avatarDiv.appendChild(img);
+                    } else {
+                        avatarDiv.textContent = msg.remitente.nombre_completo.charAt(0).toUpperCase();
+                    }
+
+                    const nameSpan = document.createElement('span');
+                    nameSpan.className = 'text-[10px] text-gray-500 font-bold uppercase';
+                    nameSpan.textContent = msg.remitente.nombre_completo.split(' ')[0];
+
+                    senderArea.appendChild(avatarDiv);
+                    senderArea.appendChild(nameSpan);
+                    div.appendChild(senderArea);
+                }
 
                 const bubble = document.createElement('div');
-                bubble.className = `max-w-[80%] rounded-2xl px-4 py-2 shadow-sm relative text-sm ${isMyMessage ? 'bg-blue-600 text-white rounded-br-none' : 'bg-white text-gray-800 border border-gray-200 rounded-bl-none'
-                    }`;
+                bubble.className = `max-w-[80%] rounded-2xl px-4 py-2 shadow-sm relative text-sm ${isMyMessage ? 'bg-blue-600 text-white rounded-br-none' : 'bg-white text-gray-800 border border-gray-200 rounded-bl-none'}`;
 
                 const text = document.createElement('p');
                 text.className = 'whitespace-pre-wrap break-words';
@@ -187,7 +259,6 @@
                     }
 
                     if (data.mensajes && data.mensajes.length > 0) {
-                        // MODIFICACIÓN CLAVE: Limpiar contenedor si hay mensajes reales y es carga inicial o está el placeholder
                         if (isFirstLoad || messagesContainer.innerHTML.includes('Cargando') || messagesContainer.innerHTML.includes('Di "Hola"')) {
                             messagesContainer.innerHTML = '';
                             isFirstLoad = false;

@@ -2,10 +2,39 @@
 
 @section('title', 'Dashboard')
 
-@section('header-title', '¡Hola, María! 👋')
+@section('header-title', '¡Hola, ' . Auth::user()->nombre_completo . '! 👋')
 
 @section('content')
     <div class="max-w-7xl mx-auto space-y-6">
+
+        {{-- ✅ AGREGADO: Alerta de propuestas aceptadas pendientes de iniciar --}}
+        @if($propuestasAceptadas->count() > 0)
+            <div class="bg-green-50 border border-green-200 rounded-xl p-4 space-y-2">
+                <p class="text-green-800 font-black text-sm flex items-center gap-2">
+                    <i data-lucide="bell-ring" class="w-4 h-4"></i>
+                    ¡{{ $propuestasAceptadas->count() == 1 ? 'Tienes una propuesta aceptada' : 'Tienes ' . $propuestasAceptadas->count() . ' propuestas aceptadas' }}! Ya puedes iniciar el trabajo.
+                </p>
+                @foreach($propuestasAceptadas as $pa)
+                    <div class="flex items-center justify-between bg-white border border-green-100 rounded-lg px-4 py-2">
+                        <div>
+                            <p class="text-sm font-bold text-gray-800">{{ $pa->solicitud->titulo_problema }}</p>
+                            <p class="text-xs text-gray-500">Cliente: {{ $pa->solicitud->cliente->nombre_completo }}</p>
+                        </div>
+                        @php
+                            $canal = \App\Models\CanalChat::where('id_solicitud', $pa->solicitud->id_solicitud)
+                                ->where('id_tecnico_usuario', Auth::id())
+                                ->first();
+                        @endphp
+                        @if($canal)
+                            <a href="{{ route('chambeador.chat.show', $canal->id_canal) }}"
+                                class="bg-green-600 hover:bg-green-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition">
+                                Ir al Chat →
+                            </a>
+                        @endif
+                    </div>
+                @endforeach
+            </div>
+        @endif
 
         <!-- Metrics Grid -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -34,8 +63,6 @@
                     <p class="text-xs text-blue-600 font-medium mt-1">Nivel Experto</p>
                 </div>
             </div>
-
-
         </div>
 
         <div class="grid grid-cols-1 gap-6">
@@ -130,7 +157,6 @@
                     </table>
                 </div>
             </div>
-
 
         </div>
 

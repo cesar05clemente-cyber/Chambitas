@@ -39,7 +39,16 @@ class ChambeadorController extends Controller
             ->orderBy('id_propuesta', 'desc')
             ->first();
 
-        return view('chambeador.dashboard', compact('ultimoMensaje', 'ultimaPropuesta'));
+        // ✅ AGREGADO: Propuestas aceptadas pendientes de iniciar (para notificación)
+        $propuestasAceptadas = PropuestaCotizacion::where('id_tecnico_usuario', $user->id_usuario)
+            ->where('id_estatus_propuesta', 2)
+            ->whereHas('solicitud', function ($q) {
+                $q->where('id_estatus_solicitud', 2); // Activa = propuesta aceptada, trabajo no iniciado
+            })
+            ->with(['solicitud.cliente'])
+            ->get();
+
+        return view('chambeador.dashboard', compact('ultimoMensaje', 'ultimaPropuesta', 'propuestasAceptadas'));
     }
 
     /**

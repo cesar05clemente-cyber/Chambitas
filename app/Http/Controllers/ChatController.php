@@ -67,12 +67,6 @@ class ChatController extends Controller
 
     /**
      * Inicia un chat privado o redirige al existente.
-     *
-     * PRIVACIDAD GARANTIZADA:
-     * - Cada canal es único por (id_solicitud + id_tecnico_usuario).
-     * - Un cliente ve solo sus propios chats con cada chambeador por separado.
-     * - Un chambeador solo ve su canal privado con el cliente.
-     * - Nadie puede entrar a un canal que no le pertenece.
      */
     public function iniciarChat($idSolicitud)
     {
@@ -167,7 +161,6 @@ class ChatController extends Controller
         $canal  = CanalChat::findOrFail($idCanal);
         $userId = Auth::id();
 
-        // ✅ fetchMessages también verifica acceso — antes no lo hacía (bug de seguridad)
         if (!$this->verificarAcceso($canal, $userId)) {
             return response()->json(['error' => 'Unauthorized'], 403);
         }
@@ -195,5 +188,80 @@ class ChatController extends Controller
             'mensajes'      => $mensajes,
             'read_messages' => $readMessagesByOther
         ]);
+    }
+
+    // ✅ AGREGADO: Chambeador marca el trabajo como iniciado (estatus 3 = En Proceso)
+    public function iniciarTrabajo($idCanal)
+    {
+        $canal    = CanalChat::findOrFail($idCanal);
+        $userId   = Auth::id();
+        $solicitud = $canal->solicitud;
+
+        // Solo el chambeador del canal puede iniciar
+        if ($canal->id_tecnico_usuario !== $userId) {
+            abort(403);
+        }
+
+        $solicitud->update(['id_estatus_solicitud' => 3]);
+
+        LogMensajeria::create([
+            'id_canal'             => $canal->id_canal,
+            'id_remitente_usuario' => $userId,
+            'cuerpo_mensaje'       => '🔧 *Trabajo iniciado*' . "\n\n" . 'El chambeador ha comenzado el trabajo.',
+            'timestamp_envio'      => now(),
+            'is_read'              => false,
+        ]);
+
+        return redirect()->back()->with('success', '¡Trabajo marcado como iniciado!');
+    }
+
+    // ✅ AGREGADO: Chambeador marca el trabajo como terminado (estatus 4 = Completada)
+    public function terminarTrabajo($idCanal)
+    {
+        $canal    = CanalChat::findOrFail($idCanal);
+        $userId   = Auth::id();
+        $solicitud = $canal->solicitud;
+
+        // Solo el chambeador del canal puede terminar
+        if ($canal->id_tecnico_usuario !== $userId) {
+            abort(403);
+        }
+
+        $solicitud->update(['id_estatus_solicitud' => 4]);
+
+        LogMensajeria::create([
+            'id_canal'             => $canal->id_canal,
+            'id_remitente_usuario' => $userId,
+            'cuerpo_mensaje'       => '✅ *Trabajo terminado*' . "\n\n" . 'El chambeador ha marcado el trabajo como terminado. Por favor confírmalo cuando estés listo.',
+            'timestamp_envio'      => now(),
+            'is_read'              => false,
+        ]);
+
+        return redirect()->back()->with('success', '¡Trabajo marcado como terminado!');
+    }
+
+    // ✅ AGREGADO: Cliente confirma que el trabajo está completo (estatus 9 = Finalizada)
+    public function confirmarTrabajo($idCanal)
+    {
+        $canal    = CanalChat::findOrFail($idCanal);
+        $userId   = Auth::id();
+        $solicitud = $canal->solicitud;
+
+        // Solo el cliente de la solicitud puede confirmar
+        if ($solicitud->id_cliente_usuario !== $userId) {
+            abort(403);
+        }
+
+        $solicitud->update(['id_estatus_solicitud' => 9]);
+
+        LogMensajeria::create([
+            'id_canal'             => $canal->id_canal,
+            'id_remitente_usuario' => $userId,
+            'cuerpo_mensaje'       => '🎉 *¡Chambita completada!*' . "\n\n" . 'El cliente ha confirmado que el trabajo fue completado satisfactoriamente. ¡Gracias por usar Chambitas!',
+            'timestamp_envio'      => now(),
+            'is_read'              => false,
+        ]);
+
+        return redirect()->back()->with('success', '¡Chambita completada!');
     }
 }

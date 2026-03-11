@@ -15,7 +15,8 @@ class ProposalController extends Controller
 {
     /**
      * Almacena una propuesta enviada por un chambeador a una solicitud.
-     * Además crea el canal privado y envía un mensaje automático.
+     * Límite: máximo 2 cotizaciones por chambeador por solicitud.
+     * La segunda solo se permite si la primera fue rechazada.
      */
     public function store(Request $request)
     {
@@ -27,32 +28,38 @@ class ProposalController extends Controller
             'descripcion'     => 'required|string|max:1000',
         ]);
 
-        $userId     = Auth::id();
+        $userId      = Auth::id();
         $solicitudId = $request->solicitud_id;
 
-        // Verificar que la solicitud existe
         $solicitud = SolicitudServicio::findOrFail($solicitudId);
 
-        // Evitar que el cliente de la solicitud envíe propuesta a su propia solicitud
+        // Evitar que el cliente envíe propuesta a su propia solicitud
         if ($solicitud->id_cliente_usuario == $userId) {
             return redirect()->back()->with('error', 'No puedes enviar una propuesta a tu propia solicitud.');
         }
 
-        // Evitar propuestas duplicadas
-        $yaEnvio = PropuestaCotizacion::where('id_solicitud', $solicitudId)
+        // Contar todas las propuestas que este chambeador ha enviado a esta solicitud
+        $todasLasPropuestas = PropuestaCotizacion::where('id_solicitud', $solicitudId)
             ->where('id_tecnico_usuario', $userId)
-            ->whereIn('id_estatus_propuesta', [1, 2, 4, 5])
-            ->exists();
+            ->get();
 
-        if ($yaEnvio) {
+        // ✅ Bloquear si ya tiene 2 o más intentos (sin importar el estatus)
+        if ($todasLasPropuestas->count() >= 2) {
             return redirect()->route('chambeador.propuestas')
-                ->with('error', 'Ya enviaste una propuesta para esta solicitud.');
+                ->with('error', 'Ya alcanzaste el límite de 2 cotizaciones para esta solicitud.');
+        }
+
+        // ✅ Bloquear si tiene una propuesta activa (pendiente o aceptada)
+        $propuestaActiva = $todasLasPropuestas->whereIn('id_estatus_propuesta', [1, 2, 4, 5])->first();
+        if ($propuestaActiva) {
+            return redirect()->route('chambeador.propuestas')
+                ->with('error', 'Ya tienes una propuesta activa para esta solicitud.');
         }
 
         DB::beginTransaction();
         try {
             // 1. Guardar la propuesta
-            $tiempo = $request->tiempo_cantidad . ' ' . $request->tiempo_unidad;
+            $tiempo     = $request->tiempo_cantidad . ' ' . $request->tiempo_unidad;
             $comentario = $request->descripcion . "\n\nTiempo estimado: " . $tiempo;
 
             $propuesta = PropuestaCotizacion::create([
@@ -69,13 +76,23 @@ class ProposalController extends Controller
                 'id_tecnico_usuario' => $userId,
             ]);
 
-            // 3. Enviar mensaje automático con los detalles de la cotización
-            $nombreChambeador = Auth::user()->nombre_completo ?? 'El chambeador';
-            $mensajeAuto = "💼 *Nueva cotización recibida*\n\n"
-                . "💰 Monto: $" . number_format($request->precio, 2) . "\n"
-                . "⏱ Tiempo estimado: {$tiempo}\n\n"
-                . "📝 {$request->descripcion}\n\n"
-                . "— Puedes responder aquí para negociar o hacer preguntas.";
+            // 3. Mensaje automático — distinto si es reenvío (segunda cotización)
+            $esReenvio   = $todasLasPropuestas->count() === 1; // Ya tenía 1 rechazada
+            $tiempo      = $request->tiempo_cantidad . ' ' . $request->tiempo_unidad;
+
+            if ($esReenvio) {
+                $mensajeAuto = "🔄 *Nueva cotización (2do intento)*\n\n"
+                    . "💰 Monto: $" . number_format($request->precio, 2) . "\n"
+                    . "⏱ Tiempo estimado: {$tiempo}\n\n"
+                    . "📝 {$request->descripcion}\n\n"
+                    . "— Esta es mi segunda y última cotización para este trabajo.";
+            } else {
+                $mensajeAuto = "💼 *Nueva cotización recibida*\n\n"
+                    . "💰 Monto: $" . number_format($request->precio, 2) . "\n"
+                    . "⏱ Tiempo estimado: {$tiempo}\n\n"
+                    . "📝 {$request->descripcion}\n\n"
+                    . "— Puedes responder aquí para negociar o hacer preguntas.";
+            }
 
             LogMensajeria::create([
                 'id_canal'             => $canal->id_canal,
@@ -126,7 +143,7 @@ class ProposalController extends Controller
             // Asignar el técnico a la solicitud
             $solicitud->update([
                 'id_tecnico_usuario'   => $propuesta->id_tecnico_usuario,
-                'id_estatus_solicitud' => 2, // En progreso
+                'id_estatus_solicitud' => 2, // Activa
             ]);
 
             // Mensaje automático en el canal privado
@@ -138,8 +155,8 @@ class ProposalController extends Controller
                 LogMensajeria::create([
                     'id_canal'             => $canal->id_canal,
                     'id_remitente_usuario' => Auth::id(),
-                    'cuerpo_mensaje'       => "✅ *¡Propuesta aceptada!*\n\nHe aceptado tu cotización de $" 
-                                              . number_format($propuesta->monto_presupuestado, 2) 
+                    'cuerpo_mensaje'       => "✅ *¡Propuesta aceptada!*\n\nHe aceptado tu cotización de $"
+                                              . number_format($propuesta->monto_presupuestado, 2)
                                               . ". ¡Podemos coordinar los detalles aquí!",
                     'timestamp_envio'      => now(),
                     'is_read'              => false,
@@ -158,7 +175,8 @@ class ProposalController extends Controller
     }
 
     /**
-     * Rechaza una propuesta.
+     * Rechaza una propuesta (Acción del Cliente).
+     * ✅ Envía mensaje automático al chambeador en el chat.
      */
     public function reject($id)
     {
@@ -169,7 +187,35 @@ class ProposalController extends Controller
             abort(403);
         }
 
-        $propuesta->update(['id_estatus_propuesta' => 3]); // Rechazada
+        // Contar cuántas propuestas tiene este chambeador para esta solicitud
+        $totalPropuestas = PropuestaCotizacion::where('id_solicitud', $solicitud->id_solicitud)
+            ->where('id_tecnico_usuario', $propuesta->id_tecnico_usuario)
+            ->count();
+
+        // Marcar como rechazada
+        $propuesta->update(['id_estatus_propuesta' => 3]);
+
+        // ✅ Mensaje automático en el chat avisando al chambeador
+        $canal = CanalChat::where('id_solicitud', $solicitud->id_solicitud)
+            ->where('id_tecnico_usuario', $propuesta->id_tecnico_usuario)
+            ->first();
+
+        if ($canal) {
+            // Si ya usó sus 2 intentos, el mensaje cierra la puerta
+            if ($totalPropuestas >= 2) {
+                $mensaje = "❌ *Cotización rechazada*\n\nEl cliente ha rechazado tu segunda cotización. Has alcanzado el límite de intentos para esta solicitud.";
+            } else {
+                $mensaje = "❌ *Cotización rechazada*\n\nEl cliente ha rechazado tu cotización. Puedes enviar una nueva propuesta con diferentes condiciones si lo deseas (tienes 1 intento más).";
+            }
+
+            LogMensajeria::create([
+                'id_canal'             => $canal->id_canal,
+                'id_remitente_usuario' => Auth::id(),
+                'cuerpo_mensaje'       => $mensaje,
+                'timestamp_envio'      => now(),
+                'is_read'              => false,
+            ]);
+        }
 
         return redirect()->back()->with('success', 'Propuesta rechazada.');
     }

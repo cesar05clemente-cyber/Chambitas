@@ -20,14 +20,62 @@
             </h1>
         </div>
 
-        {{-- Mensaje de error --}}
+        @php
+            // Verificar cuántas propuestas ha enviado este chambeador a esta solicitud
+            $propuestasEnviadas = \App\Modules\ServicesAndProposals\Models\PropuestaCotizacion::where('id_solicitud', $solicitud['id'])
+                ->where('id_tecnico_usuario', Auth::id())
+                ->get();
+
+            $totalEnviadas  = $propuestasEnviadas->count();
+            $tieneActiva    = $propuestasEnviadas->whereIn('id_estatus_propuesta', [1, 2, 4, 5])->count() > 0;
+            $bloqueado      = $totalEnviadas >= 2 || $tieneActiva;
+            $esSegundoIntento = $totalEnviadas === 1 && !$tieneActiva;
+        @endphp
+
+        {{-- Mensaje de error de sesión --}}
         @if(session('error'))
             <div class="mb-4 p-4 bg-red-100 border border-red-300 text-red-700 rounded-xl">
                 {{ session('error') }}
             </div>
         @endif
 
-        <!-- Formulario -->
+        {{-- ✅ Aviso de segundo intento --}}
+        @if($esSegundoIntento)
+            <div class="mb-6 p-4 bg-yellow-50 border border-yellow-300 text-yellow-800 rounded-xl flex items-start gap-3">
+                <i data-lucide="alert-triangle" class="w-5 h-5 shrink-0 mt-0.5 text-yellow-600"></i>
+                <div>
+                    <p class="font-bold text-sm">Esta es tu última oportunidad</p>
+                    <p class="text-xs mt-0.5">Tu primera cotización fue rechazada. Solo puedes enviar <strong>una cotización más</strong> para esta solicitud.</p>
+                </div>
+            </div>
+        @endif
+
+        {{-- ✅ Bloqueado — ya usó los 2 intentos --}}
+        @if($bloqueado && $totalEnviadas >= 2)
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-10 text-center">
+                <i data-lucide="ban" class="w-12 h-12 mx-auto text-red-300 mb-3"></i>
+                <h2 class="text-lg font-black text-gray-800 mb-2">Límite alcanzado</h2>
+                <p class="text-gray-500 text-sm">Ya enviaste 2 cotizaciones para esta solicitud. No puedes enviar más.</p>
+                <a href="{{ route('chambeador.buscar') }}"
+                    class="inline-block mt-6 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 px-6 rounded-xl transition">
+                    Buscar otras chambitas
+                </a>
+            </div>
+
+        {{-- ✅ Bloqueado — tiene una propuesta activa --}}
+        @elseif($bloqueado && $tieneActiva)
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-10 text-center">
+                <i data-lucide="clock" class="w-12 h-12 mx-auto text-yellow-300 mb-3"></i>
+                <h2 class="text-lg font-black text-gray-800 mb-2">Ya tienes una propuesta activa</h2>
+                <p class="text-gray-500 text-sm">El cliente aún no ha respondido tu cotización. Espera su respuesta en el chat.</p>
+                <a href="{{ route('chambeador.propuestas') }}"
+                    class="inline-block mt-6 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 px-6 rounded-xl transition">
+                    Ver mis propuestas
+                </a>
+            </div>
+
+        @else
+        {{-- Formulario normal --}}
         <form action="{{ route('chambeador.propuesta.store') }}" method="POST"
             class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 md:p-8 space-y-6">
 
@@ -97,5 +145,7 @@
                 </button>
             </div>
         </form>
+        @endif
+
     </div>
 @endsection
