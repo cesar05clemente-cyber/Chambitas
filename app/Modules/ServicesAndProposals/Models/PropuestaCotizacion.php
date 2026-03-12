@@ -20,6 +20,7 @@ class PropuestaCotizacion extends Model
         'monto_presupuestado',
         'comentario_propuesta',
         'id_estatus_propuesta',
+        'enviado_por_cliente',
     ];
 
     public function solicitud()

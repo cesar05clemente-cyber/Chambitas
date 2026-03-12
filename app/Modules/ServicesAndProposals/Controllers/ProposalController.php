@@ -219,4 +219,52 @@ class ProposalController extends Controller
 
         return redirect()->back()->with('success', 'Propuesta rechazada.');
     }
+
+    public function acceptByChambeador($id)
+    {
+        $propuesta = PropuestaCotizacion::findOrFail($id);
+        $solicitud = $propuesta->solicitud;
+
+        if ($propuesta->id_tecnico_usuario !== Auth::id()) {
+            abort(403);
+        }
+
+        if (!$propuesta->enviado_por_cliente || $propuesta->id_estatus_propuesta != 1) {
+            return redirect()->back()->with('error', 'Esta oferta no puede ser aceptada.');
+        }
+
+        DB::beginTransaction();
+        try {
+            $propuesta->update(['id_estatus_propuesta' => 2]);
+            $solicitud->update([
+                'id_tecnico_usuario'   => Auth::id(),
+                'id_estatus_solicitud' => 2,
+            ]);
+
+            $canal = CanalChat::where('id_solicitud', $solicitud->id_solicitud)
+                ->where('id_tecnico_usuario', Auth::id())
+                ->first();
+
+            if ($canal) {
+                LogMensajeria::create([
+                    'id_canal'             => $canal->id_canal,
+                    'id_remitente_usuario' => Auth::id(),
+                    'cuerpo_mensaje'       => "✅ *¡He aceptado tu oferta!*\n\nComenzaré a trabajar en tu solicitud pronto. ¡Hablemos por aquí para los detalles!",
+                    'timestamp_envio'      => now(),
+                    'is_read'              => false,
+                ]);
+            }
+
+            DB::commit();
+
+            return redirect()->route('chambeador.chat.show', $canal->id_canal)
+                ->with('success', '¡Has aceptado la oferta! El trabajo ahora está activo.');
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            \Illuminate\Support\Facades\Log::error('Error al aceptar oferta del cliente:', ['error' => $e->getMessage()]);
+            return redirect()->back()->with('error', 'Ocurrió un error al aceptar la oferta.');
+        }
+    }
+
 }

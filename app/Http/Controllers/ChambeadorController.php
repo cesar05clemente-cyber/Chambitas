@@ -199,7 +199,6 @@ class ChambeadorController extends Controller
     public function updatePerfil(Request $request)
     {
         $validated = $request->validate([
-            'nombre_completo' => 'required|string|max:255',
             'telefono_movil' => ['required', 'regex:/^[0-9]{10}$/'],
             'oficio' => 'required|string|in:Plomero,Electricista,Carpintero,Albañil,Pintor,Jardinero,Limpieza,Mecánico,Tecnología,Herrero,Cerrajero',
             'descripcion' => 'nullable|string',
@@ -217,6 +216,9 @@ class ChambeadorController extends Controller
         } else {
             unset($validated['avatar']);
         }
+
+        // Evitar que el usuario cambie su nombre_completo si ya existe
+        unset($validated['nombre_completo']);
 
         Auth::user()->update($validated);
 

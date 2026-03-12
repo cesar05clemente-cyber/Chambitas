@@ -10,28 +10,40 @@
                     $urlPrefix = request()->is('chambeador*') ? 'chambeador/mensajes' : 'cliente/chat';
                     $esChambeador = request()->is('chambeador*');
 
-                    $esCliente = $userId == $canal->solicitud->id_cliente_usuario;
-                    $otroUsuario = $esCliente ? $canal->solicitud->tecnico : $canal->solicitud->cliente;
+                    // Lógica para identificar al otro usuario
+                    if ($canal->id_solicitud) {
+                        $esCliente = $userId == $canal->solicitud->id_cliente_usuario;
+                        $otroUsuario = $esCliente ? $canal->solicitud->tecnico : $canal->solicitud->cliente;
 
-                    if ($esCliente && !$otroUsuario) {
-                        $propuesta = $canal->solicitud->propuestas->first();
-                        $otroUsuario = $propuesta ? $propuesta->tecnico : null;
+                        if ($esCliente && !$otroUsuario) {
+                            $propuesta = $canal->solicitud->propuestas->first();
+                            $otroUsuario = $propuesta ? $propuesta->tecnico : null;
+                        }
+                        $estatusSolicitud = $canal->solicitud->id_estatus_solicitud;
+                        $jobTitle = $canal->solicitud->titulo_problema;
+                    } else {
+                        // Chat directo
+                        if ($userId == $canal->id_cliente_usuario) {
+                            $otroUsuario = \App\Models\User::find($canal->id_tecnico_usuario);
+                        } else {
+                            $otroUsuario = \App\Models\User::find($canal->id_cliente_usuario);
+                        }
+                        $estatusSolicitud = null;
+                        $jobTitle = 'Chat directo';
                     }
 
-                    $estatusSolicitud = $canal->solicitud->id_estatus_solicitud;
-
-                    // ✅ Verificar si el usuario ya calificó (para no mostrar el botón de nuevo)
+                    // ✅ Verificar si el usuario ya calificó
                     $tipoEvaluador = $esChambeador ? 'chambeador' : 'cliente';
-                    $yaCalifico = $estatusSolicitud === 9
+                    $yaCalifico = ($canal->id_solicitud && $estatusSolicitud === 9)
                         ? \App\Models\ResenaValoracion::where('id_solicitud', $canal->solicitud->id_solicitud)
                             ->where('tipo_evaluador', $tipoEvaluador)
                             ->exists()
                         : false;
 
                     // Ruta de calificación según rol
-                    $rutaCalificar = $esChambeador
+                    $rutaCalificar = ($canal->id_solicitud && $esChambeador)
                         ? route('chambeador.calificacion.create', $canal->solicitud->id_solicitud)
-                        : route('cliente.calificacion.create', $canal->solicitud->id_solicitud);
+                        : (($canal->id_solicitud) ? route('cliente.calificacion.create', $canal->solicitud->id_solicitud) : '#');
                 @endphp
                 <a href="{{ route($prefix . 'index') }}" class="mr-4 text-gray-500 hover:text-gray-700">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -49,75 +61,95 @@
                     </div>
                     <div>
                         <h2 class="text-base font-bold text-gray-800 leading-tight">
-                            {{ $otroUsuario->nombre_completo ?? 'Usuario interesado' }}
+                            {{ $otroUsuario->nombre_completo ?? 'Usuario' }}
                         </h2>
                         <span class="text-[10px] text-green-600 font-semibold uppercase tracking-wider">En línea</span>
                     </div>
                 </div>
             </div>
-            <span class="text-[10px] text-gray-400 font-bold uppercase">{{ $canal->solicitud->titulo_problema }}</span>
+            <span class="text-[10px] text-gray-400 font-bold uppercase">{{ $jobTitle }}</span>
         </div>
 
-        {{-- Barra de acciones según rol y estatus --}}
-        @if($estatusSolicitud == 2 && $esChambeador)
-            {{-- Chambeador puede iniciar el trabajo cuando está Activa --}}
-            <div class="bg-yellow-50 border-b border-yellow-200 px-4 py-2 flex items-center justify-between">
-                <span class="text-xs text-yellow-700 font-bold">⏳ Propuesta aceptada — ¿Listo para comenzar?</span>
-                <form action="{{ route('chat.iniciar-trabajo', $canal->id_canal) }}" method="POST">
+        {{-- Barra de acciones según rol y estatus (Solo si hay solicitud) --}}
+        @if($canal->id_solicitud)
+            @if($estatusSolicitud == 2 && $esChambeador)
+                {{-- Chambeador puede iniciar el trabajo cuando está Activa --}}
+                <div class="bg-yellow-50 border-b border-yellow-200 px-4 py-2 flex items-center justify-between">
+                    <span class="text-xs text-yellow-700 font-bold">⏳ Propuesta aceptada — ¿Listo para comenzar?</span>
+                    <form action="{{ route('chat.iniciar-trabajo', $canal->id_canal) }}" method="POST">
+                        @csrf
+                        <button type="submit"
+                            onclick="return confirm('¿Confirmas que vas a iniciar el trabajo?')"
+                            class="bg-yellow-400 hover:bg-yellow-500 text-white font-bold text-xs py-1.5 px-4 rounded-lg transition">
+                            🔧 Iniciar Trabajo
+                        </button>
+                    </form>
+                </div>
+
+            @elseif($estatusSolicitud == 3 && $esChambeador)
+                {{-- Chambeador puede marcar como terminado --}}
+                <div class="bg-blue-50 border-b border-blue-200 px-4 py-2 flex items-center justify-between">
+                    <span class="text-xs text-blue-700 font-bold">🔧 Trabajo en proceso</span>
+                    <form action="{{ route('chat.terminar-trabajo', $canal->id_canal) }}" method="POST">
+                        @csrf
+                        <button type="submit"
+                            onclick="return confirm('¿Confirmas que terminaste el trabajo?')"
+                            class="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs py-1.5 px-4 rounded-lg transition">
+                            ✅ Marcar como Terminado
+                        </button>
+                    </form>
+                </div>
+
+            @elseif($estatusSolicitud == 4 && !$esChambeador)
+                {{-- Cliente puede confirmar cuando el chambeador lo marcó como terminado --}}
+                <div class="bg-green-50 border-b border-green-200 px-4 py-2 flex items-center justify-between">
+                    <span class="text-xs text-green-700 font-bold">✅ El chambeador marcó el trabajo como terminado</span>
+                    <form action="{{ route('chat.confirmar-trabajo', $canal->id_canal) }}" method="POST">
+                        @csrf
+                        <button type="submit"
+                            onclick="return confirm('¿Confirmas que el trabajo fue completado satisfactoriamente?')"
+                            class="bg-green-600 hover:bg-green-700 text-white font-bold text-xs py-1.5 px-4 rounded-lg transition">
+                            🎉 Confirmar Completado
+                        </button>
+                    </form>
+                </div>
+
+            @elseif($estatusSolicitud == 9)
+                {{-- ✅ Trabajo finalizado — mostrar badge + botón calificar si no ha calificado --}}
+                <div class="bg-gray-50 border-b border-gray-200 px-4 py-2 flex items-center justify-between">
+                    <span class="text-xs text-gray-500 font-bold">🎉 Chambita finalizada</span>
+                    @if(!$yaCalifico)
+                        <a href="{{ $rutaCalificar }}"
+                            class="bg-yellow-400 hover:bg-yellow-500 text-white font-bold text-xs py-1.5 px-4 rounded-lg transition">
+                            ⭐ Calificar
+                        </a>
+                    @else
+                        <span class="text-xs text-green-600 font-bold flex items-center gap-1">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                            </svg>
+                            Ya calificaste
+                        </span>
+                    @endif
+                </div>
+            @endif
+        @endif
+
+        {{-- Oferta Directa (Acepción por parte del Chambeador) --}}
+        @if($esChambeador && $ofertaDirecta)
+            <div class="bg-blue-50 border-b border-blue-200 px-4 py-3 flex items-center justify-between">
+                <div>
+                    <span class="block text-xs text-blue-800 font-bold italic">🎁 ¡Tienes una oferta directa!</span>
+                    <span class="block text-[10px] text-blue-600 font-medium">El cliente te ha propuesto este trabajo. ¿Aceptas?</span>
+                </div>
+                <form action="{{ route('chambeador.oferta.accept', $ofertaDirecta->id_propuesta) }}" method="POST">
                     @csrf
                     <button type="submit"
-                        onclick="return confirm('¿Confirmas que vas a iniciar el trabajo?')"
-                        class="bg-yellow-400 hover:bg-yellow-500 text-white font-bold text-xs py-1.5 px-4 rounded-lg transition">
-                        🔧 Iniciar Trabajo
+                        onclick="return confirm('¿Confirmas que aceptas este trabajo con las condiciones propuestas?')"
+                        class="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs py-2 px-6 rounded-xl shadow-lg shadow-blue-500/30 transition-all transform active:scale-95">
+                        💎 Aceptar Oferta
                     </button>
                 </form>
-            </div>
-
-        @elseif($estatusSolicitud == 3 && $esChambeador)
-            {{-- Chambeador puede marcar como terminado --}}
-            <div class="bg-blue-50 border-b border-blue-200 px-4 py-2 flex items-center justify-between">
-                <span class="text-xs text-blue-700 font-bold">🔧 Trabajo en proceso</span>
-                <form action="{{ route('chat.terminar-trabajo', $canal->id_canal) }}" method="POST">
-                    @csrf
-                    <button type="submit"
-                        onclick="return confirm('¿Confirmas que terminaste el trabajo?')"
-                        class="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs py-1.5 px-4 rounded-lg transition">
-                        ✅ Marcar como Terminado
-                    </button>
-                </form>
-            </div>
-
-        @elseif($estatusSolicitud == 4 && !$esChambeador)
-            {{-- Cliente puede confirmar cuando el chambeador lo marcó como terminado --}}
-            <div class="bg-green-50 border-b border-green-200 px-4 py-2 flex items-center justify-between">
-                <span class="text-xs text-green-700 font-bold">✅ El chambeador marcó el trabajo como terminado</span>
-                <form action="{{ route('chat.confirmar-trabajo', $canal->id_canal) }}" method="POST">
-                    @csrf
-                    <button type="submit"
-                        onclick="return confirm('¿Confirmas que el trabajo fue completado satisfactoriamente?')"
-                        class="bg-green-600 hover:bg-green-700 text-white font-bold text-xs py-1.5 px-4 rounded-lg transition">
-                        🎉 Confirmar Completado
-                    </button>
-                </form>
-            </div>
-
-        @elseif($estatusSolicitud == 9)
-            {{-- ✅ Trabajo finalizado — mostrar badge + botón calificar si no ha calificado --}}
-            <div class="bg-gray-50 border-b border-gray-200 px-4 py-2 flex items-center justify-between">
-                <span class="text-xs text-gray-500 font-bold">🎉 Chambita finalizada</span>
-                @if(!$yaCalifico)
-                    <a href="{{ $rutaCalificar }}"
-                        class="bg-yellow-400 hover:bg-yellow-500 text-white font-bold text-xs py-1.5 px-4 rounded-lg transition">
-                        ⭐ Calificar
-                    </a>
-                @else
-                    <span class="text-xs text-green-600 font-bold flex items-center gap-1">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
-                        </svg>
-                        Ya calificaste
-                    </span>
-                @endif
             </div>
         @endif
 

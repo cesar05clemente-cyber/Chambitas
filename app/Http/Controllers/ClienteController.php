@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 
 use App\Modules\ServicesAndProposals\Models\SolicitudServicio;
 use App\Modules\ServicesAndProposals\Models\PropuestaCotizacion;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use App\Services\FirebaseService;
 use App\Models\User;
@@ -73,21 +74,98 @@ class ClienteController extends Controller
 
     public function crearPropuesta($chambeadorId)
     {
-        // Mock Data: Datos de la oferta original para contra-ofertar
+        $chambeador = User::where('id_rol', 2)->findOrFail($chambeadorId);
+        
+        // Datos para la vista
         $oferta = [
-            'id' => 101, // ID de la oferta original
             'chambeador' => [
-                'id' => $chambeadorId,
-                'nombre' => 'Juan PÃ©rez',
+                'id' => $chambeador->id_usuario,
+                'nombre' => $chambeador->nombre_completo,
             ],
+            // Valores por defecto
+            'precio_original' => 0,
+            'tiempo_original' => '',
             'solicitud' => [
-                'titulo' => 'ReparaciÃ³n de Fuga de Agua',
-            ],
-            'precio_original' => 120.00,
-            'tiempo_original' => '2 Horas'
+                'titulo' => '', // El cliente lo llenará
+            ]
         ];
 
         return view('cliente.propuesta-cliente', compact('oferta'));
+    }
+
+    public function storeOferta(Request $request)
+    {
+        $request->validate([
+            'chambeador_id'   => 'required|exists:usuarios_sistema,id_usuario',
+            'titulo'          => 'required|string|max:200',
+            'precio'          => 'required|numeric|min:1',
+            'tiempo_cantidad' => 'required|integer|min:1',
+            'tiempo_unidad'   => 'required|in:horas,dias,semanas',
+            'descripcion'     => 'required|string|max:1000',
+        ]);
+
+        $userId = Auth::id();
+        $chambeadorId = $request->chambeador_id;
+
+        DB::beginTransaction();
+        try {
+            // 1. Crear la solicitud "privada" o directa
+            $solicitud = SolicitudServicio::create([
+                'id_cliente_usuario'    => $userId,
+                'id_tecnico_usuario'    => $chambeadorId, // Pre-asignado
+                'id_categoria_servicio' => 1, // Default General/Plomería
+                'titulo_problema'       => $request->titulo,
+                'descripcion_detallada' => $request->descripcion,
+                'id_estatus_solicitud'  => 1, // Pendiente
+                'fecha_creacion'        => now(),
+            ]);
+
+            // 2. Crear la propuesta (marcada como enviada por cliente)
+            $tiempo = $request->tiempo_cantidad . ' ' . $request->tiempo_unidad;
+            $comentario = $request->descripcion . "\n\nTiempo estimado: " . $tiempo;
+
+            $propuesta = \App\Modules\ServicesAndProposals\Models\PropuestaCotizacion::create([
+                'id_solicitud'         => $solicitud->id_solicitud,
+                'id_tecnico_usuario'   => $chambeadorId,
+                'monto_presupuestado'  => $request->precio,
+                'comentario_propuesta' => $comentario,
+                'id_estatus_propuesta' => 1, // Enviada
+                'enviado_por_cliente'  => true,
+            ]);
+
+            // 3. Canal de chat
+            $canal = \App\Models\CanalChat::firstOrCreate([
+                'id_solicitud'       => $solicitud->id_solicitud,
+                'id_tecnico_usuario' => $chambeadorId,
+            ]);
+
+            // 4. Mensaje automático
+            $mensajeAuto = "🎁 *¡Has recibido una oferta directa!*\n\n"
+                . "Un cliente está interesado en que realices este trabajo:\n\n"
+                . "📌 *Trabajo:* {$request->titulo}\n"
+                . "💰 *Pago propuesto:* $" . number_format($request->precio, 2) . "\n"
+                . "⏱ *Tiempo solicitado:* {$tiempo}\n\n"
+                . "📝 *Mensaje:* {$request->descripcion}\n\n"
+                . "— Puedes aceptar esta oferta directamente o negociar aquí.";
+
+            \App\Models\LogMensajeria::create([
+                'id_canal'             => $canal->id_canal,
+                'id_remitente_usuario' => $userId,
+                'cuerpo_mensaje'       => $mensajeAuto,
+                'timestamp_envio'      => now(),
+                'is_read'              => false,
+            ]);
+
+            DB::commit();
+
+            return redirect()->route('cliente.chat.show', $canal->id_canal)
+                ->with('success', '¡Oferta enviada con éxito!');
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            \Illuminate\Support\Facades\Log::error('Error al guardar oferta del cliente:', ['error' => $e->getMessage()]);
+            return redirect()->back()->with('error', 'Ocurrió un error al enviar la oferta.');
+        }
     }
 
     // ✅ MODIFICADO: Ahora usa datos reales de BD en lugar de mock
@@ -126,7 +204,6 @@ class ClienteController extends Controller
     public function updatePerfil(Request $request)
     {
         $validated = $request->validate([
-            'nombre_completo' => 'required|string|max:255',
             'telefono_movil' => ['required', 'regex:/^[0-9]{10}$/'],
             'descripcion' => 'nullable|string',
             'avatar' => 'nullable|image|max:2048',
@@ -143,6 +220,9 @@ class ClienteController extends Controller
             unset($validated['avatar']);
         }
 
+        // Evitar que el usuario cambie su nombre_completo si ya existe
+        unset($validated['nombre_completo']);
+
         Auth::user()->update($validated);
 
         return redirect()->route('cliente.miperfil')
@@ -151,30 +231,23 @@ class ClienteController extends Controller
 
     public function contactarChambeador($id)
     {
-        $chambeador = User::where('id_rol', 2)->findOrFail($id);
         $userId = Auth::id();
 
-        // 1. Buscamos si ya existe una "Consulta Directa" activa con este tÃ©cnico
-        $solicitud = SolicitudServicio::where('id_cliente_usuario', $userId)
+        // Buscamos si ya existe un canal directo con este técnico
+        $canal = \App\Models\CanalChat::where('id_cliente_usuario', $userId)
             ->where('id_tecnico_usuario', $id)
-            ->where('titulo_problema', 'like', 'Consulta Directa%')
-            ->whereIn('id_estatus_solicitud', [1, 2, 3]) // Pendiente, Activa, En Proceso
+            ->whereNull('id_solicitud')
             ->first();
 
-        // 2. Si no existe, creamos una nueva para anclar el chat
-        if (!$solicitud) {
-            $solicitud = SolicitudServicio::create([
+        // Si no existe, lo creamos
+        if (!$canal) {
+            $canal = \App\Models\CanalChat::create([
                 'id_cliente_usuario' => $userId,
                 'id_tecnico_usuario' => $id,
-                'id_categoria_servicio' => 1, // Por defecto PlomerÃa o General
-                'titulo_problema' => "Consulta Directa con " . $chambeador->nombre_completo,
-                'descripcion_detallada' => "Chat iniciado directamente desde el listado de chambeadores.",
-                'id_estatus_solicitud' => 1, // Pendiente
                 'fecha_creacion' => now(),
             ]);
         }
 
-        // 3. Redirigimos al flujo de inicio de chat
-        return redirect()->route('cliente.chat.iniciar', $solicitud->id_solicitud);
+        return redirect()->route('cliente.chat.show', $canal->id_canal);
     }
 }

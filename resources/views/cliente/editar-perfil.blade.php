@@ -101,8 +101,8 @@
                             <input type="text" name="nombre_completo" id="nombre_completo"
                                 value="{{ old('nombre_completo', $user->nombre_completo) }}"
                                 placeholder="Tu nombre completo"
-                                class="w-full text-2xl font-bold text-black uppercase tracking-tight bg-transparent border-b-2 border-gray-300 focus:border-blue-500 outline-none pb-1 transition"
-                                required>
+                                class="w-full text-2xl font-bold text-gray-500 uppercase tracking-tight bg-gray-100 border-b-2 border-gray-300 outline-none pb-1 transition cursor-not-allowed"
+                                readonly>
                         </div>
                     </div>
                     <p class="text-[10px] text-orange-500 font-bold mt-2 italic">

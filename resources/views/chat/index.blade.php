@@ -12,19 +12,30 @@
                         // 1. Definir prefijos y IDs básicos
                         $prefix = request()->is('chambeador*') ? 'chambeador.chat.' : 'cliente.chat.';
                         $userId = Auth::id();
-                        $esCliente = $userId == $chat->solicitud->id_cliente_usuario;
-                        
-                        // 2. LÓGICA INTELIGENTE PARA EL OTRO USUARIO
-                        // Intentamos primero con la relación directa de la solicitud
-                        $otroUsuario = $esCliente ? $chat->solicitud->tecnico : $chat->solicitud->cliente;
 
-                        // 3. SI EL TÉCNICO ES NULO (Etapa de negociación), buscamos al remitente del mensaje
-                        if ($esCliente && !$otroUsuario && $chat->mensajes->isNotEmpty()) {
-                            // Buscamos el primer mensaje que no sea nuestro para saber con quién hablamos
-                            $msgAjeno = $chat->mensajes->firstWhere('id_remitente_usuario', '!=', $userId);
-                            if ($msgAjeno) {
-                                $otroUsuario = $msgAjeno->remitente;
+                        // 2. LÓGICA INTELIGENTE PARA EL OTRO USUARIO
+                        if ($chat->id_solicitud) {
+                            $esCliente = $userId == $chat->solicitud->id_cliente_usuario;
+                            $otroUsuario = $esCliente ? $chat->solicitud->tecnico : $chat->solicitud->cliente;
+
+                            // SI EL TÉCNICO ES NULO (Etapa de negociación), buscamos al remitente del mensaje
+                            if ($esCliente && !$otroUsuario && $chat->mensajes->isNotEmpty()) {
+                                $msgAjeno = $chat->mensajes->firstWhere('id_remitente_usuario', '!=', $userId);
+                                if ($msgAjeno) {
+                                    $otroUsuario = $msgAjeno->remitente;
+                                }
                             }
+                            $jobTitle = $chat->solicitud->titulo_problema ?? 'Solicitud #' . $chat->id_solicitud;
+                        } else {
+                            // Chat directo
+                            if ($userId == $chat->id_cliente_usuario) {
+                                $otroUsuario = $chat->tecnico; // Necesito asegurarme que 'tecnico' relación existe o buscarlo
+                                if (!$otroUsuario) $otroUsuario = \App\Models\User::find($chat->id_tecnico_usuario);
+                            } else {
+                                $otroUsuario = $chat->cliente;
+                                if (!$otroUsuario) $otroUsuario = \App\Models\User::find($chat->id_cliente_usuario);
+                            }
+                            $jobTitle = 'Chat directo';
                         }
 
                         $ultimoMensaje = $chat->mensajes->first();
@@ -47,7 +58,7 @@
                                 <div class="flex-1 min-w-0">
                                     <div class="flex items-center justify-between mb-1">
                                         <p class="text-base font-bold text-gray-900 truncate">
-                                            {{ $otroUsuario->nombre_completo ?? 'Chambeador interesado' }}
+                                            {{ $otroUsuario->nombre_completo ?? 'Usuario' }}
                                         </p>
                                         <p class="text-xs text-gray-400 font-medium">
                                             @if($ultimoMensaje)
@@ -59,7 +70,7 @@
                                     </div>
 
                                     <p class="text-[10px] font-extrabold text-blue-500 uppercase tracking-tighter mb-1">
-                                        Servicio: {{ $chat->solicitud->titulo_problema ?? 'Solicitud #' . $chat->id_solicitud }}
+                                        {{ $jobTitle }}
                                     </p>
 
                                     <div class="flex items-center justify-between">

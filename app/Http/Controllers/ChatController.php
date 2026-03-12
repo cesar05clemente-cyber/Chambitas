@@ -30,6 +30,12 @@ class ChatController extends Controller
      */
     private function verificarAcceso(CanalChat $canal, int $userId): bool
     {
+        // Caso 1: Chat directo (sin solicitud)
+        if (!$canal->id_solicitud) {
+            return $canal->id_cliente_usuario == $userId || $canal->id_tecnico_usuario == $userId;
+        }
+
+        // Caso 2: Chat vinculado a una solicitud
         $solicitud = $canal->solicitud;
         $esCliente         = $solicitud->id_cliente_usuario == $userId;
         $esTecnicoDelCanal = $canal->id_tecnico_usuario == $userId;
@@ -46,11 +52,13 @@ class ChatController extends Controller
 
         $chats = CanalChat::where(function ($query) use ($userId) {
                 $query->where('id_tecnico_usuario', $userId)
+                      ->orWhere('id_cliente_usuario', $userId)
                       ->orWhereHas('solicitud', function ($q) use ($userId) {
                           $q->where('id_cliente_usuario', $userId);
                       });
             })
             ->with([
+                'cliente',
                 'solicitud.cliente',
                 'solicitud.tecnico',
                 'mensajes' => function ($q) {
@@ -124,7 +132,16 @@ class ChatController extends Controller
             ->where('is_read', false)
             ->update(['is_read' => true]);
 
-        return view('chat.show', compact('canal'));
+        // Verificar si hay una oferta directa pendiente por parte del cliente
+        $ofertaDirecta = null;
+        if ($canal->id_solicitud) {
+            $ofertaDirecta = \App\Modules\ServicesAndProposals\Models\PropuestaCotizacion::where('id_solicitud', $canal->id_solicitud)
+                ->where('enviado_por_cliente', true)
+                ->where('id_estatus_propuesta', 1) // Pendiente
+                ->first();
+        }
+
+        return view('chat.show', compact('canal', 'ofertaDirecta'));
     }
 
     /**

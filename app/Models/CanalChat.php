@@ -17,6 +17,7 @@ class CanalChat extends Model
     protected $fillable = [
         'id_solicitud',
         'id_tecnico_usuario',
+        'id_cliente_usuario',
         'fecha_creacion',
     ];
 
@@ -28,6 +29,11 @@ class CanalChat extends Model
     public function solicitud()
     {
         return $this->belongsTo(SolicitudServicio::class, 'id_solicitud', 'id_solicitud');
+    }
+
+    public function cliente()
+    {
+        return $this->belongsTo(User::class, 'id_cliente_usuario', 'id_usuario');
     }
 
     // Relación con Mensajes

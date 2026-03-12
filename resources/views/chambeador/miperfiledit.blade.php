@@ -89,8 +89,8 @@
                         <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Nombre completo</label>
                         <input type="text" name="nombre_completo"
                             value="{{ old('nombre_completo', $user->nombre_completo) }}"
-                            class="w-full text-2xl font-bold text-black uppercase tracking-tight bg-transparent border-b-2 border-gray-300 focus:border-yellow-500 outline-none pb-1 transition"
-                            placeholder="Nombre completo" required>
+                            class="w-full text-2xl font-bold text-gray-500 uppercase tracking-tight bg-gray-100 border-b-2 border-gray-300 outline-none pb-1 transition cursor-not-allowed"
+                            placeholder="Nombre completo" readonly>
                     </div>
                     <div class="flex flex-col">
                         <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Oficio</label>

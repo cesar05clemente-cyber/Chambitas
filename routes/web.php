@@ -131,6 +131,7 @@ Route::prefix('chambeador')->name('chambeador.')->middleware(['auth', 'role:cham
     Route::get('/generarpropuesta/{id}', 'generarPropuesta')->name('generarpropuesta');
     Route::get('/modificarpropuesta/{id}', 'modificarPropuesta')->name('modificarpropuesta');
     Route::post('/propuesta/store', [ProposalController::class, 'store'])->name('propuesta.store');
+    Route::post('/oferta/{id}/accept', [ProposalController::class, 'acceptByChambeador'])->name('oferta.accept');
 
     // Perfil y Mensajes
     Route::get('/miperfil', 'miPerfil')->name('miperfil');
@@ -180,6 +181,7 @@ Route::prefix('cliente')->name('cliente.')->middleware(['auth', 'role:cliente', 
         Route::post('/perfil/editar', 'updatePerfil')->name('perfil.update');
 
         Route::get('/chambeador/{id}/contactar', 'contactarChambeador')->name('contactar-directo');
+        Route::post('/oferta/store', 'storeOferta')->name('oferta.store');
     });
 
     // Rutas accept/reject de propuestas
