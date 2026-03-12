@@ -143,11 +143,30 @@ class ClienteController extends Controller
     {
         $request->validate([
             'chambeador_id'   => 'required|exists:usuarios_sistema,id_usuario',
-            'titulo'          => 'required|string|max:200',
+            'titulo'          => [
+                'required', 'string', 'max:200',
+                function ($attribute, $value, $fail) {
+                    $words = preg_split('/\s+/', trim($value));
+                    $realWords = array_filter($words, function($word) {
+                        return preg_match('/^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑ]+$/u', $word);
+                    });
+                    if (count($realWords) < 3) {
+                        $fail('El título debe tener al menos 3 palabras reales.');
+                    }
+                },
+            ],
             'precio'          => 'required|numeric|min:1',
             'tiempo_cantidad' => 'required|integer|min:1',
             'tiempo_unidad'   => 'required|in:horas,dias,semanas',
-            'descripcion'     => 'required|string|max:1000',
+            'descripcion'     => [
+                'required', 'string', 'max:1000',
+                function ($attribute, $value, $fail) {
+                    $words = preg_split('/\s+/', trim($value));
+                    if (count(array_filter($words)) <= 4) {
+                        $fail('Tu descripción es demasiado corta.');
+                    }
+                },
+            ],
         ]);
 
         $userId = Auth::id();

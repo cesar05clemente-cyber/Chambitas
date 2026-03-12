@@ -15,15 +15,14 @@
                 Volver
             </a>
             <h1 class="text-gray-900 text-3xl font-black text-left leading-tight">
-                Contraoferta para <br>
+                Propuesta directa para <br>
                 <span class="text-blue-600">{{ $oferta['chambeador']['nombre'] }}</span>
             </h1>
-            <p class="text-gray-500 mt-2">Oferta original: <span class="font-bold text-gray-800">S/.
-                    {{ number_format($oferta['precio_original'], 2) }}</span> en {{ $oferta['tiempo_original'] }}</p>
+            <p class="text-gray-500 mt-2">Moneda: <span class="font-bold text-gray-800">Pesos Mexicanos (MXN)</span></p>
         </div>
 
         <!-- Formulario -->
-        <form action="{{ route('cliente.oferta.store') }}" method="POST" class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 md:p-8 space-y-6">
+        <form action="{{ route('cliente.oferta.store') }}" method="POST" id="propuesta-form" class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 md:p-8 space-y-6">
             @csrf
             <input type="hidden" name="chambeador_id" value="{{ $oferta['chambeador']['id'] }}">
 
@@ -36,21 +35,24 @@
 
             <!-- Título del Servicio -->
             <div>
-                <label class="block text-gray-800 font-bold mb-2 ml-1">¿Qué necesitas que hagan? (Título)</label>
-                <input type="text" name="titulo" placeholder="Ej: Reparación de tubería en cocina"
+                <label for="titulo" class="block text-gray-800 font-bold mb-2 ml-1">¿Qué necesitas que hagan? (Título)</label>
+                <input type="text" name="titulo" id="titulo" placeholder="Ej: Reparación de tubería en cocina"
                     class="w-full bg-white border border-gray-200 rounded-xl p-4 text-gray-900 outline-none focus:ring-2 focus:ring-blue-500" required>
+                <p id="error-titulo" class="text-red-500 text-xs mt-1 hidden font-bold">El título debe tener al menos 3 palabras reales.</p>
             </div>
 
             <!-- Precio Ofrecido -->
             <div>
-                <label class="block text-gray-800 font-bold mb-2 ml-1">Tu Presupuesto (S/.)</label>
+                <label for="precio" class="block text-gray-800 font-bold mb-2 ml-1">Tu Presupuesto (MXN)</label>
                 <div class="relative">
                     <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                        <span class="text-gray-500 font-bold">S/.</span>
+                        <span class="text-gray-500 font-bold">$</span>
                     </div>
-                    <input type="number" name="precio" placeholder="0.00" step="0.50" min="1"
+                    <input type="text" name="precio" id="precio" placeholder="0.00"
+                        oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');"
                         class="w-full pl-12 pr-4 py-4 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 text-lg font-bold outline-none text-gray-900" required>
                 </div>
+                <p id="error-precio" class="text-red-500 text-xs mt-1 hidden font-bold">Ingresa un monto válido (solo números).</p>
             </div>
 
             <!-- Tiempo Estimado -->
@@ -70,9 +72,10 @@
 
             <!-- Mensaje -->
             <div>
-                <label class="block text-gray-800 font-bold mb-2 ml-1">Detalles del trabajo</label>
-                <textarea name="descripcion" rows="4" placeholder="Explica detalladamente qué necesitas..."
+                <label for="descripcion" class="block text-gray-800 font-bold mb-2 ml-1">Detalles del trabajo</label>
+                <textarea name="descripcion" id="descripcion" rows="4" placeholder="Explica detalladamente qué necesitas..."
                     class="w-full bg-white border border-gray-200 rounded-xl p-4 shadow-sm focus:ring-2 focus:ring-blue-500 outline-none text-gray-700 resize-none" required></textarea>
+                <p id="error-descripcion" class="text-red-500 text-xs mt-1 hidden font-bold">Tu descripción es demasiado corta.</p>
             </div>
 
             <!-- Botones de Acción -->
@@ -90,5 +93,54 @@
                 </a>
             </div>
         </form>
+
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                const form = document.getElementById('propuesta-form');
+                const tituloInput = document.getElementById('titulo');
+                const precioInput = document.getElementById('precio');
+                const descInput = document.getElementById('descripcion');
+
+                form.addEventListener('submit', function(e) {
+                    let hasError = false;
+                    let firstErrorField = null;
+
+                    // Reset errores
+                    document.querySelectorAll('[id^="error-"]').forEach(el => el.classList.add('hidden'));
+                    [tituloInput, precioInput, descInput].forEach(el => el.classList.remove('border-red-500'));
+
+                    // Validar Título (al menos 3 palabras reales)
+                    const tituloWords = tituloInput.value.trim().split(/\s+/).filter(w => /^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑ]{1,}$/.test(w));
+                    if (tituloWords.length < 3) {
+                        document.getElementById('error-titulo').classList.remove('hidden');
+                        tituloInput.classList.add('border-red-500');
+                        hasError = true;
+                        if (!firstErrorField) firstErrorField = tituloInput;
+                    }
+
+                    // Validar Presupuesto
+                    if (!precioInput.value || isNaN(precioInput.value) || parseFloat(precioInput.value) <= 0) {
+                        document.getElementById('error-precio').classList.remove('hidden');
+                        precioInput.classList.add('border-red-500');
+                        hasError = true;
+                        if (!firstErrorField) firstErrorField = precioInput;
+                    }
+
+                    // Validar Descripción (más de 4 palabras)
+                    const descWords = descInput.value.trim().split(/\s+/).filter(w => w.length > 0);
+                    if (descWords.length <= 4) {
+                        document.getElementById('error-descripcion').classList.remove('hidden');
+                        descInput.classList.add('border-red-500');
+                        hasError = true;
+                        if (!firstErrorField) firstErrorField = descInput;
+                    }
+
+                    if (hasError) {
+                        e.preventDefault();
+                        if (firstErrorField) firstErrorField.focus();
+                    }
+                });
+            });
+        </script>
     </div>
 @endsection
