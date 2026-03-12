@@ -55,7 +55,7 @@
                     @endif
                     <div class="flex items-center gap-3">
                         <i data-lucide="mail" class="w-5 h-5 shrink-0"></i>
-                        <span class="text-xs font-bold break-all">{{ $chambeador->email_contacto }}</span>
+                        <span class="text-xs font-bold break-all">{{ $chambeador->email }}</span>
                     </div>
                 </div>
             </div>

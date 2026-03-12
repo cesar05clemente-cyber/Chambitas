@@ -63,7 +63,11 @@
                         <h2 class="text-base font-bold text-gray-800 leading-tight">
                             {{ $otroUsuario->nombre_completo ?? 'Usuario' }}
                         </h2>
-                        <span class="text-[10px] text-green-600 font-semibold uppercase tracking-wider">En línea</span>
+                        <div class="flex items-center gap-2">
+                             <span class="text-[10px] text-green-600 font-semibold uppercase tracking-wider">En línea</span>
+                             <span class="text-gray-300">|</span>
+                             <span class="text-[10px] text-gray-500 font-medium">{{ $otroUsuario->email ?? '' }}</span>
+                        </div>
                     </div>
                 </div>
             </div>
