@@ -48,7 +48,89 @@ class ChambeadorController extends Controller
             ->with(['solicitud.cliente'])
             ->get();
 
-        return view('chambeador.dashboard', compact('ultimoMensaje', 'ultimaPropuesta', 'propuestasAceptadas'));
+        // ✅ AGREGADO: Conteo de chambitas completadas (confirmadas por el cliente = estatus 9)
+        $chambitasCompletadas = SolicitudServicio::where('id_tecnico_usuario', $user->id_usuario)
+            ->where('id_estatus_solicitud', 9)
+            ->count();
+
+        // ✅ AGREGADO: Ganancias del mes (Suma de propuestas aceptadas de trabajos finalizados este mes)
+        $gananciasMes = PropuestaCotizacion::where('id_tecnico_usuario', $user->id_usuario)
+            ->where('id_estatus_propuesta', 2) // Aceptada
+            ->whereHas('solicitud', function ($q) {
+                $q->where('id_estatus_solicitud', 9) // Finalizada
+                  ->whereMonth('fecha_creacion', now()->month)
+                  ->whereYear('fecha_creacion', now()->year);
+            })
+            ->sum('monto_presupuestado');
+
+        // ✅ AGREGADO: Último trabajo completado (Estatus 4 o 9)
+        $ultimoTrabajoCompletado = SolicitudServicio::where('id_tecnico_usuario', $user->id_usuario)
+            ->whereIn('id_estatus_solicitud', [4, 9])
+            ->with(['cliente'])
+            ->orderBy('id_solicitud', 'desc')
+            ->first();
+
+        return view('chambeador.dashboard', compact('ultimoMensaje', 'ultimaPropuesta', 'propuestasAceptadas', 'chambitasCompletadas', 'gananciasMes', 'ultimoTrabajoCompletado'));
+    }
+
+    /**
+     * API: Devuelve actualizaciones para el polling del dashboard.
+     */
+    public function dashboardUpdates()
+    {
+        $user = Auth::user();
+
+        $ultimoMensaje = LogMensajeria::whereHas('canal', function ($query) use ($user) {
+            $query->where('id_tecnico_usuario', $user->id_usuario);
+        })
+            ->where('id_remitente_usuario', '!=', $user->id_usuario)
+            ->with('remitente')
+            ->orderBy('timestamp_envio', 'desc')
+            ->first();
+
+        $propuestasAceptadasCount = PropuestaCotizacion::where('id_tecnico_usuario', $user->id_usuario)
+            ->where('id_estatus_propuesta', 2)
+            ->whereHas('solicitud', function ($q) {
+                $q->where('id_estatus_solicitud', 2);
+            })
+            ->count();
+
+        $chambitasCompletadas = SolicitudServicio::where('id_tecnico_usuario', $user->id_usuario)
+            ->where('id_estatus_solicitud', 9)
+            ->count();
+
+        $gananciasMes = PropuestaCotizacion::where('id_tecnico_usuario', $user->id_usuario)
+            ->where('id_estatus_propuesta', 2)
+            ->whereHas('solicitud', function ($q) {
+                $q->where('id_estatus_solicitud', 9)
+                  ->whereMonth('fecha_creacion', now()->month)
+                  ->whereYear('fecha_creacion', now()->year);
+            })
+            ->sum('monto_presupuestado');
+
+        $ultimoTrabajoCompletado = SolicitudServicio::where('id_tecnico_usuario', $user->id_usuario)
+            ->whereIn('id_estatus_solicitud', [4, 9])
+            ->with(['cliente'])
+            ->orderBy('id_solicitud', 'desc')
+            ->first();
+
+        return response()->json([
+            'ultimoMensaje' => $ultimoMensaje ? [
+                'id' => $ultimoMensaje->id_mensaje,
+                'nombre' => $ultimoMensaje->remitente->nombre_completo,
+                'cuerpo' => \Illuminate\Support\Str::limit($ultimoMensaje->cuerpo_mensaje, 50, '...'),
+                'tiempo' => $ultimoMensaje->timestamp_envio->diffForHumans(),
+            ] : null,
+            'propuestasAceptadasCount' => $propuestasAceptadasCount,
+            'chambitasCompletadas' => $chambitasCompletadas,
+            'gananciasMes' => number_format($gananciasMes, 2),
+            'ultimoTrabajoCompletado' => $ultimoTrabajoCompletado ? [
+                'id' => $ultimoTrabajoCompletado->id_solicitud,
+                'titulo' => $ultimoTrabajoCompletado->titulo_problema,
+                'cliente' => $ultimoTrabajoCompletado->cliente->nombre_completo,
+                'tiempo' => $ultimoTrabajoCompletado->fecha_creacion->diffForHumans(),
+            ] : null
+        ]);
     }
 
     /**
@@ -111,6 +193,27 @@ class ChambeadorController extends Controller
         ]);
 
         return back()->with('success', 'Perfil vaciado. Ahora puedes rellenarlo manualmente.');
+    }
+
+    public function misTrabajos()
+    {
+        $user = Auth::user();
+
+        // Trabajos en Curso: Aceptados (2) o En Proceso (3)
+        $trabajosEnCurso = SolicitudServicio::where('id_tecnico_usuario', $user->id_usuario)
+            ->whereIn('id_estatus_solicitud', [2, 3])
+            ->with(['categoria', 'cliente', 'canal'])
+            ->orderBy('id_solicitud', 'desc')
+            ->get();
+
+        // Historial de Chambas: Completadas por técnico (4) o Finalizadas por cliente (9)
+        $historialTrabajos = SolicitudServicio::where('id_tecnico_usuario', $user->id_usuario)
+            ->whereIn('id_estatus_solicitud', [4, 9])
+            ->with(['categoria', 'cliente', 'canal'])
+            ->orderBy('id_solicitud', 'desc')
+            ->get();
+
+        return view('chambeador.mis-trabajos', compact('trabajosEnCurso', 'historialTrabajos'));
     }
 
     public function propuestas()

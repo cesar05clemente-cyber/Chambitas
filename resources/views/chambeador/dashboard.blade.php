@@ -45,9 +45,9 @@
                 </div>
                 <div>
                     <p class="text-sm text-gray-500 font-medium">Ganancias este Mes</p>
-                    <h3 class="text-2xl font-bold text-gray-900">$4,500 MXN</h3>
+                    <h3 class="text-2xl font-bold text-gray-900" id="metric-ganancias">${{ number_format($gananciasMes, 2) }} MXN</h3>
                     <p class="text-xs text-green-600 font-medium flex items-center mt-1">
-                        <i data-lucide="trending-up" class="w-3 h-3 mr-1"></i> +15% vs mes ant.
+                        <i data-lucide="award" class="w-3 h-3 mr-1"></i> Ingresos reales
                     </p>
                 </div>
             </div>
@@ -59,7 +59,7 @@
                 </div>
                 <div>
                     <p class="text-sm text-gray-500 font-medium">Chambitas Completadas</p>
-                    <h3 class="text-2xl font-bold text-gray-900">12</h3>
+                    <h3 class="text-2xl font-bold text-gray-900" id="metric-completadas">{{ $chambitasCompletadas }}</h3>
                     <p class="text-xs text-blue-600 font-medium mt-1">Nivel Experto</p>
                 </div>
             </div>
@@ -87,32 +87,118 @@
                                         <div class="p-2 bg-green-50 text-green-600 rounded-lg">
                                             <i data-lucide="message-circle" class="w-4 h-4"></i>
                                         </div>
-                                        <div>
+                                        <div id="msg-container">
                                             <p class="text-gray-900 font-medium">Nuevo Mensaje</p>
-                                            @if($ultimoMensaje)
-                                                <p class="text-xs text-gray-500">
-                                                    {{ $ultimoMensaje->remitente->nombre_completo }}:
-                                                    "{{ Str::limit($ultimoMensaje->cuerpo_mensaje, 40, '...') }}"
-                                                    @if(strlen($ultimoMensaje->cuerpo_mensaje) > 40)
-                                                        <span class="text-blue-500 font-semibold italic ml-1">ver mensajes...</span>
-                                                    @endif
-                                                </p>
-                                            @else
-                                                <p class="text-xs text-gray-500 italic">Sin mensajes nuevos</p>
-                                            @endif
+                                            <div id="msg-content-wrapper">
+                                                @if($ultimoMensaje)
+                                                    <p class="text-xs text-gray-500">
+                                                        <span class="font-bold text-gray-700" id="msg-sender">{{ $ultimoMensaje->remitente->nombre_completo }}:</span> 
+                                                        <span id="msg-body">"{{ Str::limit($ultimoMensaje->cuerpo_mensaje, 50, '...') }}"</span>
+                                                    </p>
+                                                @else
+                                                    <p class="text-xs text-gray-500 italic" id="msg-body">Sin mensajes nuevos</p>
+                                                @endif
+                                            </div>
                                         </div>
                                     </div>
                                 </td>
                                 <td class="px-6 py-4 text-right">
-                                    <span class="text-xs text-gray-400">
+                                    <span class="text-xs text-gray-400" id="msg-time">
                                         {{ $ultimoMensaje ? $ultimoMensaje->timestamp_envio->diffForHumans() : '—' }}
                                     </span>
                                 </td>
                             </tr>
 
+                            @push('scripts')
+                            <script>
+                                let currentMsgId = {{ $ultimoMensaje ? $ultimoMensaje->id_mensaje : 0 }};
+                                let currentCompletedId = {{ $ultimoTrabajoCompletado ? $ultimoTrabajoCompletado->id_solicitud : 0 }};
+                                
+                                function updateDashboard() {
+                                    fetch('{{ route('chambeador.dashboard.updates') }}')
+                                        .then(response => response.json())
+                                        .then(data => {
+                                            // Actualizar contador de chambitas completadas
+                                            const metricCompletadas = document.getElementById('metric-completadas');
+                                            if (metricCompletadas) {
+                                                metricCompletadas.textContent = data.chambitasCompletadas;
+                                            }
+
+                                            // Actualizar ganancias reales
+                                            const metricGanancias = document.getElementById('metric-ganancias');
+                                            if (metricGanancias) {
+                                                metricGanancias.textContent = '$' + data.gananciasMes + ' MXN';
+                                            }
+
+                                            // Actualizar mensaje
+                                            if (data.ultimoMensaje) {
+                                                const msgBody = document.getElementById('msg-body');
+                                                const msgSender = document.getElementById('msg-sender');
+                                                const msgTime = document.getElementById('msg-time');
+                                                const msgWrapper = document.getElementById('msg-content-wrapper');
+
+                                                if (data.ultimoMensaje.id !== currentMsgId) {
+                                                    // Animación simple de destello si hay mensaje nuevo
+                                                    msgWrapper.classList.add('animate-pulse');
+                                                    setTimeout(() => msgWrapper.classList.remove('animate-pulse'), 2000);
+                                                    currentMsgId = data.ultimoMensaje.id;
+                                                }
+
+                                                if (msgSender) {
+                                                    msgSender.textContent = data.ultimoMensaje.nombre + ':';
+                                                } else {
+                                                    // Si antes decía "Sin mensajes", reconstruimos el HTML
+                                                    msgWrapper.innerHTML = `
+                                                        <p class="text-xs text-gray-500">
+                                                            <span class="font-bold text-gray-700" id="msg-sender">${data.ultimoMensaje.nombre}:</span> 
+                                                            <span id="msg-body">"${data.ultimoMensaje.cuerpo}"</span>
+                                                        </p>
+                                                    `;
+                                                }
+                                                
+                                                document.getElementById('msg-body').textContent = `"${data.ultimoMensaje.cuerpo}"`;
+                                                msgTime.textContent = data.ultimoMensaje.tiempo;
+                                            }
+
+                                            // Actualizar último trabajo completado
+                                            if (data.ultimoTrabajoCompletado) {
+                                                const completedTitle = document.getElementById('completed-work-title');
+                                                const completedClient = document.getElementById('completed-work-client');
+                                                const completedTime = document.getElementById('completed-work-time');
+                                                const completedWrapper = document.getElementById('completed-work-content');
+
+                                                if (data.ultimoTrabajoCompletado.id !== currentCompletedId) {
+                                                    completedWrapper.parentElement.classList.add('animate-pulse');
+                                                    setTimeout(() => completedWrapper.parentElement.classList.remove('animate-pulse'), 2000);
+                                                    currentCompletedId = data.ultimoTrabajoCompletado.id;
+                                                }
+
+                                                if (completedClient) {
+                                                    completedTitle.textContent = data.ultimoTrabajoCompletado.titulo;
+                                                    completedClient.textContent = data.ultimoTrabajoCompletado.cliente;
+                                                } else {
+                                                    completedWrapper.innerHTML = `
+                                                        <p class="text-xs text-gray-500">
+                                                            <span id="completed-work-title">${data.ultimoTrabajoCompletado.titulo}</span> - 
+                                                            <span id="completed-work-client">${data.ultimoTrabajoCompletado.cliente}</span>
+                                                        </p>
+                                                    `;
+                                                }
+                                                
+                                                completedTime.textContent = data.ultimoTrabajoCompletado.tiempo;
+                                            }
+                                        })
+                                        .catch(error => console.error('Error fetching dashboard updates:', error));
+                                }
+
+                                // Polling cada 8 segundos
+                                setInterval(updateDashboard, 8000);
+                            </script>
+                            @endpush
+
                             <!-- Item de Propuesta (Real o Vacía) -->
                             <tr class="hover:bg-gray-50 transition cursor-pointer"
-                                onclick="window.location='{{ route('chambeador.propuestas') }}'">
+                                onclick="window.location='{{ route('chambeador.mis-trabajos') }}'">
                                 <td class="px-6 py-4">
                                     <div class="flex items-center gap-3">
                                         <div class="p-2 bg-blue-50 text-blue-600 rounded-lg">
@@ -136,21 +222,33 @@
                                 </td>
                             </tr>
 
-                            <!-- Item 3 (Trabajo Completado) - Se mantiene estático por ahora -->
-                            <tr class="hover:bg-gray-50 transition">
+                            <!-- Item de Trabajo Completado (Real o Vacío) -->
+                            <tr class="hover:bg-gray-50 transition cursor-pointer"
+                                onclick="window.location='{{ route('chambeador.mis-trabajos') }}'">
                                 <td class="px-6 py-4">
                                     <div class="flex items-center gap-3">
                                         <div class="p-2 bg-purple-50 text-purple-600 rounded-lg">
                                             <i data-lucide="briefcase" class="w-4 h-4"></i>
                                         </div>
-                                        <div>
+                                        <div id="completed-work-container">
                                             <p class="text-gray-900 font-medium">Trabajo Completado</p>
-                                            <p class="text-xs text-gray-500">Instalación eléctrica - Ana M.</p>
+                                            <div id="completed-work-content">
+                                                @if($ultimoTrabajoCompletado)
+                                                    <p class="text-xs text-gray-500">
+                                                        <span id="completed-work-title">{{ $ultimoTrabajoCompletado->titulo_problema }}</span> - 
+                                                        <span id="completed-work-client">{{ $ultimoTrabajoCompletado->cliente->nombre_completo }}</span>
+                                                    </p>
+                                                @else
+                                                    <p class="text-xs text-gray-500 italic" id="completed-work-title">Sin trabajos completados</p>
+                                                @endif
+                                            </div>
                                         </div>
                                     </div>
                                 </td>
                                 <td class="px-6 py-4 text-right">
-                                    <span class="text-xs text-gray-400">Ayer</span>
+                                    <span class="text-xs text-gray-400" id="completed-work-time">
+                                        {{ $ultimoTrabajoCompletado ? $ultimoTrabajoCompletado->fecha_creacion->diffForHumans() : '—' }}
+                                    </span>
                                 </td>
                             </tr>
                         </tbody>

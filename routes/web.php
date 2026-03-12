@@ -120,10 +120,12 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->cont
 /* |-------------------------------------------------------------------------- | Rutas Chambeador |-------------------------------------------------------------------------- */
 Route::prefix('chambeador')->name('chambeador.')->middleware(['auth', 'role:chambeador', 'verified_chambeador'])->controller(ChambeadorController::class)->group(function () {
     Route::get('/dashboard', 'dashboard')->name('dashboard');
+    Route::get('/dashboard/updates', 'dashboardUpdates')->name('dashboard.updates');
 
     // Gestión de Servicios (Buscar Trabajo)
     Route::get('/buscar', 'buscarChamba')->name('buscar');
     Route::get('/servicios', 'servicios')->name('servicios');
+    Route::get('/mis-trabajos', 'misTrabajos')->name('mis-trabajos');
     Route::get('/servicio/{id}', 'mostrarDetalle')->name('servicio.detalle');
 
     // Gestión de Propuestas
@@ -167,6 +169,7 @@ Route::prefix('cliente')->name('cliente.')->middleware(['auth', 'role:cliente', 
     // Dashboard & Perfil
     Route::controller(ClienteController::class)->group(function () {
         Route::get('/dashboard', 'dashboard')->name('dashboard');
+        Route::get('/dashboard/updates', 'dashboardUpdates')->name('dashboard.updates');
         Route::get('/chambitas-cercanas', 'chambitasCercanas')->name('chambitas-cercanas');
         Route::get('/chambeador/{id}', 'verPerfilChambeador')->name('chambeador-perfil');
         Route::get('/mis-solicitudes', 'misSolicitudes')->name('mis-solicitudes');

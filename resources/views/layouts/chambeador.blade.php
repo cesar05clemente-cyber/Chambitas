@@ -94,8 +94,8 @@
                     </a>
                 </li>
                 <li>
-                    <a href="{{ route('chambeador.propuestas') }}"
-                        class="flex items-center px-3 py-2.5 {{ request()->routeIs(['chambeador.propuestas', 'chambeador.modificarpropuesta']) ? 'bg-blue-50 text-blue-600' : 'text-gray-500 hover:bg-gray-50 hover:text-gray-900' }} rounded-lg group transition-colors">
+                    <a href="{{ route('chambeador.mis-trabajos') }}"
+                        class="flex items-center px-3 py-2.5 {{ request()->routeIs(['chambeador.mis-trabajos', 'chambeador.propuestas', 'chambeador.modificarpropuesta']) ? 'bg-blue-50 text-blue-600' : 'text-gray-500 hover:bg-gray-50 hover:text-gray-900' }} rounded-lg group transition-colors">
                         <i data-lucide="clipboard-list" class="w-5 h-5 lg:mr-3 shrink-0 group-hover:text-blue-600"></i>
                         <span class="font-medium">Mis Trabajos</span>
                     </a>

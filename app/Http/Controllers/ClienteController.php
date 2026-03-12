@@ -26,7 +26,53 @@ class ClienteController extends Controller
      */
     public function dashboard()
     {
-        return view('cliente.dashboard');
+        $user = Auth::user();
+
+        // Buscamos el último mensaje recibido por este cliente en cualquiera de sus chats
+        $ultimoMensaje = \App\Models\LogMensajeria::whereHas('canal', function ($query) use ($user) {
+            $query->where('id_cliente_usuario', $user->id_usuario);
+        })
+            ->where('id_remitente_usuario', '!=', $user->id_usuario)
+            ->with('remitente')
+            ->orderBy('timestamp_envio', 'desc')
+            ->first();
+
+        // Agregamos conteo de solicitudes activas para la métrica del dashboard
+        $solicitudesActivas = SolicitudServicio::where('id_cliente_usuario', $user->id_usuario)
+            ->whereIn('id_estatus_solicitud', [1, 2]) // 1=Pendiente, 2=Activa
+            ->count();
+
+        return view('cliente.dashboard', compact('ultimoMensaje', 'solicitudesActivas'));
+    }
+
+    /**
+     * API: Devuelve actualizaciones para el polling del dashboard.
+     */
+    public function dashboardUpdates()
+    {
+        $user = Auth::user();
+
+        $ultimoMensaje = \App\Models\LogMensajeria::whereHas('canal', function ($query) use ($user) {
+            $query->where('id_cliente_usuario', $user->id_usuario);
+        })
+            ->where('id_remitente_usuario', '!=', $user->id_usuario)
+            ->with('remitente')
+            ->orderBy('timestamp_envio', 'desc')
+            ->first();
+
+        $solicitudesActivas = SolicitudServicio::where('id_cliente_usuario', $user->id_usuario)
+            ->whereIn('id_estatus_solicitud', [1, 2])
+            ->count();
+
+        return response()->json([
+            'ultimoMensaje' => $ultimoMensaje ? [
+                'id' => $ultimoMensaje->id_mensaje,
+                'nombre' => $ultimoMensaje->remitente->nombre_completo,
+                'cuerpo' => \Illuminate\Support\Str::limit($ultimoMensaje->cuerpo_mensaje, 50, '...'),
+                'tiempo' => $ultimoMensaje->timestamp_envio->diffForHumans(),
+            ] : null,
+            'solicitudesActivas' => $solicitudesActivas
+        ]);
     }
 
     public function chambitasCercanas()
