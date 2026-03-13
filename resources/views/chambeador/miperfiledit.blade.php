@@ -153,8 +153,8 @@
                             <label class="block text-xs font-semibold text-gray-500 uppercase">Nombre del lugar</label>
                             <input type="text" name="ubicacion_nombre" id="ubicacion_nombre"
                                 value="{{ old('ubicacion_nombre', $user->ubicacion_nombre) }}"
-                                class="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-yellow-500 outline-none transition-all text-sm"
-                                placeholder="Ej: Puebla, Pue.">
+                                class="w-full p-3 bg-gray-100 border border-gray-200 rounded-xl focus:ring-2 focus:ring-yellow-500 outline-none transition-all text-sm cursor-not-allowed"
+                                placeholder="Ej: Puebla, Pue." readonly>
                         </div>
 
                         {{-- Hidden coord inputs --}}

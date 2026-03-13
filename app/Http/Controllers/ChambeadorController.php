@@ -26,7 +26,10 @@ class ChambeadorController extends Controller
 
         // Buscamos el último mensaje recibido por este chambeador en cualquiera de sus chats
         $ultimoMensaje = LogMensajeria::whereHas('canal', function ($query) use ($user) {
-            $query->where('id_tecnico_usuario', $user->id_usuario);
+            $query->where('id_tecnico_usuario', $user->id_usuario)
+                  ->orWhereHas('solicitud', function ($q) use ($user) {
+                      $q->where('id_tecnico_usuario', $user->id_usuario);
+                  });
         })
             ->where('id_remitente_usuario', '!=', $user->id_usuario)
             ->with('remitente')
@@ -81,7 +84,10 @@ class ChambeadorController extends Controller
         $user = Auth::user();
 
         $ultimoMensaje = LogMensajeria::whereHas('canal', function ($query) use ($user) {
-            $query->where('id_tecnico_usuario', $user->id_usuario);
+            $query->where('id_tecnico_usuario', $user->id_usuario)
+                  ->orWhereHas('solicitud', function ($q) use ($user) {
+                      $q->where('id_tecnico_usuario', $user->id_usuario);
+                  });
         })
             ->where('id_remitente_usuario', '!=', $user->id_usuario)
             ->with('remitente')

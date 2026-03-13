@@ -139,7 +139,8 @@
                         <input type="text" name="ubicacion_nombre" id="ubicacion_nombre"
                             value="{{ old('ubicacion_nombre', $user->ubicacion_nombre) }}"
                             placeholder="Ej: San Pablo York, Puebla"
-                            class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all text-gray-700">
+                            class="w-full px-4 py-3 bg-gray-100 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all text-gray-700 cursor-not-allowed" 
+                            readonly>
                     </div>
 
                     {{-- Hidden coord inputs --}}

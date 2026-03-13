@@ -22,7 +22,7 @@ class ClienteController extends Controller
     }
     /**
      * Dashboard principal del cliente (actualmente redirige a mis-solicitudes)
-     * En el futuro deberÃa ser un dashboard real con resumen.
+     * En el futuro debería ser un dashboard real con resumen.
      */
     public function dashboard()
     {
@@ -30,7 +30,10 @@ class ClienteController extends Controller
 
         // Buscamos el último mensaje recibido por este cliente en cualquiera de sus chats
         $ultimoMensaje = \App\Models\LogMensajeria::whereHas('canal', function ($query) use ($user) {
-            $query->where('id_cliente_usuario', $user->id_usuario);
+            $query->where('id_cliente_usuario', $user->id_usuario)
+                  ->orWhereHas('solicitud', function ($q) use ($user) {
+                      $q->where('id_cliente_usuario', $user->id_usuario);
+                  });
         })
             ->where('id_remitente_usuario', '!=', $user->id_usuario)
             ->with('remitente')
@@ -53,7 +56,10 @@ class ClienteController extends Controller
         $user = Auth::user();
 
         $ultimoMensaje = \App\Models\LogMensajeria::whereHas('canal', function ($query) use ($user) {
-            $query->where('id_cliente_usuario', $user->id_usuario);
+            $query->where('id_cliente_usuario', $user->id_usuario)
+                  ->orWhereHas('solicitud', function ($q) use ($user) {
+                      $q->where('id_cliente_usuario', $user->id_usuario);
+                  });
         })
             ->where('id_remitente_usuario', '!=', $user->id_usuario)
             ->with('remitente')
@@ -79,7 +85,7 @@ class ClienteController extends Controller
     {
         // Rol 2 = Chambeador
         $chambeadores = User::where('id_rol', 2)
-            ->with(['kycVerification']) // PodrÃamos agregar expediente si existtiera relaciÃ³n en User
+            ->with(['kycVerification']) // Podríamos agregar expediente si existtiera relación en User
             ->get();
 
         return view('cliente.chambitas-cercanas', compact('chambeadores'));
@@ -202,6 +208,9 @@ class ClienteController extends Controller
             $canal = \App\Models\CanalChat::firstOrCreate([
                 'id_solicitud'       => $solicitud->id_solicitud,
                 'id_tecnico_usuario' => $chambeadorId,
+            ], [
+                'id_cliente_usuario' => $userId,
+                'fecha_creacion'     => now(),
             ]);
 
             // 4. Mensaje automático
@@ -276,7 +285,7 @@ class ClienteController extends Controller
             'coordenada_latitud' => 'nullable|numeric',
             'coordenada_longitud' => 'nullable|numeric',
         ], [
-            'telefono_movil.regex' => 'El telÃ©fono debe tener exactamente 10 dÃgitos numÃ©ricos.',
+            'telefono_movil.regex' => 'El teléfono debe tener exactamente 10 dígitos numéricos.',
         ]);
 
         if ($request->hasFile('avatar')) {
@@ -291,7 +300,7 @@ class ClienteController extends Controller
         Auth::user()->update($validated);
 
         return redirect()->route('cliente.miperfil')
-            ->with('success', 'Â¡Perfil actualizado correctamente!');
+            ->with('success', '¡Perfil actualizado correctamente!');
     }
 
     public function contactarChambeador($id)

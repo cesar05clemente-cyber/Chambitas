@@ -107,6 +107,9 @@ class ChatController extends Controller
         $canal = CanalChat::firstOrCreate([
             'id_solicitud'       => $idSolicitud,
             'id_tecnico_usuario' => $idTecnico,
+        ], [
+            'id_cliente_usuario' => $solicitud->id_cliente_usuario,
+            'fecha_creacion'     => now(),
         ]);
 
         $currentRouteName = request()->route()->getName();
