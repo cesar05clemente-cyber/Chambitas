@@ -22,10 +22,10 @@
                     <div>
                         <span
                             class="inline-block px-3 py-1 bg-white/20 backdrop-blur-md text-white text-xs font-bold rounded-full mb-2 border border-white/30">
-                            Reparaciones del Hogar
+                            {{ $solicitud->categoria->nombre_servicio ?? 'General' }}
                         </span>
                         <h1 class="text-2xl md:text-3xl font-black text-white leading-tight">
-                            Necesito un plomero urgente para fuga de agua
+                            {{ $solicitud->titulo_problema }}
                         </h1>
                     </div>
                 </div>
@@ -37,60 +37,81 @@
                 <div class="flex items-center gap-4 mb-8 pb-8 border-b border-gray-100">
                     <div
                         class="w-14 h-14 bg-gray-200 rounded-full flex items-center justify-center text-xl font-bold text-gray-500">
-                        JD
+                        {{ substr($solicitud->cliente->nombre_completo ?? 'C', 0, 1) }}
                     </div>
                     <div>
-                        <h3 class="font-bold text-lg text-gray-900">Juan Cliente</h3>
+                        <h3 class="font-bold text-lg text-gray-900">{{ $solicitud->cliente->nombre_completo }}</h3>
                         <div class="flex items-center text-sm text-gray-500">
                             <i data-lucide="map-pin" class="w-4 h-4 mr-1"></i>
-                            <span>A 2.5 km de ti</span>
+                            <span>{{ $solicitud->ubicacion_servicio ?? 'Ubicación no especificada' }}</span>
                             <span class="mx-2">•</span>
-                            <span class="text-yellow-500 font-bold">★ 4.8</span>
+                            <span class="text-yellow-500 font-bold">★ {{ number_format($solicitud->cliente->calificacion_promedio ?? 5.0, 1) }}</span>
                         </div>
                     </div>
+                    @if(!$tienePropuesta)
                     <div class="ml-auto text-right">
                         <p class="text-sm text-gray-500">Presupuesto</p>
-                        <p class="text-2xl font-black text-green-600">S/. 120.00</p>
+                        <p class="text-2xl font-black text-green-600">${{ number_format($solicitud->presupuesto_estimado, 2) }}</p>
                     </div>
+                    @endif
                 </div>
 
                 <!-- Job Description -->
                 <div class="mb-8">
                     <h3 class="font-bold text-lg text-gray-900 mb-3">Detalles del trabajo</h3>
-                    <p class="text-gray-600 leading-relaxed">
-                        Hola, tengo una fuga de agua en la tubería principal del baño del segundo piso.
-                        El agua está filtrando hacia la pared de la sala. Necesito alguien que pueda venir hoy mismo
-                        a revisarlo y repararlo. Tengo herramientas básicas si son necesarias, pero prefiero alguien
-                        que traiga su propio equipo.
+                    <p class="text-gray-600 leading-relaxed whitespace-pre-line">
+                        {{ $solicitud->descripcion_detallada }}
                     </p>
                 </div>
 
                 <!-- Job Stats -->
                 <div class="grid grid-cols-2 md:grid-cols-3 gap-4 mb-8">
-                    <div class="bg-gray-50 p-4 rounded-xl">
-                        <p class="text-xs text-gray-500 font-bold uppercase mb-1">Fecha</p>
-                        <p class="font-medium text-gray-900">Para hoy</p>
-                    </div>
-                    <div class="bg-gray-50 p-4 rounded-xl">
-                        <p class="text-xs text-gray-500 font-bold uppercase mb-1">Horario</p>
-                        <p class="font-medium text-gray-900">Lo antes posible</p>
-                    </div>
-                    <div class="bg-gray-50 p-4 rounded-xl hidden md:block">
-                        <p class="text-xs text-gray-500 font-bold uppercase mb-1">Método de pago</p>
-                        <p class="font-medium text-gray-900">Efectivo / Yape</p>
-                    </div>
+                    @if($tienePropuesta)
+                        <div class="bg-gray-50 p-4 rounded-xl">
+                            <p class="text-xs text-blue-500 font-bold uppercase mb-1">Tu cotización</p>
+                            <p class="font-medium text-gray-900">${{ number_format($tienePropuesta->monto_presupuestado, 2) }}</p>
+                        </div>
+                        <div class="bg-gray-50 p-4 rounded-xl">
+                            <p class="text-xs text-blue-500 font-bold uppercase mb-1">Tu tiempo de llegada</p>
+                            <p class="font-medium text-gray-900 text-sm">{{ Str::after($tienePropuesta->comentario_propuesta, 'Tiempo estimado: ') }}</p>
+                        </div>
+                    @else
+                        <div class="bg-gray-50 p-4 rounded-xl">
+                            <p class="text-xs text-gray-500 font-bold uppercase mb-1">Fecha</p>
+                            <p class="font-medium text-gray-900">{{ \Carbon\Carbon::parse($solicitud->fecha_requerida)->format('d M, Y') }}</p>
+                        </div>
+                        <div class="bg-gray-50 p-4 rounded-xl">
+                            <p class="text-xs text-gray-500 font-bold uppercase mb-1">Horario</p>
+                            <p class="font-medium text-gray-900">{{ $solicitud->hora_requerida ?? 'Lo antes posible' }}</p>
+                        </div>
+                        <div class="bg-gray-50 p-4 rounded-xl hidden md:block">
+                            <p class="text-xs text-gray-500 font-bold uppercase mb-1">Método de pago</p>
+                            <p class="font-medium text-gray-900">Efectivo / Transferencia</p>
+                        </div>
+                    @endif
                 </div>
 
                 <!-- Action Buttons -->
                 <div class="flex flex-col gap-3">
-                    <a href="{{ route('chambeador.generarpropuesta', ['id' => 1]) }}"
-                        class="w-full py-4 bg-yellow-400 hover:bg-yellow-300 text-black font-black rounded-xl shadow-lg shadow-yellow-400/30 text-center transition-all transform active:scale-95 text-lg">
-                        Postular a este trabajo
-                    </a>
-                    <button type="button" onclick="window.history.back()"
-                        class="w-full py-3 text-gray-500 font-medium hover:bg-gray-50 rounded-xl transition-colors">
-                        Ignorar por ahora
-                    </button>
+                    @if($tienePropuesta)
+                        <form action="{{ route('chambeador.propuesta.cancelar', $tienePropuesta->id_propuesta) }}" method="POST" class="w-full">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" onclick="return confirm('¿Estás seguro de cancelar y eliminar esta propuesta?')"
+                                class="w-full py-4 bg-red-500 hover:bg-red-400 text-white font-black rounded-xl shadow-lg shadow-red-500/30 text-center transition-all transform active:scale-95 text-lg">
+                                Cancelar Propuesta
+                            </button>
+                        </form>
+                    @else
+                        <a href="{{ route('chambeador.generarpropuesta', ['id' => $solicitud->id_solicitud]) }}"
+                            class="w-full py-4 bg-yellow-400 hover:bg-yellow-300 text-black font-black rounded-xl shadow-lg shadow-yellow-400/30 text-center transition-all transform active:scale-95 text-lg">
+                            Postular a este trabajo
+                        </a>
+                        <button type="button" onclick="window.history.back()"
+                            class="w-full py-3 text-gray-500 font-medium hover:bg-gray-50 rounded-xl transition-colors">
+                            Ignorar por ahora
+                        </button>
+                    @endif
                 </div>
 
             </div>

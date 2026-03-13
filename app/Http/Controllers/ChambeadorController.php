@@ -199,7 +199,11 @@ class ChambeadorController extends Controller
     public function mostrarDetalle($id)
     {
         $solicitud = SolicitudServicio::with(['categoria', 'cliente'])->findOrFail($id);
-        return view('chambeador.detalle-servicio', compact('solicitud'));
+        $tienePropuesta = PropuestaCotizacion::where('id_solicitud', $id)
+            ->where('id_tecnico_usuario', Auth::user()->id_usuario)
+            ->first();
+
+        return view('chambeador.detalle-servicio', compact('solicitud', 'tienePropuesta'));
     }
 
     /**
@@ -236,6 +240,13 @@ class ChambeadorController extends Controller
             ->with(['categoria', 'cliente', 'canal'])
             ->orderBy('id_solicitud', 'desc')
             ->get();
+            
+        // Propuestas Enviadas: Todas las propuestas enviadas por este chambeador, excluyendo las aceptadas
+        $propuestasEnviadas = PropuestaCotizacion::where('id_tecnico_usuario', $user->id_usuario)
+            ->where('id_estatus_propuesta', '!=', 2)
+            ->with(['solicitud.categoria', 'solicitud.cliente'])
+            ->orderBy('id_propuesta', 'desc')
+            ->get();
 
         // Historial de Chambas: Completadas por técnico (4) o Finalizadas por cliente (9)
         $historialTrabajos = SolicitudServicio::where('id_tecnico_usuario', $user->id_usuario)
@@ -244,7 +255,7 @@ class ChambeadorController extends Controller
             ->orderBy('id_solicitud', 'desc')
             ->get();
 
-        return view('chambeador.mis-trabajos', compact('trabajosEnCurso', 'historialTrabajos'));
+        return view('chambeador.mis-trabajos', compact('trabajosEnCurso', 'propuestasEnviadas', 'historialTrabajos'));
     }
 
     public function propuestas()

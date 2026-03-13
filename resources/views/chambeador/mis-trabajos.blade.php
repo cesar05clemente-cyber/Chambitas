@@ -25,9 +25,6 @@
         @if($trabajosEnCurso->isEmpty())
             <div class="bg-gray-50 border-2 border-dashed border-gray-200 rounded-2xl p-10 text-center">
                 <p class="text-gray-500 font-medium">No tienes trabajos activos en este momento.</p>
-                <a href="{{ route('chambeador.buscar') }}" class="mt-4 inline-block text-blue-600 font-bold hover:underline">
-                    Buscar nuevas chambitas →
-                </a>
             </div>
         @else
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -70,6 +67,70 @@
                             @else
                                 <button class="w-full bg-gray-300 text-white py-2 rounded-xl text-xs font-bold cursor-not-allowed" disabled>
                                     Chat no disponible
+                                </button>
+                            @endif
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        @endif
+    </section>
+
+    {{-- Sección 1.5: Propuestas Enviadas --}}
+    <section class="space-y-4">
+        <div class="flex items-center gap-2 pb-2 border-b border-gray-100">
+            <i data-lucide="send" class="w-5 h-5 text-green-600"></i>
+            <h2 class="text-xl font-bold text-gray-800">Propuestas Enviadas</h2>
+        </div>
+
+        @if($propuestasEnviadas->isEmpty())
+            <div class="bg-gray-50 border-2 border-dashed border-gray-200 rounded-2xl p-10 text-center">
+                <p class="text-gray-500 font-medium">Aún no has enviado ninguna propuesta.</p>
+            </div>
+        @else
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                @foreach($propuestasEnviadas as $propuesta)
+                    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition flex flex-col">
+                        <div class="p-5 flex-1">
+                            <div class="flex justify-between items-start mb-4">
+                                @if($propuesta->id_estatus_propuesta == 1)
+                                    <span class="bg-yellow-100 text-yellow-800 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider">Pendiente</span>
+                                @elseif($propuesta->id_estatus_propuesta == 2)
+                                    <span class="bg-green-100 text-green-800 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider">Aceptada</span>
+                                @elseif($propuesta->id_estatus_propuesta == 3)
+                                    <span class="bg-red-100 text-red-800 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider">Rechazada</span>
+                                @else
+                                    <span class="bg-gray-100 text-gray-800 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider">Desconocida</span>
+                                @endif
+                                <span class="text-gray-600 text-[12px] font-bold">
+                                    ${{ number_format($propuesta->monto_presupuestado, 2) }}
+                                </span>
+                            </div>
+
+                            <h3 class="font-bold text-gray-900 mb-1 line-clamp-1">{{ $propuesta->solicitud->titulo_problema ?? 'Solicitud Eliminada' }}</h3>
+                            <p class="text-xs text-gray-500 mb-4 line-clamp-2">{{ $propuesta->comentario_propuesta }}</p>
+
+                            <div class="space-y-2">
+                                <div class="flex items-center gap-2 text-xs text-gray-600">
+                                    <i data-lucide="user" class="w-3.5 h-3.5"></i>
+                                    <span>Cliente: <strong>{{ $propuesta->solicitud->cliente->nombre_completo ?? 'Desconocido' }}</strong></span>
+                                </div>
+                                <div class="flex items-center gap-2 text-xs text-gray-600">
+                                    <i data-lucide="tag" class="w-3.5 h-3.5"></i>
+                                    <span>Categoría: {{ $propuesta->solicitud->categoria->nombre_servicio ?? 'General' }}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="p-4 bg-gray-50 border-t border-gray-100">
+                            @if(isset($propuesta->solicitud))
+                                <a href="{{ route('chambeador.servicio.detalle', $propuesta->solicitud->id_solicitud) }}" 
+                                   class="block w-full bg-blue-50 hover:bg-blue-100 text-blue-700 text-center py-2 rounded-xl text-xs font-bold transition">
+                                    Ver Detalles de la Solicitud
+                                </a>
+                            @else
+                                <button class="w-full bg-gray-200 text-gray-500 py-2 rounded-xl text-xs font-bold cursor-not-allowed" disabled>
+                                    Solicitud no disponible
                                 </button>
                             @endif
                         </div>

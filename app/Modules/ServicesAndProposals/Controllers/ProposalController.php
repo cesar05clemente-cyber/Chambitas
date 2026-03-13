@@ -267,4 +267,25 @@ class ProposalController extends Controller
         }
     }
 
+    /**
+     * Cancela/Elimina una propuesta por parte del Chambeador.
+     */
+    public function cancelarPropuesta($id)
+    {
+        $propuesta = PropuestaCotizacion::findOrFail($id);
+
+        if ($propuesta->id_tecnico_usuario !== Auth::id()) {
+            abort(403);
+        }
+
+        try {
+            // Eliminar la propuesta
+            $propuesta->delete();
+            return redirect()->route('chambeador.mis-trabajos')->with('success', 'Propuesta cancelada y eliminada exitosamente.');
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error('Error al cancelar propuesta:', ['error' => $e->getMessage()]);
+            return redirect()->back()->with('error', 'Ocurrió un error al cancelar la propuesta.');
+        }
+    }
+
 }

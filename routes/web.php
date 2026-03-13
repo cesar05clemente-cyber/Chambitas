@@ -133,6 +133,7 @@ Route::prefix('chambeador')->name('chambeador.')->middleware(['auth', 'role:cham
     Route::get('/generarpropuesta/{id}', 'generarPropuesta')->name('generarpropuesta');
     Route::get('/modificarpropuesta/{id}', 'modificarPropuesta')->name('modificarpropuesta');
     Route::post('/propuesta/store', [ProposalController::class, 'store'])->name('propuesta.store');
+    Route::delete('/propuesta/{id}/cancelar', [ProposalController::class, 'cancelarPropuesta'])->name('propuesta.cancelar');
     Route::post('/oferta/{id}/accept', [ProposalController::class, 'acceptByChambeador'])->name('oferta.accept');
 
     // Perfil y Mensajes
