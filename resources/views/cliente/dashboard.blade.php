@@ -44,7 +44,8 @@
         <!-- Quick Stats / Overview -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <!-- Card 1 -->
-            <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hover:shadow-md transition">
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hover:shadow-md transition cursor-pointer"
+                 onclick="window.location='{{ route('cliente.mis-solicitudes') }}'">
                 <div class="flex items-center gap-4 mb-4">
                     <div class="w-12 h-12 rounded-xl bg-blue-50 flex items-center justify-center text-blue-600">
                         <i data-lucide="briefcase" class="w-6 h-6"></i>
@@ -54,138 +55,100 @@
                         <h3 class="text-2xl font-black text-gray-900" id="metric-solicitudes">{{ $solicitudesActivas }}</h3>
                     </div>
                 </div>
-                <a href="{{ route('cliente.mis-solicitudes') }}"
-                    class="text-sm font-bold text-blue-600 hover:underline flex items-center gap-1">
-                    Ver mis solicitudes <i data-lucide="arrow-right" class="w-4 h-4"></i>
-                </a>
+                <div class="flex items-center justify-between">
+                    <span class="text-sm font-bold text-blue-600 hover:underline flex items-center gap-1">
+                        Ver mis solicitudes <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </span>
+                </div>
             </div>
 
             <!-- Card 2 -->
-            <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hover:shadow-md transition">
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hover:shadow-md transition cursor-pointer"
+                 onclick="window.location='{{ route('cliente.chat.index') }}'">
                 <div class="flex items-center gap-4 mb-4">
                     <div class="w-12 h-12 rounded-xl bg-green-50 flex items-center justify-center text-green-600">
                         <i data-lucide="message-square" class="w-6 h-6"></i>
                     </div>
                     <div>
                         <p class="text-sm text-gray-500 font-medium">Mensajes Nuevos</p>
-                        <h3 class="text-2xl font-black text-gray-900">0</h3>
+                        <h3 class="text-2xl font-black text-gray-900" id="metric-mensajes">{{ $mensajesNuevos }}</h3>
                     </div>
                 </div>
-                <a href="{{ route('cliente.chat.index') }}"
-                    class="text-sm font-bold text-green-600 hover:underline flex items-center gap-1">
+                <div id="latest-msg-snippet" class="mb-3">
+                    @if($ultimoMensaje)
+                        <p class="text-xs text-gray-500 truncate">
+                            <span class="font-bold text-gray-700">{{ $ultimoMensaje->remitente->nombre_completo }}:</span> 
+                            "{{ Str::limit($ultimoMensaje->cuerpo_mensaje, 40, '...') }}"
+                        </p>
+                    @endif
+                </div>
+                <span class="text-sm font-bold text-green-600 hover:underline flex items-center gap-1">
                     Ir a mensajes <i data-lucide="arrow-right" class="w-4 h-4"></i>
-                </a>
+                </span>
             </div>
-
-
         </div>
 
         <!-- Recent Activity Section -->
-        <h3 class="text-lg font-bold text-gray-800 mt-8 mb-4">Actividad Reciente</h3>
+        <div class="flex items-center justify-between mt-8 mb-4">
+            <h3 class="text-lg font-bold text-gray-800">Resumen de Cuenta</h3>
+        </div>
         
         <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-            <table class="w-full text-sm text-left text-gray-600">
-                <tbody class="divide-y divide-gray-50">
-                    <!-- Item de Mensaje -->
-                    <tr class="hover:bg-gray-50 transition cursor-pointer"
-                        onclick="window.location='{{ route('cliente.chat.index') }}'">
-                        <td class="px-6 py-4">
-                            <div class="flex items-center gap-3">
-                                <div class="p-2 bg-green-50 text-green-600 rounded-lg">
-                                    <i data-lucide="message-square" class="w-4 h-4"></i>
-                                </div>
-                                <div>
-                                    <p class="text-gray-900 font-medium">Nuevo Mensaje</p>
-                                    <div id="msg-content-wrapper">
-                                        @if($ultimoMensaje)
-                                            <p class="text-xs text-gray-500">
-                                                <span class="font-bold text-gray-700" id="msg-sender">{{ $ultimoMensaje->remitente->nombre_completo }}:</span> 
-                                                <span id="msg-body">"{{ Str::limit($ultimoMensaje->cuerpo_mensaje, 50, '...') }}"</span>
-                                            </p>
-                                        @else
-                                            <p class="text-xs text-gray-500 italic" id="msg-body">Sin mensajes nuevos</p>
-                                        @endif
-                                    </div>
-                                </div>
-                            </div>
-                        </td>
-                        <td class="px-6 py-4 text-right">
-                            <span class="text-xs text-gray-400" id="msg-time">
-                                {{ $ultimoMensaje ? $ultimoMensaje->timestamp_envio->diffForHumans() : '—' }}
-                            </span>
-                        </td>
-                    </tr>
+            <div class="p-8 text-center space-y-4">
+                <div class="w-16 h-16 bg-blue-50 text-blue-500 rounded-full flex items-center justify-center mx-auto">
+                    <i data-lucide="check-circle" class="w-8 h-8"></i>
+                </div>
+                <h4 class="text-gray-900 font-bold text-lg">Tu cuenta está al día</h4>
+                <p class="text-gray-500 max-w-xs mx-auto text-sm">Utiliza las tarjetas superiores para gestionar tus solicitudes y leer tus mensajes más recientes.</p>
+            </div>
+        </div>
 
-                    @push('scripts')
-                    <script>
-                        let currentMsgId = {{ $ultimoMensaje ? $ultimoMensaje->id_mensaje : 0 }};
-                        
-                        function updateDashboard() {
-                            fetch('{{ route('cliente.dashboard.updates') }}')
-                                .then(response => response.json())
-                                .then(data => {
-                                    // Actualizar métrica de solicitudes
-                                    const metricSolicitudes = document.getElementById('metric-solicitudes');
-                                    if (metricSolicitudes) {
-                                        metricSolicitudes.textContent = data.solicitudesActivas;
-                                    }
-
-                                    // Actualizar mensaje
-                                    if (data.ultimoMensaje) {
-                                        const msgBody = document.getElementById('msg-body');
-                                        const msgSender = document.getElementById('msg-sender');
-                                        const msgTime = document.getElementById('msg-time');
-                                        const msgWrapper = document.getElementById('msg-content-wrapper');
-
-                                        if (data.ultimoMensaje.id !== currentMsgId) {
-                                            msgWrapper.classList.add('animate-pulse');
-                                            setTimeout(() => msgWrapper.classList.remove('animate-pulse'), 2000);
-                                            currentMsgId = data.ultimoMensaje.id;
-                                        }
-
-                                        if (msgSender) {
-                                            msgSender.textContent = data.ultimoMensaje.nombre + ':';
-                                        } else {
-                                            msgWrapper.innerHTML = `
-                                                <p class="text-xs text-gray-500">
-                                                    <span class="font-bold text-gray-700" id="msg-sender">${data.ultimoMensaje.nombre}:</span> 
-                                                    <span id="msg-body">"${data.ultimoMensaje.cuerpo}"</span>
-                                                </p>
-                                            `;
-                                        }
-                                        
-                                        document.getElementById('msg-body').textContent = `"${data.ultimoMensaje.cuerpo}"`;
-                                        msgTime.textContent = data.ultimoMensaje.tiempo;
-                                    }
-                                })
-                                .catch(error => console.error('Error fetching dashboard updates:', error));
+        @push('scripts')
+        <script>
+            let currentMsgId = {{ $ultimoMensaje ? $ultimoMensaje->id_mensaje : 0 }};
+            
+            function updateDashboard() {
+                fetch('{{ route('cliente.dashboard.updates') }}')
+                    .then(response => response.json())
+                    .then(data => {
+                        // Actualizar métrica de solicitudes
+                        const metricSolicitudes = document.getElementById('metric-solicitudes');
+                        if (metricSolicitudes) {
+                            metricSolicitudes.textContent = data.solicitudesActivas;
                         }
 
-                        setInterval(updateDashboard, 8000);
-                    </script>
-                    @endpush
+                        // Actualizar métrica de mensajes
+                        const metricMensajes = document.getElementById('metric-mensajes');
+                        if (metricMensajes) {
+                            metricMensajes.textContent = data.mensajesNuevos;
+                        }
 
-                    <!-- Item de Solicitud -->
-                    <tr class="hover:bg-gray-50 transition cursor-pointer"
-                        onclick="window.location='{{ route('cliente.mis-solicitudes') }}'">
-                        <td class="px-6 py-4">
-                            <div class="flex items-center gap-3">
-                                <div class="p-2 bg-blue-50 text-blue-600 rounded-lg">
-                                    <i data-lucide="briefcase" class="w-4 h-4"></i>
-                                </div>
-                                <div>
-                                    <p class="text-gray-900 font-medium">Mis Solicitudes</p>
-                                    <p class="text-xs text-gray-500">Gestiona tus chambitas publicadas</p>
-                                </div>
-                            </div>
-                        </td>
-                        <td class="px-6 py-4 text-right">
-                            <span class="text-xs text-gray-400">Ver todo</span>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
+                        // Actualizar snippet del último mensaje
+                        const snippetContainer = document.getElementById('latest-msg-snippet');
+                        if (data.ultimoMensaje && snippetContainer) {
+                            if (data.ultimoMensaje.id !== currentMsgId) {
+                                snippetContainer.parentElement.classList.add('animate-pulse');
+                                setTimeout(() => snippetContainer.parentElement.classList.remove('animate-pulse'), 2000);
+                                currentMsgId = data.ultimoMensaje.id;
+                            }
+
+                            snippetContainer.innerHTML = `
+                                <p class="text-xs text-gray-500 truncate">
+                                    <span class="font-bold text-gray-700">${data.ultimoMensaje.nombre}:</span> 
+                                    "${data.ultimoMensaje.cuerpo}"
+                                </p>
+                            `;
+                        } else if (!data.ultimoMensaje && snippetContainer) {
+                            // If there are no messages, clear the snippet
+                            snippetContainer.innerHTML = '';
+                        }
+                    })
+                    .catch(error => console.error('Error fetching dashboard updates:', error));
+            }
+
+            setInterval(updateDashboard, 8000);
+        </script>
+        @endpush
 
     </div>
 @endsection

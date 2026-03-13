@@ -73,7 +73,19 @@ class ChambeadorController extends Controller
             ->orderBy('id_solicitud', 'desc')
             ->first();
 
-        return view('chambeador.dashboard', compact('ultimoMensaje', 'ultimaPropuesta', 'propuestasAceptadas', 'chambitasCompletadas', 'gananciasMes', 'ultimoTrabajoCompletado'));
+        // ✅ AGREGADO: Conteo de mensajes no leídos (CHATS con mensajes sin leer)
+        $mensajesNuevos = LogMensajeria::whereHas('canal', function ($query) use ($user) {
+            $query->where('id_tecnico_usuario', $user->id_usuario)
+                  ->orWhereHas('solicitud', function ($q) use ($user) {
+                      $q->where('id_tecnico_usuario', $user->id_usuario);
+                  });
+        })
+            ->where('id_remitente_usuario', '!=', $user->id_usuario)
+            ->where('is_read', false)
+            ->distinct('id_canal')
+            ->count('id_canal');
+
+        return view('chambeador.dashboard', compact('ultimoMensaje', 'ultimaPropuesta', 'propuestasAceptadas', 'chambitasCompletadas', 'gananciasMes', 'ultimoTrabajoCompletado', 'mensajesNuevos'));
     }
 
     /**
@@ -120,6 +132,18 @@ class ChambeadorController extends Controller
             ->orderBy('id_solicitud', 'desc')
             ->first();
 
+        // ✅ AGREGADO: Conteo de mensajes no leídos (CHATS con mensajes sin leer)
+        $mensajesNuevos = LogMensajeria::whereHas('canal', function ($query) use ($user) {
+            $query->where('id_tecnico_usuario', $user->id_usuario)
+                  ->orWhereHas('solicitud', function ($q) use ($user) {
+                      $q->where('id_tecnico_usuario', $user->id_usuario);
+                  });
+        })
+            ->where('id_remitente_usuario', '!=', $user->id_usuario)
+            ->where('is_read', false)
+            ->distinct('id_canal')
+            ->count('id_canal');
+
         return response()->json([
             'ultimoMensaje' => $ultimoMensaje ? [
                 'id' => $ultimoMensaje->id_mensaje,
@@ -130,6 +154,7 @@ class ChambeadorController extends Controller
             'propuestasAceptadasCount' => $propuestasAceptadasCount,
             'chambitasCompletadas' => $chambitasCompletadas,
             'gananciasMes' => number_format($gananciasMes, 2),
+            'mensajesNuevos' => $mensajesNuevos,
             'ultimoTrabajoCompletado' => $ultimoTrabajoCompletado ? [
                 'id' => $ultimoTrabajoCompletado->id_solicitud,
                 'titulo' => $ultimoTrabajoCompletado->titulo_problema,

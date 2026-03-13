@@ -88,7 +88,7 @@
                                             <i data-lucide="message-circle" class="w-4 h-4"></i>
                                         </div>
                                         <div id="msg-container">
-                                            <p class="text-gray-900 font-medium">Nuevo Mensaje</p>
+                                            <p class="text-gray-900 font-medium font-bold">Mensajes Nuevos (<span id="metric-mensajes">{{ $mensajesNuevos }}</span>)</p>
                                             <div id="msg-content-wrapper">
                                                 @if($ultimoMensaje)
                                                     <p class="text-xs text-gray-500">
@@ -122,6 +122,12 @@
                                             const metricCompletadas = document.getElementById('metric-completadas');
                                             if (metricCompletadas) {
                                                 metricCompletadas.textContent = data.chambitasCompletadas;
+                                            }
+
+                                            // Actualizar contador de mensajes nuevos
+                                            const metricMensajes = document.getElementById('metric-mensajes');
+                                            if (metricMensajes) {
+                                                metricMensajes.textContent = data.mensajesNuevos;
                                             }
 
                                             // Actualizar ganancias reales

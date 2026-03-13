@@ -40,12 +40,24 @@ class ClienteController extends Controller
             ->orderBy('timestamp_envio', 'desc')
             ->first();
 
+        // Conteo de mensajes no leídos (CHATS con mensajes sin leer)
+        $mensajesNuevos = \App\Models\LogMensajeria::whereHas('canal', function ($query) use ($user) {
+            $query->where('id_cliente_usuario', $user->id_usuario)
+                  ->orWhereHas('solicitud', function ($q) use ($user) {
+                      $q->where('id_cliente_usuario', $user->id_usuario);
+                  });
+        })
+            ->where('id_remitente_usuario', '!=', $user->id_usuario)
+            ->where('is_read', false)
+            ->distinct('id_canal')
+            ->count('id_canal');
+            
         // Agregamos conteo de solicitudes activas para la métrica del dashboard
         $solicitudesActivas = SolicitudServicio::where('id_cliente_usuario', $user->id_usuario)
             ->whereIn('id_estatus_solicitud', [1, 2]) // 1=Pendiente, 2=Activa
             ->count();
-
-        return view('cliente.dashboard', compact('ultimoMensaje', 'solicitudesActivas'));
+            
+        return view('cliente.dashboard', compact('ultimoMensaje', 'solicitudesActivas', 'mensajesNuevos'));
     }
 
     /**
@@ -69,7 +81,19 @@ class ClienteController extends Controller
         $solicitudesActivas = SolicitudServicio::where('id_cliente_usuario', $user->id_usuario)
             ->whereIn('id_estatus_solicitud', [1, 2])
             ->count();
-
+            
+        // Conteo de mensajes no leídos (CHATS con mensajes sin leer)
+        $mensajesNuevos = \App\Models\LogMensajeria::whereHas('canal', function ($query) use ($user) {
+            $query->where('id_cliente_usuario', $user->id_usuario)
+                  ->orWhereHas('solicitud', function ($q) use ($user) {
+                      $q->where('id_cliente_usuario', $user->id_usuario);
+                  });
+        })
+            ->where('id_remitente_usuario', '!=', $user->id_usuario)
+            ->where('is_read', false)
+            ->distinct('id_canal')
+            ->count('id_canal');
+            
         return response()->json([
             'ultimoMensaje' => $ultimoMensaje ? [
                 'id' => $ultimoMensaje->id_mensaje,
@@ -77,7 +101,8 @@ class ClienteController extends Controller
                 'cuerpo' => \Illuminate\Support\Str::limit($ultimoMensaje->cuerpo_mensaje, 50, '...'),
                 'tiempo' => $ultimoMensaje->timestamp_envio->diffForHumans(),
             ] : null,
-            'solicitudesActivas' => $solicitudesActivas
+            'solicitudesActivas' => $solicitudesActivas,
+            'mensajesNuevos' => $mensajesNuevos
         ]);
     }
 
