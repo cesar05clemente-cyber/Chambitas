@@ -364,34 +364,50 @@ class AuthController extends Controller
 
     public function redirectToGoogle(Request $request)
     {
+        // Limpiamos sesiones residuales (por si las hay, aunque ya no dependeremos de ellas)
         session()->forget(['google_auth_role', 'google_auth_action', 'google_auth_user', 'google_auth_existing_user_id']);
+        
         $role = $request->input('role', 'cliente');
         $action = $request->input('action', 'login');
-        session(['google_auth_role' => $role, 'google_auth_action' => $action]);
+        
+        // --- NUEVO: Usar el state de OAuth en lugar de cookies de sesión ---
+        // Codificamos la intención en base64 para que sobreviva el ida y vuelta de Chrome Custom Tabs
+        $statePayload = base64_encode(json_encode([
+            'role' => $role, 
+            'action' => $action
+        ]));
 
         /** @var \Laravel\Socialite\Two\GoogleProvider $driver */
-        // Aplicamos stateless desde el inicio para evitar problemas de sesión 419 en producción
         $driver = Socialite::driver('google')->stateless();
+        
+        // Inyectamos nuestro estado persistente
+        $driver->with(['state' => $statePayload]);
 
         if ($action === 'register') {
             $driver->with(['prompt' => 'select_account consent']);
         }
-        session()->save();
+        
         return $driver->redirect();
     }
 
-    public function handleGoogleCallback()
+    public function handleGoogleCallback(Request $request)
     {
         try {
+            // --- NUEVO: Extraer la metadata del parametro 'state' ---
+            $stateParam = $request->input('state');
+            $metadata = $stateParam ? json_decode(base64_decode($stateParam), true) : [];
+            
+            $intentRole = $metadata['role'] ?? 'cliente';
+            $authAction = $metadata['action'] ?? 'login';
+
             Log::info('Google Auth Callback Received', [
-                'session_id' => session()->getId(),
-                'role_intent' => session('google_auth_role'),
-                'action_intent' => session('google_auth_action')
+                'has_state' => !empty($stateParam),
+                'role_intent' => $intentRole,
+                'action_intent' => $authAction
             ]);
 
             /** @var \Laravel\Socialite\Two\GoogleProvider $driver */
-            $driver = Socialite::driver('google');
-            $driver = $driver->stateless();
+            $driver = Socialite::driver('google')->stateless();
 
             if (app()->environment('local')) {
                 $driver->setHttpClient(new \GuzzleHttp\Client(['verify' => false]));
@@ -403,9 +419,6 @@ class AuthController extends Controller
             $user = User::query()->where('google_id', $googleUser->getId())
                 ->orWhere('email', $googleUser->getEmail())
                 ->first();
-
-            $authAction = session('google_auth_action', 'login');
-            $intentRole = session('google_auth_role');
 
             if (Auth::check()) {
                 /** @var \App\Models\User $currentUser */
@@ -474,26 +487,59 @@ class AuthController extends Controller
     /**
      * Mobile Token Handshake (DEFINITIVO)
      *
-     * Genera un token de un solo uso (5 min) y hace un HTTP 302 DIRECTO
-     * al Custom URL Scheme de la app (com.chambitas.app://).
+     * Genera un token de un solo uso (5 min) y crea un HTML estático con un
+     * intent directo al Custom URL Scheme de la app (com.chambitas.app://).
      *
-     * Chrome Custom Tabs respeta los redirects HTTP del servidor a custom schemes,
-     * pero bloquea los redirects de JavaScript (window.location.href).
-     * Esto cierra Chrome automáticamente y lanza la app con el token.
+     * En lugar de un HTTP 302 (que Chrome Custom Tabs suele bloquear),
+     * esto fuerza a Android a resolver el intent local y devolver el control al nativo.
      */
     protected function mobileRedirect($user, $intentRole = null)
     {
         $redirect = $this->resolveRedirectPath($user, $intentRole);
         $token = \Illuminate\Support\Str::random(64);
+        
         \Illuminate\Support\Facades\Cache::put(
             "mobile_login_{$token}",
             ['user_id' => $user->id_usuario, 'redirect' => $redirect],
             now()->addMinutes(5)
         );
 
-        // HTTP 302 directo al custom scheme — Chrome Custom Tabs lo respeta
-        // y lanza el intent, cerrando Chrome y disparando appUrlOpen en la app
-        return redirect()->away('com.chambitas.app://auth?token=' . urlencode($token));
+        $deepLink = 'com.chambitas.app://auth?token=' . urlencode($token);
+
+        // Retornamos el puente de escape en vez de un redirect()->away()
+        return response(<<<HTML
+        <!DOCTYPE html>
+        <html lang="es">
+        <head>
+            <meta charset="utf-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1">
+            <title>Autenticando en Chambitas...</title>
+            <script>
+                // Dispara el intent inmediatamente
+                window.location.href = "{$deepLink}";
+            </script>
+            <style>
+                body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; text-align: center; padding: 40px 20px; background-color: #f3f4f6; color: #1f2937; }
+                .card { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); max-width: 400px; margin: 0 auto; }
+                h2 { margin-top: 0; color: #2563eb; }
+                p { color: #4b5563; line-height: 1.5; }
+                .btn { display: inline-block; padding: 12px 24px; background: #eab308; color: white; text-decoration: none; border-radius: 8px; font-weight: bold; margin-top: 20px; transition: background 0.3s; }
+                .btn:hover { background: #ca8a04; }
+                .spinner { border: 4px solid #f3f3f3; border-top: 4px solid #eab308; border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; margin: 0 auto 20px;}
+                @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+            </style>
+        </head>
+        <body>
+            <div class="card">
+                <div class="spinner"></div>
+                <h2>Inicio exitoso</h2>
+                <p>Te estamos conectando con la aplicación. Redirección automática en curso...</p>
+                <p style="font-size: 0.9em; margin-top: 30px;">Si la pantalla no se cierra sola, presiona aquí:</p>
+                <a href="{$deepLink}" class="btn">Volver a la App</a>
+            </div>
+        </body>
+        </html>
+        HTML);
     }
 
     /**
