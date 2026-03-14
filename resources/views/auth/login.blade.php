@@ -141,7 +141,10 @@
                         <div class="flex-grow border-t border-gray-400"></div>
                     </div>
 
-                    <a href="{{ route('auth.google', ['role' => $role ?? 'cliente', 'action' => 'login']) }}"
+                    <button
+                        id="btn-google-login"
+                        type="button"
+                        data-url="{{ route('auth.google', ['role' => $role ?? 'cliente', 'action' => 'login']) }}"
                         class="w-full bg-white border border-gray-300 hover:bg-gray-50 text-gray-900 font-bold py-3 rounded-xl shadow-sm transform active:scale-95 transition-all flex items-center justify-center gap-2">
                         <svg class="w-5 h-5" viewBox="0 0 24 24">
                             <path
@@ -158,7 +161,7 @@
                                 fill="#EA4335" />
                         </svg>
                         <span>Google</span>
-                    </a>
+                    </button>
                 </form>
 
                 <form id="logout-form-modal" action="{{ route('logout') }}" method="POST" class="hidden">
@@ -218,3 +221,51 @@
         </div>
     </div>
 @endsection
+
+@push('scripts')
+<script>
+/**
+ * Google OAuth - Capacitor Bridge
+ *
+ * En navegador web: redirige normalmente con window.location.
+ * En app nativa (Capacitor): usa @capacitor/browser (Chrome Custom Tabs)
+ * para que Google no detecte el WebView y bloquee el login (Error 400).
+ */
+document.addEventListener('DOMContentLoaded', function () {
+    const btn = document.getElementById('btn-google-login');
+    if (!btn) return;
+
+    btn.addEventListener('click', async function () {
+        const url = btn.dataset.url;
+
+        // ¿Estamos corriendo dentro de la app nativa de Capacitor?
+        const isNative = window.Capacitor && window.Capacitor.isNativePlatform
+            ? window.Capacitor.isNativePlatform()
+            : false;
+
+        if (!isNative) {
+            // En web: comportamiento normal
+            window.location.href = url;
+            return;
+        }
+
+        // En app nativa: abrir en Chrome Custom Tabs para que Google no bloquee
+        try {
+            const { Browser } = window.CapacitorPlugins || {};
+            if (Browser) {
+                await Browser.open({
+                    url: url,
+                    presentationStyle: 'fullscreen'
+                });
+            } else {
+                // Fallback si el plugin no cargó
+                window.open(url, '_system');
+            }
+        } catch (e) {
+            // Fallback final
+            window.location.href = url;
+        }
+    });
+});
+</script>
+@endpush

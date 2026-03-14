@@ -54,6 +54,8 @@ Route::controller(AuthController::class)->group(function () {
     // Google Auth
     Route::get('/auth/google', 'redirectToGoogle')->name('auth.google');
     Route::get('/auth/google/callback', 'handleGoogleCallback');
+    // Mobile handshake: intercambia token temporal por sesión en el WebView
+    Route::get('/auth/mobile-callback', 'mobileCallback')->name('auth.mobile.callback');
 
     // Complete Register (Chambeador)
     Route::get('/register/chambeador/complete', 'showCompleteChambeadorRegister')->name('register.chambeador.complete');

@@ -431,7 +431,7 @@ class AuthController extends Controller
                     return redirect()->route('register.chambeador.complete');
                 }
                 Auth::login($user, true); // Logueo con "remember me"
-                return $this->redirectBasedOnRole($user, $intentRole);
+                return $this->mobileRedirect($user, $intentRole);
             } else {
                 if ($authAction === 'login') {
                     $route = ($intentRole === 'chambeador') ? 'register.chambeador' : 'register.cliente';
@@ -452,12 +452,78 @@ class AuthController extends Controller
                     'fecha_registro' => now(),
                 ]);
                 Auth::login($newUser, true); // Logueo con "remember me"
-                return $this->redirectBasedOnRole($newUser, $intentRole);
+                return $this->mobileRedirect($newUser, $intentRole);
             }
         } catch (\Exception $e) {
             Log::error('Google Auth Failed: ' . $e->getMessage());
             return redirect()->route('login')->withErrors(['email' => 'Error al iniciar sesión con Google.']);
         }
+    }
+
+    /**
+     * Mobile Token Handshake
+     * Genera un token de un solo uso (5 min) y redirige al /auth/mobile-callback.
+     * Cuando el App Link intercepta esta URL, el WebView la carga y el token
+     * establece la sesión en el contexto nativo del WebView.
+     */
+    protected function mobileRedirect($user, $intentRole = null)
+    {
+        $redirect = $this->resolveRedirectPath($user, $intentRole);
+        $token = \Illuminate\Support\Str::random(64);
+        \Illuminate\Support\Facades\Cache::put(
+            "mobile_login_{$token}",
+            ['user_id' => $user->id_usuario, 'redirect' => $redirect],
+            now()->addMinutes(5)
+        );
+        // Redirigir al mobile-callback — Android App Links capturan esta URL
+        // y la abren en el WebView, donde se establece la sesión real
+        return redirect()->route('auth.mobile.callback', [
+            'token' => $token,
+        ]);
+    }
+
+    /**
+     * Intercambia el token temporal por una sesión real en el WebView.
+     * Esta ruta es pública y es capturada por Android App Links.
+     */
+    public function mobileCallback(\Illuminate\Http\Request $request)
+    {
+        $token = $request->input('token');
+
+        if (!$token) {
+            return redirect()->route('login');
+        }
+
+        $data = \Illuminate\Support\Facades\Cache::get("mobile_login_{$token}");
+
+        if (!$data) {
+            return redirect()->route('login')->withErrors([
+                'email' => 'El enlace de acceso ha expirado. Por favor inicia sesión nuevamente.'
+            ]);
+        }
+
+        $user = User::find($data['user_id']);
+        if (!$user) {
+            return redirect()->route('login');
+        }
+
+        \Illuminate\Support\Facades\Cache::forget("mobile_login_{$token}");
+        Auth::login($user, true);
+
+        return redirect($data['redirect']);
+    }
+
+    protected function resolveRedirectPath($user, $intentRole = null)
+    {
+        if ($user->id_rol == 2 && $intentRole == 'cliente')
+            return route('cliente.mis-solicitudes');
+        if ($user->id_rol == 2)
+            return route('chambeador.dashboard');
+        if ($user->id_rol == 3)
+            return route('cliente.mis-solicitudes');
+        if ($user->id_rol == 1)
+            return route('admin.dashboard');
+        return url('/');
     }
 
     public function showCompleteChambeadorRegister()
