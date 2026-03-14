@@ -75,6 +75,7 @@
     <script>
         lucide.createIcons();
     </script>
+    @vite(['resources/js/app.js'])
     @stack('scripts')
 </body>
 
