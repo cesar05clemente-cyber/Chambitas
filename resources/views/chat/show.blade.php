@@ -1,11 +1,7 @@
 @extends(request()->is('chambeador*') ? 'layouts.chambeador' : 'layouts.cliente')
 
 @section('content')
-    <div class="relative h-[75vh] bg-white rounded-2xl shadow-lg border border-gray-200">
-
-        {{-- Inner content wrapper: this is what gets clipped so the chat looks clean --}}
-        <div class="flex flex-col h-full overflow-hidden rounded-2xl bg-gray-100">
-
+    <div class="flex flex-col h-[75vh] bg-gray-100 rounded-2xl overflow-hidden shadow-lg border border-gray-200 relative">
         <div class="bg-white shadow px-4 py-3 flex items-center justify-between z-10">
             <div class="flex items-center">
                 @php
@@ -214,14 +210,13 @@
                 <div id="char-counter" class="text-[10px] text-gray-400 px-4 text-right">0 / 250</div>
             </form>
         </div>
-        </div>{{-- /inner content wrapper --}}
 
-        {{-- PANELES DEL MENÚ HAMBURGUESA (fuera del inner overflow-hidden) --}}
+        {{-- PANELES DEL MENÚ HAMBURGUESA --}}
         {{-- Overlay oscuro --}}
         <div id="menu-overlay" class="hidden absolute inset-0 bg-black/40 z-30 rounded-2xl" onclick="closeHamburgerMenu()"></div>
 
         {{-- Panel principal del menú --}}
-        <div id="hamburger-panel" class="absolute bottom-0 left-0 right-0 bg-white rounded-t-3xl shadow-2xl z-40 transform translate-y-full transition-transform duration-300 h-auto max-h-[80%] overflow-y-auto pb-6">
+        <div id="hamburger-panel" class="absolute bottom-0 left-0 right-0 bg-white rounded-t-3xl shadow-2xl z-40 transform translate-y-full transition-transform duration-300 max-h-full md:max-h-[85%] overflow-y-auto pb-6 md:pb-4">
 
             {{-- Handle + botón cerrar --}}
             <div class="flex items-center justify-between px-6 md:px-5 pt-4 md:pt-3 pb-2">
@@ -317,7 +312,7 @@
 
         {{-- Sub-panel: Descripción de la chamba (Cliente) --}}
         @if(!$esChambeador && $solicitudActual)
-        <div id="panel-descripcion" class="absolute bottom-0 left-0 right-0 bg-white rounded-t-3xl shadow-2xl z-50 transform translate-y-full transition-transform duration-300 h-auto max-h-[80%] overflow-y-auto pb-6">
+        <div id="panel-descripcion" class="absolute bottom-0 left-0 right-0 bg-white rounded-t-3xl shadow-2xl z-50 transform translate-y-full transition-transform duration-300 max-h-full md:max-h-[85%] overflow-y-auto pb-6">
             <div class="flex justify-center pt-3 pb-1"><div class="w-10 h-1 bg-gray-300 rounded-full"></div></div>
             <div class="px-5 py-3 flex items-center gap-3 border-b border-gray-100">
                 <button onclick="closeSubPanel('panel-descripcion')" class="p-2 hover:bg-gray-100 rounded-xl transition">
@@ -342,7 +337,7 @@
 
         {{-- Sub-panel: Ver cotización (Cliente) --}}
         @if(!$esChambeador && $propuestaChambeador)
-        <div id="panel-cotizacion" class="absolute bottom-0 left-0 right-0 bg-white rounded-t-3xl shadow-2xl z-50 transform translate-y-full transition-transform duration-300 h-auto max-h-[80%] overflow-y-auto pb-6">
+        <div id="panel-cotizacion" class="absolute bottom-0 left-0 right-0 bg-white rounded-t-3xl shadow-2xl z-50 transform translate-y-full transition-transform duration-300 max-h-full md:max-h-[85%] overflow-y-auto pb-6">
             <div class="flex justify-center pt-3 pb-1"><div class="w-10 h-1 bg-gray-300 rounded-full"></div></div>
             <div class="px-5 py-3 flex items-center gap-3 border-b border-gray-100">
                 <button onclick="closeSubPanel('panel-cotizacion')" class="p-2 hover:bg-gray-100 rounded-xl transition">
@@ -391,7 +386,7 @@
 
         {{-- Sub-panel: Mi propuesta enviada (Chambeador) --}}
         @if($esChambeador && $propuestaChambeador)
-        <div id="panel-mi-propuesta" class="absolute bottom-0 left-0 right-0 bg-white rounded-t-3xl shadow-2xl z-50 transform translate-y-full transition-transform duration-300 h-auto max-h-[80%] overflow-y-auto pb-6">
+        <div id="panel-mi-propuesta" class="absolute bottom-0 left-0 right-0 bg-white rounded-t-3xl shadow-2xl z-50 transform translate-y-full transition-transform duration-300 max-h-full md:max-h-[85%] overflow-y-auto pb-6">
             <div class="flex justify-center pt-3 pb-1"><div class="w-10 h-1 bg-gray-300 rounded-full"></div></div>
             <div class="px-5 py-3 flex items-center gap-3 border-b border-gray-100">
                 <button onclick="closeSubPanel('panel-mi-propuesta')" class="p-2 hover:bg-gray-100 rounded-xl transition">
@@ -436,7 +431,7 @@
 
         {{-- Sub-panel: Mostrar Detalles de la solicitud (Chambeador) --}}
         @if($esChambeador && $solicitudActual)
-        <div id="panel-detalles-solicitud" class="absolute bottom-0 left-0 right-0 bg-white rounded-t-3xl shadow-2xl z-50 transform translate-y-full transition-transform duration-300 h-auto max-h-[80%] overflow-y-auto pb-6">
+        <div id="panel-detalles-solicitud" class="absolute bottom-0 left-0 right-0 bg-white rounded-t-3xl shadow-2xl z-50 transform translate-y-full transition-transform duration-300 max-h-full md:max-h-[85%] overflow-y-auto pb-6">
             <div class="flex justify-center pt-3 pb-1"><div class="w-10 h-1 bg-gray-300 rounded-full"></div></div>
             <div class="px-5 py-3 flex items-center gap-3 border-b border-gray-100">
                 <button onclick="closeSubPanel('panel-detalles-solicitud')" class="p-2 hover:bg-gray-100 rounded-xl transition">
