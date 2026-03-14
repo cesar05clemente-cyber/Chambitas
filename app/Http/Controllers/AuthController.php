@@ -461,10 +461,14 @@ class AuthController extends Controller
     }
 
     /**
-     * Mobile Token Handshake
-     * Genera un token de un solo uso (5 min) y redirige al /auth/mobile-callback.
-     * Cuando el App Link intercepta esta URL, el WebView la carga y el token
-     * establece la sesión en el contexto nativo del WebView.
+     * Mobile Token Handshake (DEFINITIVO)
+     *
+     * Genera un token de un solo uso (5 min) y hace un HTTP 302 DIRECTO
+     * al Custom URL Scheme de la app (com.chambitas.app://).
+     *
+     * Chrome Custom Tabs respeta los redirects HTTP del servidor a custom schemes,
+     * pero bloquea los redirects de JavaScript (window.location.href).
+     * Esto cierra Chrome automáticamente y lanza la app con el token.
      */
     protected function mobileRedirect($user, $intentRole = null)
     {
@@ -475,11 +479,10 @@ class AuthController extends Controller
             ['user_id' => $user->id_usuario, 'redirect' => $redirect],
             now()->addMinutes(5)
         );
-        // Redirigir al mobile-bridge — Chrome carga esta página y redirige
-        // al Custom URL Scheme (com.chambitas.app://) que Capacitor intercepta
-        return redirect()->route('auth.mobile.bridge', [
-            'token' => $token,
-        ]);
+
+        // HTTP 302 directo al custom scheme — Chrome Custom Tabs lo respeta
+        // y lanza el intent, cerrando Chrome y disparando appUrlOpen en la app
+        return redirect()->away('com.chambitas.app://auth?token=' . urlencode($token));
     }
 
     /**
