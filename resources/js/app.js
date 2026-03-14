@@ -37,7 +37,31 @@ document.addEventListener('DOMContentLoaded', () => {
                 const token = params.get('token');
 
                 if (token) {
-                    window.location.href = '/auth/mobile-callback?token=' + encodeURIComponent(token);
+                    // Depuración visual temporal para asegurar que el Intent se captura en el dispositivo
+                    alert('Token nativo capturado. Conectando sesión...');
+                    
+                    // Hacer la petición GET vía Axios para que el WebView reciba y guarde el Set-Cookie SameSite=None
+                    axios.get('/auth/mobile-callback?token=' + encodeURIComponent(token), {
+                        headers: {
+                            'Accept': 'application/json'
+                        }
+                    })
+                    .then(res => {
+                        if (res.data && res.data.success) {
+                            // Ahora navegamos al redirect. El WebView ya guardó la cookie de sesión.
+                            window.location.href = res.data.redirect_url;
+                        } else {
+                            alert('Respuesta inesperada del servidor.');
+                            window.location.href = '/login';
+                        }
+                    })
+                    .catch(err => {
+                        let msg = err.response && err.response.data && err.response.data.error 
+                                ? err.response.data.error 
+                                : err.message;
+                        alert('Error en conexión: ' + msg);
+                        window.location.href = '/login';
+                    });
                 }
                 return;
             }

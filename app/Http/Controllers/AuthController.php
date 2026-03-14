@@ -544,33 +544,41 @@ class AuthController extends Controller
 
     /**
      * Intercambia el token temporal por una sesión real en el WebView.
-     * Esta ruta es pública y es capturada por Android App Links.
+     * Esta ruta es pública y es capturada por Android App Links o Axios.
      */
     public function mobileCallback(\Illuminate\Http\Request $request)
     {
         $token = $request->input('token');
 
         if (!$token) {
-            return redirect()->route('login');
+            return $request->wantsJson() 
+                ? response()->json(['error' => 'Token no provisto'], 400)
+                : redirect()->route('login');
         }
 
         $data = \Illuminate\Support\Facades\Cache::get("mobile_login_{$token}");
 
         if (!$data) {
-            return redirect()->route('login')->withErrors([
+            return $request->wantsJson()
+                ? response()->json(['error' => 'El enlace de acceso ha expirado o es inválido.'], 400)
+                : redirect()->route('login')->withErrors([
                 'email' => 'El enlace de acceso ha expirado. Por favor inicia sesión nuevamente.'
             ]);
         }
 
         $user = User::find($data['user_id']);
         if (!$user) {
-            return redirect()->route('login');
+            return $request->wantsJson()
+                ? response()->json(['error' => 'Usuario no encontrado.'], 404)
+                : redirect()->route('login');
         }
 
         \Illuminate\Support\Facades\Cache::forget("mobile_login_{$token}");
         Auth::login($user, true);
 
-        return redirect($data['redirect']);
+        return $request->wantsJson()
+            ? response()->json(['success' => true, 'redirect_url' => $data['redirect']])
+            : redirect($data['redirect']);
     }
 
     protected function resolveRedirectPath($user, $intentRole = null)
