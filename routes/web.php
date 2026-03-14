@@ -56,6 +56,11 @@ Route::controller(AuthController::class)->group(function () {
     Route::get('/auth/google/callback', 'handleGoogleCallback');
     // Mobile handshake: intercambia token temporal por sesión en el WebView
     Route::get('/auth/mobile-callback', 'mobileCallback')->name('auth.mobile.callback');
+    // Mobile bridge: página HTML en Chrome que redirige al Custom URL Scheme de la app
+    Route::get('/auth/mobile-bridge', function (\Illuminate\Http\Request $request) {
+        $token = $request->input('token');
+        return view('auth.mobile-bridge', compact('token'));
+    })->name('auth.mobile.bridge');
 
     // Complete Register (Chambeador)
     Route::get('/register/chambeador/complete', 'showCompleteChambeadorRegister')->name('register.chambeador.complete');

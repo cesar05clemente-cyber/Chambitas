@@ -475,9 +475,9 @@ class AuthController extends Controller
             ['user_id' => $user->id_usuario, 'redirect' => $redirect],
             now()->addMinutes(5)
         );
-        // Redirigir al mobile-callback — Android App Links capturan esta URL
-        // y la abren en el WebView, donde se establece la sesión real
-        return redirect()->route('auth.mobile.callback', [
+        // Redirigir al mobile-bridge — Chrome carga esta página y redirige
+        // al Custom URL Scheme (com.chambitas.app://) que Capacitor intercepta
+        return redirect()->route('auth.mobile.bridge', [
             'token' => $token,
         ]);
     }
