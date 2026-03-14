@@ -103,10 +103,52 @@
                             </button>
                         </form>
                     @else
-                        <a href="{{ route('chambeador.generarpropuesta', ['id' => $solicitud->id_solicitud]) }}"
-                            class="w-full py-4 bg-yellow-400 hover:bg-yellow-300 text-black font-black rounded-xl shadow-lg shadow-yellow-400/30 text-center transition-all transform active:scale-95 text-lg">
-                            Postular a este trabajo
-                        </a>
+                        @php
+                            $categoriaAOficio = [
+                                'Plomería' => 'Plomero',
+                                'Electricidad' => 'Electricista',
+                                'Carpintería' => 'Carpintero',
+                                'Albañilería' => 'Albañil',
+                                'Pintura' => 'Pintor',
+                                'Jardinería' => 'Jardinero',
+                                'Limpieza' => 'Limpieza',
+                                'Mecánica' => 'Mecánico',
+                                'Tecnología' => 'Tecnología',
+                                'Herrería' => 'Herrero',
+                                'Cerrajería' => 'Cerrajero',
+                            ];
+                            $oficioRequerido = $categoriaAOficio[$solicitud->categoria->nombre_servicio ?? ''] ?? null;
+                            $userOficio = auth()->user()->oficio;
+                        @endphp
+                        
+                        @if(empty($userOficio) || strtolower($userOficio) === 'otro')
+                            <div class="p-4 bg-orange-50 border border-orange-200 rounded-xl mb-2">
+                                <p class="text-sm text-orange-800 font-medium mb-3">
+                                    <i data-lucide="alert-triangle" class="w-4 h-4 inline mr-1"></i>
+                                    Para postularte, primero debes configurar tu perfil con un oficio válido.
+                                </p>
+                                <a href="{{ route('chambeador.miperfil.editar') }}"
+                                    class="block w-full py-3 bg-orange-500 hover:bg-orange-600 text-white font-bold rounded-xl text-center transition-colors shadow-sm">
+                                    Configurar Oficio Ahora
+                                </a>
+                            </div>
+                        @elseif($oficioRequerido && $userOficio !== $oficioRequerido)
+                            <div class="p-4 bg-red-50 border border-red-200 rounded-xl mb-2">
+                                <p class="text-sm text-red-800 font-medium mb-3">
+                                    <i data-lucide="alert-triangle" class="w-4 h-4 inline mr-1"></i>
+                                    Este trabajo requiere un especialista en <strong>{{ $oficioRequerido }}</strong>. Tu oficio actual es <strong>{{ $userOficio }}</strong>. No puedes postularte a menos que cambies tu oficio en tu perfil.
+                                </p>
+                                <a href="{{ route('chambeador.miperfil.editar') }}"
+                                    class="block w-full py-3 bg-red-500 hover:bg-red-600 text-white font-bold rounded-xl text-center transition-colors shadow-sm">
+                                    Cambiar mi Oficio
+                                </a>
+                            </div>
+                        @else
+                            <a href="{{ route('chambeador.generarpropuesta', ['id' => $solicitud->id_solicitud]) }}"
+                                class="w-full py-4 bg-yellow-400 hover:bg-yellow-300 text-black font-black rounded-xl shadow-lg shadow-yellow-400/30 text-center transition-all transform active:scale-95 text-lg">
+                                Postular a este trabajo
+                            </a>
+                        @endif
                         <button type="button" onclick="window.history.back()"
                             class="w-full py-3 text-gray-500 font-medium hover:bg-gray-50 rounded-xl transition-colors">
                             Ignorar por ahora

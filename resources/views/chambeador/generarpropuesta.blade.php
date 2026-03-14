@@ -105,9 +105,11 @@
                     <select name="tiempo_unidad"
                         class="w-full px-4 py-4 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition-all appearance-none"
                         required>
+                        <option value="minutos">Minutos</option>
                         <option value="horas">Horas</option>
                         <option value="dias">Días</option>
                         <option value="semanas">Semanas</option>
+                        <option value="meses">Meses</option>
                     </select>
                 </div>
             </div>
@@ -148,4 +150,24 @@
         @endif
 
     </div>
+
+    @push('scripts')
+    <script>
+        // Restricción para el campo de precio (evitar e, +, -, .)
+        const precioInput = document.querySelector('input[name="precio"]');
+        if (precioInput) {
+            precioInput.addEventListener('keydown', (e) => {
+                // Bloquear 'e', 'E', '+', '-'
+                if (['e', 'E', '+', '-'].includes(e.key)) {
+                    e.preventDefault();
+                }
+            });
+
+            // Limpieza extra en el evento input por si acaso pegan texto
+            precioInput.addEventListener('input', () => {
+                precioInput.value = precioInput.value.replace(/[eE\+\-]/g, '');
+            });
+        }
+    </script>
+    @endpush
 @endsection

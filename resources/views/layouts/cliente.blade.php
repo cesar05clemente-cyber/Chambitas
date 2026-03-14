@@ -159,8 +159,22 @@
         </header>
 
         <!-- Content -->
-        <!-- Content -->
         <div class="flex-1 overflow-y-auto p-4 md:p-8 pb-safe">
+            {{-- Global Flash Messages --}}
+            @if(session('success'))
+                <div class="mb-4 p-4 bg-green-50 border-l-4 border-green-500 rounded-r-lg shadow-sm flex items-start gap-3">
+                    <i data-lucide="check-circle" class="w-5 h-5 text-green-500 shrink-0 mt-0.5"></i>
+                    <p class="text-sm font-medium text-green-800">{{ session('success') }}</p>
+                </div>
+            @endif
+
+            @if(session('error'))
+                <div class="mb-4 p-4 bg-red-50 border-l-4 border-red-500 rounded-r-lg shadow-sm flex items-start gap-3">
+                    <i data-lucide="alert-circle" class="w-5 h-5 text-red-500 shrink-0 mt-0.5"></i>
+                    <p class="text-sm font-medium text-red-800">{{ session('error') }}</p>
+                </div>
+            @endif
+
             @yield('content')
         </div>
     </main>

@@ -103,14 +103,11 @@ class ChatController extends Controller
             abort(400, 'No se puede iniciar el chat: no hay técnico asignado todavía.');
         }
 
-        // Canal PRIVADO único por (id_solicitud + id_tecnico_usuario)
-        $canal = CanalChat::firstOrCreate([
-            'id_solicitud'       => $idSolicitud,
-            'id_tecnico_usuario' => $idTecnico,
-        ], [
-            'id_cliente_usuario' => $solicitud->id_cliente_usuario,
-            'fecha_creacion'     => now(),
-        ]);
+        // Canal UNIFICADO: reutiliza el canal existente entre cliente y técnico
+        $canal = CanalChat::encontrarOCrear(
+            $solicitud->id_cliente_usuario,
+            $idTecnico
+        );
 
         $currentRouteName = request()->route()->getName();
         $prefix = str_contains($currentRouteName, 'chambeador.') ? 'chambeador.chat.' : 'cliente.chat.';
@@ -123,7 +120,7 @@ class ChatController extends Controller
      */
     public function show($idCanal)
     {
-        $canal  = CanalChat::with(['solicitud', 'mensajes.remitente'])->findOrFail($idCanal);
+        $canal  = CanalChat::with(['solicitud.cliente', 'solicitud.tecnico', 'mensajes.remitente'])->findOrFail($idCanal);
         $userId = Auth::id();
 
         if (!$this->verificarAcceso($canal, $userId)) {
@@ -135,16 +132,58 @@ class ChatController extends Controller
             ->where('is_read', false)
             ->update(['is_read' => true]);
 
-        // Verificar si hay una oferta directa pendiente por parte del cliente
+        // Resolver la solicitud más reciente ACTIVA entre este par de usuarios
+        // para determinar qué controles mostrar (Iniciar/Terminar/Confirmar trabajo)
+        $clienteId  = $canal->id_cliente_usuario ?? $canal->solicitud?->id_cliente_usuario;
+        $tecnicoId  = $canal->id_tecnico_usuario;
+
+        $solicitudActual = null;
+        if ($clienteId && $tecnicoId) {
+            $solicitudActual = SolicitudServicio::where('id_cliente_usuario', $clienteId)
+                ->where('id_tecnico_usuario', $tecnicoId)
+                ->whereIn('id_estatus_solicitud', [2, 3, 4]) // Activa, En proceso, Completada por chambeador
+                ->orderBy('id_solicitud', 'desc')
+                ->first();
+
+            // Si no hay solicitud activa, traer la última finalizada para mostrar el badge de calificar
+            if (!$solicitudActual) {
+                $solicitudActual = SolicitudServicio::where('id_cliente_usuario', $clienteId)
+                    ->where('id_tecnico_usuario', $tecnicoId)
+                    ->where('id_estatus_solicitud', 9)
+                    ->orderBy('id_solicitud', 'desc')
+                    ->first();
+            }
+        }
+
+        // Verificar si hay una oferta directa pendiente
         $ofertaDirecta = null;
-        if ($canal->id_solicitud) {
-            $ofertaDirecta = \App\Modules\ServicesAndProposals\Models\PropuestaCotizacion::where('id_solicitud', $canal->id_solicitud)
+        if ($clienteId && $tecnicoId) {
+            $ofertaDirecta = \App\Modules\ServicesAndProposals\Models\PropuestaCotizacion::
+                whereHas('solicitud', function ($q) use ($clienteId, $tecnicoId) {
+                    $q->where('id_cliente_usuario', $clienteId)
+                      ->where('id_tecnico_usuario', $tecnicoId);
+                })
                 ->where('enviado_por_cliente', true)
-                ->where('id_estatus_propuesta', 1) // Pendiente
+                ->where('id_estatus_propuesta', 1)
+                ->latest('id_propuesta')
                 ->first();
         }
 
-        return view('chat.show', compact('canal', 'ofertaDirecta'));
+        // Propuesta enviada por el chambeador (para mostrar en el menú hamburguesa)
+        $propuestaChambeador = null;
+        if ($clienteId && $tecnicoId) {
+            $propuestaChambeador = \App\Modules\ServicesAndProposals\Models\PropuestaCotizacion::
+                whereHas('solicitud', function ($q) use ($clienteId, $tecnicoId) {
+                    $q->where('id_cliente_usuario', $clienteId)
+                      ->where('id_tecnico_usuario', $tecnicoId);
+                })
+                ->where('enviado_por_cliente', false)
+                ->where('id_tecnico_usuario', $tecnicoId)
+                ->latest('id_propuesta')
+                ->first();
+        }
+
+        return view('chat.show', compact('canal', 'ofertaDirecta', 'solicitudActual', 'propuestaChambeador'));
     }
 
     /**
@@ -210,17 +249,29 @@ class ChatController extends Controller
         ]);
     }
 
-    // ✅ AGREGADO: Chambeador marca el trabajo como iniciado (estatus 3 = En Proceso)
+    // Helper privado: obtiene la solicitud más reciente activa del par (cliente, técnico)
+    private function resolverSolicitudActiva(CanalChat $canal): ?SolicitudServicio
+    {
+        $clienteId = $canal->id_cliente_usuario ?? $canal->solicitud?->id_cliente_usuario;
+        $tecnicoId = $canal->id_tecnico_usuario;
+
+        if (!$clienteId || !$tecnicoId) return null;
+
+        return SolicitudServicio::where('id_cliente_usuario', $clienteId)
+            ->where('id_tecnico_usuario', $tecnicoId)
+            ->whereIn('id_estatus_solicitud', [2, 3, 4])
+            ->orderBy('id_solicitud', 'desc')
+            ->first();
+    }
+
     public function iniciarTrabajo($idCanal)
     {
-        $canal    = CanalChat::findOrFail($idCanal);
-        $userId   = Auth::id();
-        $solicitud = $canal->solicitud;
+        $canal   = CanalChat::findOrFail($idCanal);
+        $userId  = Auth::id();
+        $solicitud = $this->resolverSolicitudActiva($canal);
 
-        // Solo el chambeador del canal puede iniciar
-        if ($canal->id_tecnico_usuario !== $userId) {
-            abort(403);
-        }
+        if ($canal->id_tecnico_usuario !== $userId) abort(403);
+        if (!$solicitud) abort(404, 'No hay trabajo activo en este chat.');
 
         $solicitud->update(['id_estatus_solicitud' => 3]);
 
@@ -235,17 +286,14 @@ class ChatController extends Controller
         return redirect()->back()->with('success', '¡Trabajo marcado como iniciado!');
     }
 
-    // ✅ AGREGADO: Chambeador marca el trabajo como terminado (estatus 4 = Completada)
     public function terminarTrabajo($idCanal)
     {
-        $canal    = CanalChat::findOrFail($idCanal);
-        $userId   = Auth::id();
-        $solicitud = $canal->solicitud;
+        $canal   = CanalChat::findOrFail($idCanal);
+        $userId  = Auth::id();
+        $solicitud = $this->resolverSolicitudActiva($canal);
 
-        // Solo el chambeador del canal puede terminar
-        if ($canal->id_tecnico_usuario !== $userId) {
-            abort(403);
-        }
+        if ($canal->id_tecnico_usuario !== $userId) abort(403);
+        if (!$solicitud) abort(404, 'No hay trabajo activo en este chat.');
 
         $solicitud->update(['id_estatus_solicitud' => 4]);
 
@@ -260,17 +308,14 @@ class ChatController extends Controller
         return redirect()->back()->with('success', '¡Trabajo marcado como terminado!');
     }
 
-    // ✅ AGREGADO: Cliente confirma que el trabajo está completo (estatus 9 = Finalizada)
     public function confirmarTrabajo($idCanal)
     {
-        $canal    = CanalChat::findOrFail($idCanal);
-        $userId   = Auth::id();
-        $solicitud = $canal->solicitud;
+        $canal   = CanalChat::findOrFail($idCanal);
+        $userId  = Auth::id();
+        $solicitud = $this->resolverSolicitudActiva($canal);
 
-        // Solo el cliente de la solicitud puede confirmar
-        if ($solicitud->id_cliente_usuario !== $userId) {
-            abort(403);
-        }
+        if (!$solicitud) abort(404, 'No hay trabajo activo en este chat.');
+        if ($solicitud->id_cliente_usuario !== $userId) abort(403);
 
         $solicitud->update(['id_estatus_solicitud' => 9]);
 

@@ -24,7 +24,7 @@ class ProposalController extends Controller
             'solicitud_id'    => 'required|exists:solicitudes_servicio,id_solicitud',
             'precio'          => 'required|numeric|min:1',
             'tiempo_cantidad' => 'required|integer|min:1',
-            'tiempo_unidad'   => 'required|in:horas,dias,semanas',
+            'tiempo_unidad'   => 'required|in:horas,dias,semanas,minutos,meses',
             'descripcion'     => 'required|string|max:1000',
         ]);
 
@@ -32,6 +32,34 @@ class ProposalController extends Controller
         $solicitudId = $request->solicitud_id;
 
         $solicitud = SolicitudServicio::findOrFail($solicitudId);
+        $user = Auth::user();
+
+        // Evitar postulación si no tiene un oficio válido
+        if (empty($user->oficio) || strtolower($user->oficio) === 'otro') {
+            return redirect()->route('chambeador.miperfil.editar')
+                ->with('error', 'Debes configurar un oficio válido en tu perfil antes de poder enviar propuestas.');
+        }
+
+        $categoriaAOficio = [
+            'Plomería' => 'Plomero',
+            'Electricidad' => 'Electricista',
+            'Carpintería' => 'Carpintero',
+            'Albañilería' => 'Albañil',
+            'Pintura' => 'Pintor',
+            'Jardinería' => 'Jardinero',
+            'Limpieza' => 'Limpieza',
+            'Mecánica' => 'Mecánico',
+            'Tecnología' => 'Tecnología',
+            'Herrería' => 'Herrero',
+            'Cerrajería' => 'Cerrajero',
+        ];
+
+        $oficioRequerido = $categoriaAOficio[$solicitud->categoria->nombre_servicio ?? ''] ?? null;
+
+        if ($oficioRequerido && $user->oficio !== $oficioRequerido) {
+            return redirect()->back()
+                ->with('error', 'Tu oficio actual (' . $user->oficio . ') no coincide con el requerido para este trabajo (' . $oficioRequerido . ').');
+        }
 
         // Evitar que el cliente envíe propuesta a su propia solicitud
         if ($solicitud->id_cliente_usuario == $userId) {
@@ -70,11 +98,8 @@ class ProposalController extends Controller
                 'id_estatus_propuesta' => 1, // Pendiente
             ]);
 
-            // 2. Crear canal privado (id_solicitud + id_tecnico_usuario)
-            $canal = CanalChat::firstOrCreate([
-                'id_solicitud'       => $solicitudId,
-                'id_tecnico_usuario' => $userId,
-            ]);
+            // 2. Crear canal unificado (reutiliza el canal existente entre el par)
+            $canal = CanalChat::encontrarOCrear($solicitud->id_cliente_usuario, $userId);
 
             // 3. Mensaje automático — distinto si es reenvío (segunda cotización)
             $esReenvio   = $todasLasPropuestas->count() === 1; // Ya tenía 1 rechazada
@@ -83,13 +108,13 @@ class ProposalController extends Controller
             if ($esReenvio) {
                 $mensajeAuto = "🔄 *Nueva cotización (2do intento)*\n\n"
                     . "💰 Monto: $" . number_format($request->precio, 2) . "\n"
-                    . "⏱ Tiempo estimado: {$tiempo}\n\n"
+                    . "⏱ Tiempo estimado: " . $request->tiempo_cantidad . " " . $request->tiempo_unidad . "\n\n"
                     . "📝 {$request->descripcion}\n\n"
                     . "— Esta es mi segunda y última cotización para este trabajo.";
             } else {
                 $mensajeAuto = "💼 *Nueva cotización recibida*\n\n"
                     . "💰 Monto: $" . number_format($request->precio, 2) . "\n"
-                    . "⏱ Tiempo estimado: {$tiempo}\n\n"
+                    . "⏱ Tiempo estimado: " . $request->tiempo_cantidad . " " . $request->tiempo_unidad . "\n\n"
                     . "📝 {$request->descripcion}\n\n"
                     . "— Puedes responder aquí para negociar o hacer preguntas.";
             }
@@ -146,10 +171,16 @@ class ProposalController extends Controller
                 'id_estatus_solicitud' => 2, // Activa
             ]);
 
-            // Mensaje automático en el canal privado
-            $canal = CanalChat::where('id_solicitud', $solicitud->id_solicitud)
+            // Mensaje automático en el canal unificado del par
+            $canal = CanalChat::where('id_cliente_usuario', $solicitud->id_cliente_usuario)
                 ->where('id_tecnico_usuario', $propuesta->id_tecnico_usuario)
                 ->first();
+
+            if (!$canal) {
+                $canal = CanalChat::whereHas('solicitud', function ($q) use ($solicitud) {
+                    $q->where('id_cliente_usuario', $solicitud->id_cliente_usuario);
+                })->where('id_tecnico_usuario', $propuesta->id_tecnico_usuario)->first();
+            }
 
             if ($canal) {
                 LogMensajeria::create([
@@ -196,9 +227,16 @@ class ProposalController extends Controller
         $propuesta->update(['id_estatus_propuesta' => 3]);
 
         // ✅ Mensaje automático en el chat avisando al chambeador
-        $canal = CanalChat::where('id_solicitud', $solicitud->id_solicitud)
+        // Buscar el canal unificado del par
+        $canal = CanalChat::where('id_cliente_usuario', $solicitud->id_cliente_usuario)
             ->where('id_tecnico_usuario', $propuesta->id_tecnico_usuario)
             ->first();
+
+        if (!$canal) {
+            $canal = CanalChat::whereHas('solicitud', function ($q) use ($solicitud) {
+                $q->where('id_cliente_usuario', $solicitud->id_cliente_usuario);
+            })->where('id_tecnico_usuario', $propuesta->id_tecnico_usuario)->first();
+        }
 
         if ($canal) {
             // Si ya usó sus 2 intentos, el mensaje cierra la puerta
@@ -241,9 +279,16 @@ class ProposalController extends Controller
                 'id_estatus_solicitud' => 2,
             ]);
 
-            $canal = CanalChat::where('id_solicitud', $solicitud->id_solicitud)
+            // Buscar el canal unificado del par
+            $canal = CanalChat::where('id_cliente_usuario', $solicitud->id_cliente_usuario)
                 ->where('id_tecnico_usuario', Auth::id())
                 ->first();
+
+            if (!$canal) {
+                $canal = CanalChat::whereHas('solicitud', function ($q) use ($solicitud) {
+                    $q->where('id_cliente_usuario', $solicitud->id_cliente_usuario);
+                })->where('id_tecnico_usuario', Auth::id())->first();
+            }
 
             if ($canal) {
                 LogMensajeria::create([

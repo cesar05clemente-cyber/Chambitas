@@ -314,8 +314,37 @@ class ChambeadorController extends Controller
      */
     public function generarPropuesta($id)
     {
+        $user = Auth::user();
+
+        // Evitar postulación si no tiene un oficio válido
+        if (empty($user->oficio) || strtolower($user->oficio) === 'otro') {
+            return redirect()->route('chambeador.miperfil.editar')
+                ->with('error', 'Debes configurar un oficio válido en tu perfil antes de poder postularte a un trabajo.');
+        }
+
         // IMPORTANTE: Ya no es Mock, ahora busca la solicitud real para que el ID sea correcto
         $solicitudReal = SolicitudServicio::findOrFail($id);
+
+        $categoriaAOficio = [
+            'Plomería' => 'Plomero',
+            'Electricidad' => 'Electricista',
+            'Carpintería' => 'Carpintero',
+            'Albañilería' => 'Albañil',
+            'Pintura' => 'Pintor',
+            'Jardinería' => 'Jardinero',
+            'Limpieza' => 'Limpieza',
+            'Mecánica' => 'Mecánico',
+            'Tecnología' => 'Tecnología',
+            'Herrería' => 'Herrero',
+            'Cerrajería' => 'Cerrajero',
+        ];
+
+        $oficioRequerido = $categoriaAOficio[$solicitudReal->categoria->nombre_servicio ?? ''] ?? null;
+
+        if ($oficioRequerido && $user->oficio !== $oficioRequerido) {
+            return redirect()->route('chambeador.servicios')
+                ->with('error', 'Tu oficio actual (' . $user->oficio . ') no coincide con el requerido para este trabajo (' . $oficioRequerido . ').');
+        }
 
         $solicitud = [
             'id' => $solicitudReal->id_solicitud,

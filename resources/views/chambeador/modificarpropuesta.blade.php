@@ -53,10 +53,11 @@
                     <select name="tiempo_unidad"
                         class="w-full px-4 py-4 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition-all appearance-none"
                         required>
+                        <option value="minutos" {{ $propuesta['tiempo_unidad'] == 'minutos' ? 'selected' : '' }}>Minutos</option>
                         <option value="horas" {{ $propuesta['tiempo_unidad'] == 'horas' ? 'selected' : '' }}>Horas</option>
                         <option value="dias" {{ $propuesta['tiempo_unidad'] == 'dias' ? 'selected' : '' }}>Días</option>
-                        <option value="semanas" {{ $propuesta['tiempo_unidad'] == 'semanas' ? 'selected' : '' }}>Semanas
-                        </option>
+                        <option value="semanas" {{ $propuesta['tiempo_unidad'] == 'semanas' ? 'selected' : '' }}>Semanas</option>
+                        <option value="meses" {{ $propuesta['tiempo_unidad'] == 'meses' ? 'selected' : '' }}>Meses</option>
                     </select>
                 </div>
             </div>
@@ -97,4 +98,24 @@
             </div>
         </form>
     </div>
+
+    @push('scripts')
+    <script>
+        // Restricción para el campo de precio (evitar e, +, -, .)
+        const precioInput = document.querySelector('input[name="precio"]');
+        if (precioInput) {
+            precioInput.addEventListener('keydown', (e) => {
+                // Bloquear 'e', 'E', '+', '-'
+                if (['e', 'E', '+', '-'].includes(e.key)) {
+                    e.preventDefault();
+                }
+            });
+
+            // Limpieza extra en el evento input por si acaso pegan texto
+            precioInput.addEventListener('input', () => {
+                precioInput.value = precioInput.value.replace(/[eE\+\-]/g, '');
+            });
+        }
+    </script>
+    @endpush
 @endsection

@@ -69,9 +69,15 @@
                                         </p>
                                     </div>
 
-                                    <p class="text-[10px] font-extrabold text-blue-500 uppercase tracking-tighter mb-1">
-                                        {{ $jobTitle }}
-                                    </p>
+                                    <div class="flex items-center gap-2 mb-1">
+                                        <p class="text-[10px] font-extrabold text-blue-500 uppercase tracking-tighter">
+                                            {{ $jobTitle }}
+                                        </p>
+                                        @if(!request()->is('chambeador*') && $otroUsuario?->oficio)
+                                            <span class="text-gray-300">|</span>
+                                            <span class="text-[10px] text-blue-600 font-extrabold uppercase tracking-tighter">{{ $otroUsuario->oficio }}</span>
+                                        @endif
+                                    </div>
 
                                     <div class="flex items-center justify-between">
                                         <p class="text-sm truncate pr-4 {{ $ultimoMensaje && !$ultimoMensaje->is_read && $ultimoMensaje->id_remitente_usuario != $userId ? 'text-gray-900 font-bold' : 'text-gray-500' }}">

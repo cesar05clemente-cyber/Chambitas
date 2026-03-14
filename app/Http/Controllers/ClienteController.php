@@ -229,14 +229,8 @@ class ClienteController extends Controller
                 'enviado_por_cliente'  => true,
             ]);
 
-            // 3. Canal de chat
-            $canal = \App\Models\CanalChat::firstOrCreate([
-                'id_solicitud'       => $solicitud->id_solicitud,
-                'id_tecnico_usuario' => $chambeadorId,
-            ], [
-                'id_cliente_usuario' => $userId,
-                'fecha_creacion'     => now(),
-            ]);
+            // 3. Canal de chat unificado (reutiliza el canal existente entre el par)
+            $canal = \App\Models\CanalChat::encontrarOCrear($userId, $chambeadorId);
 
             // 4. Mensaje automático
             $mensajeAuto = "🎁 *¡Has recibido una oferta directa!*\n\n"
@@ -332,20 +326,8 @@ class ClienteController extends Controller
     {
         $userId = Auth::id();
 
-        // Buscamos si ya existe un canal directo con este técnico
-        $canal = \App\Models\CanalChat::where('id_cliente_usuario', $userId)
-            ->where('id_tecnico_usuario', $id)
-            ->whereNull('id_solicitud')
-            ->first();
-
-        // Si no existe, lo creamos
-        if (!$canal) {
-            $canal = \App\Models\CanalChat::create([
-                'id_cliente_usuario' => $userId,
-                'id_tecnico_usuario' => $id,
-                'fecha_creacion' => now(),
-            ]);
-        }
+        // Reutiliza el canal unificado por par (cliente, técnico)
+        $canal = \App\Models\CanalChat::encontrarOCrear($userId, $id);
 
         return redirect()->route('cliente.chat.show', $canal->id_canal);
     }
