@@ -90,6 +90,8 @@
                     class="w-full max-w-sm space-y-6 flex flex-col items-center">
                     @csrf
                     <input type="hidden" name="role_view" value="{{ $role }}">
+                    {{-- Detectado en JS: vale "1" si se ejecuta dentro de la app nativa Capacitor --}}
+                    <input type="hidden" name="_capacitor" id="input-capacitor" value="0">
                     <!-- Email Input -->
                     <div class="relative w-full">
                         <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
@@ -225,47 +227,89 @@
 @push('scripts')
 <script>
 /**
- * Google OAuth - Capacitor Bridge
+ * Capacitor Bridge — Login Page
  *
- * En navegador web: redirige normalmente con window.location.
- * En app nativa (Capacitor): usa @capacitor/browser (Chrome Custom Tabs)
- * para que Google no detecte el WebView y bloquee el login (Error 400).
+ * 1. Detecta si estamos en app nativa y activa el flag "_capacitor=1" en el
+ *    formulario de email/password para que el servidor use mobileRedirect().
+ *
+ * 2. Botón Google: usa @capacitor/browser (Chrome Custom Tabs) en plataforma
+ *    nativa para que Google no bloquee el login (Error 400 en WebView).
+ *
+ * 3. Escucha appUrlOpen para capturar el token del Custom URL Scheme
+ *    com.chambitas.app://auth?token=XXX y navegarlo dentro del WebView.
  */
 document.addEventListener('DOMContentLoaded', function () {
-    const btn = document.getElementById('btn-google-login');
-    if (!btn) return;
 
-    btn.addEventListener('click', async function () {
-        const url = btn.dataset.url;
+    // -----------------------------------------------------------
+    // Detección de plataforma nativa
+    // -----------------------------------------------------------
+    const isNative = !!(window.Capacitor && window.Capacitor.isNativePlatform
+        ? window.Capacitor.isNativePlatform()
+        : false);
 
-        // ¿Estamos corriendo dentro de la app nativa de Capacitor?
-        const isNative = window.Capacitor && window.Capacitor.isNativePlatform
-            ? window.Capacitor.isNativePlatform()
-            : false;
-
-        if (!isNative) {
-            // En web: comportamiento normal
-            window.location.href = url;
-            return;
+    // -----------------------------------------------------------
+    // 1. Login por Email — marcar el formulario como nativo
+    // -----------------------------------------------------------
+    if (isNative) {
+        const capacitorInput = document.getElementById('input-capacitor');
+        if (capacitorInput) {
+            capacitorInput.value = '1';
         }
+    }
 
-        // En app nativa: abrir en Chrome Custom Tabs para que Google no bloquee
+    // -----------------------------------------------------------
+    // 2. Botón Google — abrir Chrome Custom Tabs en nativo
+    // -----------------------------------------------------------
+    const btn = document.getElementById('btn-google-login');
+    if (btn) {
+        btn.addEventListener('click', async function () {
+            const url = btn.dataset.url;
+
+            if (!isNative) {
+                window.location.href = url;
+                return;
+            }
+
+            try {
+                const { Browser } = window.CapacitorPlugins || {};
+                if (Browser) {
+                    await Browser.open({ url: url, presentationStyle: 'fullscreen' });
+                } else {
+                    window.open(url, '_system');
+                }
+            } catch (e) {
+                window.location.href = url;
+            }
+        });
+    }
+
+    // -----------------------------------------------------------
+    // 3. appUrlOpen — procesa el token del Custom URL Scheme
+    //    tanto si viene del login por email como de Google OAuth
+    // -----------------------------------------------------------
+    if (isNative && window.Capacitor) {
         try {
-            const { Browser } = window.CapacitorPlugins || {};
-            if (Browser) {
-                await Browser.open({
-                    url: url,
-                    presentationStyle: 'fullscreen'
+            const { App } = window.CapacitorPlugins || {};
+            if (App) {
+                App.addListener('appUrlOpen', function (data) {
+                    // data.url = "com.chambitas.app://auth?token=XXXX"
+                    const url = data.url || '';
+                    if (url.startsWith('com.chambitas.app://auth')) {
+                        const queryString = url.split('?')[1] || '';
+                        const params = new URLSearchParams(queryString);
+                        const token = params.get('token');
+                        if (token) {
+                            // Navega al endpoint que intercambia el token por sesión
+                            const callbackUrl = '{{ route("auth.mobile.callback") }}?token=' + encodeURIComponent(token);
+                            window.location.href = callbackUrl;
+                        }
+                    }
                 });
-            } else {
-                // Fallback si el plugin no cargó
-                window.open(url, '_system');
             }
         } catch (e) {
-            // Fallback final
-            window.location.href = url;
+            console.warn('Capacitor App listener error:', e);
         }
-    });
+    }
 });
 </script>
 @endpush

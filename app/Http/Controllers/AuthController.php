@@ -204,6 +204,17 @@ class AuthController extends Controller
 
                     Auth::login($user, true); // Logueo forzado exitoso con "remember me"
                     $request->session()->regenerate();
+
+                    // En la app nativa de Capacitor el WebView descarta las cookies
+                    // de sesión con SameSite=Lax. Usamos el mismo mecanismo de token
+                    // de un solo uso que Google OAuth para establecer la sesión.
+                    $isNative = $request->header('X-Capacitor-Platform')
+                        || $request->input('_capacitor') === '1';
+
+                    if ($isNative) {
+                        return $this->mobileRedirect($user, $request->input('role_view'));
+                    }
+
                     return $this->redirectBasedOnRole($user);
                 }
             }

@@ -1,5 +1,10 @@
 import './bootstrap';
 import { App } from '@capacitor/app';
+import { Browser } from '@capacitor/browser';
+
+// Exponer los plugins de Capacitor globalmente para que los scripts
+// inline de las vistas Blade puedan accederlos via window.CapacitorPlugins
+window.CapacitorPlugins = { App, Browser };
 
 document.addEventListener('DOMContentLoaded', () => {
 
@@ -14,13 +19,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 2. App URL Open - interceptar el retorno del Custom URL Scheme desde Chrome Custom Tabs
     //
-    // Flujo Mobile Google Login:
-    //   1. Browser.open(googleUrl) → Chrome Custom Tabs
-    //   2. Google Auth → Laravel callback → genera token → redirige a /auth/mobile-bridge
-    //   3. mobile-bridge.blade.php redirige a  com.chambitas.app://auth?token=XXX
-    //   4. Android detecta el custom scheme → cierra Chrome → dispara appUrlOpen
-    //   5. Este listener extrae el token y navega el WebView a /auth/mobile-callback
-    //   6. Laravel establece la sesión en el WebView → dashboard ✅
+    // Flujo Mobile Login (Email y Google):
+    //   1. [Email] POST /login con _capacitor=1 → servidor llama mobileRedirect()
+    //      [Google] Browser.open(googleUrl) → Chrome Custom Tabs → Google Auth → mobileRedirect()
+    //   2. Servidor genera token (cache 5min) → HTTP 302 → com.chambitas.app://auth?token=XXX
+    //   3. Android detecta el custom scheme → cierra Chrome → dispara appUrlOpen
+    //   4. Este listener extrae el token y navega el WebView a /auth/mobile-callback
+    //   5. Laravel intercambia token → Auth::login($user) → sesión en WebView → dashboard ✅
     App.addListener('appUrlOpen', (event) => {
         if (!event || !event.url) return;
 
