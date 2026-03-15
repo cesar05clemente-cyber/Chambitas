@@ -283,33 +283,6 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // -----------------------------------------------------------
-    // 3. appUrlOpen — procesa el token del Custom URL Scheme
-    //    tanto si viene del login por email como de Google OAuth
-    // -----------------------------------------------------------
-    if (isNative && window.Capacitor) {
-        try {
-            const { App } = window.CapacitorPlugins || {};
-            if (App) {
-                App.addListener('appUrlOpen', function (data) {
-                    // data.url = "com.chambitas.app://auth?token=XXXX"
-                    const url = data.url || '';
-                    if (url.startsWith('com.chambitas.app://auth')) {
-                        const queryString = url.split('?')[1] || '';
-                        const params = new URLSearchParams(queryString);
-                        const token = params.get('token');
-                        if (token) {
-                            // Navega al endpoint que intercambia el token por sesión
-                            const callbackUrl = '{{ route("auth.mobile.callback") }}?token=' + encodeURIComponent(token);
-                            window.location.href = callbackUrl;
-                        }
-                    }
-                });
-            }
-        } catch (e) {
-            console.warn('Capacitor App listener error:', e);
-        }
-    }
 });
 </script>
 @endpush
