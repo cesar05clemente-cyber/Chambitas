@@ -273,7 +273,9 @@ document.addEventListener('DOMContentLoaded', function () {
             try {
                 const { Browser } = window.CapacitorPlugins || {};
                 if (Browser) {
-                    await Browser.open({ url: url, presentationStyle: 'fullscreen' });
+                    // Agrega el flag para que el backend sepa que es Capacitor y genere el Token
+                    const mobileUrl = url + (url.indexOf('?') > -1 ? '&' : '?') + 'capacitor=1';
+                    await Browser.open({ url: mobileUrl, presentationStyle: 'fullscreen' });
                 } else {
                     window.open(url, '_system');
                 }

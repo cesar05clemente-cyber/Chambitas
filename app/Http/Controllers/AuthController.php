@@ -369,12 +369,14 @@ class AuthController extends Controller
         
         $role = $request->input('role', 'cliente');
         $action = $request->input('action', 'login');
+        $isCapacitor = $request->input('capacitor') == '1';
         
         // --- NUEVO: Usar el state de OAuth en lugar de cookies de sesión ---
         // Codificamos la intención en base64 para que sobreviva el ida y vuelta de Chrome Custom Tabs
         $statePayload = base64_encode(json_encode([
             'role' => $role, 
-            'action' => $action
+            'action' => $action,
+            'capacitor' => $isCapacitor
         ]));
 
         /** @var \Laravel\Socialite\Two\GoogleProvider $driver */
@@ -399,11 +401,13 @@ class AuthController extends Controller
             
             $intentRole = $metadata['role'] ?? 'cliente';
             $authAction = $metadata['action'] ?? 'login';
+            $isCapacitor = !empty($metadata['capacitor']);
 
             Log::info('Google Auth Callback Received', [
                 'has_state' => !empty($stateParam),
                 'role_intent' => $intentRole,
-                'action_intent' => $authAction
+                'action_intent' => $authAction,
+                'is_capacitor' => $isCapacitor
             ]);
 
             /** @var \Laravel\Socialite\Two\GoogleProvider $driver */
@@ -420,7 +424,10 @@ class AuthController extends Controller
                 ->orWhere('email', $googleUser->getEmail())
                 ->first();
 
-            if (Auth::check()) {
+            // Si es web estandar (no Capacitor) y ya esta autenticado, mandamos error.
+            // Si ES Capacitor, ignoramos colisiones de sesion de Chrome Custom Tabs
+            // porque la cookie de Chrome no estara en el WebView de todos modos.
+            if (!$isCapacitor && Auth::check()) {
                 /** @var \App\Models\User $currentUser */
                 $currentUser = Auth::user();
                 $isSameUser = false;
@@ -455,7 +462,9 @@ class AuthController extends Controller
                     return redirect()->route('register.chambeador.complete');
                 }
                 Auth::login($user, true); // Logueo con "remember me"
-                return $this->mobileRedirect($user, $intentRole);
+                return $isCapacitor 
+                    ? $this->mobileRedirect($user, $intentRole) 
+                    : redirect($this->resolveRedirectPath($user, $intentRole));
             } else {
                 if ($authAction === 'login') {
                     $route = ($intentRole === 'chambeador') ? 'register.chambeador' : 'register.cliente';
@@ -476,7 +485,9 @@ class AuthController extends Controller
                     'fecha_registro' => now(),
                 ]);
                 Auth::login($newUser, true); // Logueo con "remember me"
-                return $this->mobileRedirect($newUser, $intentRole);
+                return $isCapacitor 
+                    ? $this->mobileRedirect($newUser, $intentRole) 
+                    : redirect($this->resolveRedirectPath($newUser, $intentRole));
             }
         } catch (\Exception $e) {
             Log::error('Google Auth Failed: ' . $e->getMessage());
