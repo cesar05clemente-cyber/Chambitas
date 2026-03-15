@@ -38,30 +38,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 if (token) {
                     // Depuración visual temporal para asegurar que el Intent se captura en el dispositivo
-                    alert('Token nativo capturado. Conectando sesión...');
+                    alert('Token nativo capturado. Conectando sesión directamente...');
                     
-                    // Hacer la petición GET vía Axios para que el WebView reciba y guarde el Set-Cookie SameSite=None
-                    axios.get('/auth/mobile-callback?token=' + encodeURIComponent(token), {
-                        headers: {
-                            'Accept': 'application/json'
-                        }
-                    })
-                    .then(res => {
-                        if (res.data && res.data.success) {
-                            // Ahora navegamos al redirect. El WebView ya guardó la cookie de sesión.
-                            window.location.href = res.data.redirect_url;
-                        } else {
-                            alert('Respuesta inesperada del servidor.');
-                            window.location.href = '/login';
-                        }
-                    })
-                    .catch(err => {
-                        let msg = err.response && err.response.data && err.response.data.error 
-                                ? err.response.data.error 
-                                : err.message;
-                        alert('Error en conexión: ' + msg);
-                        window.location.href = '/login';
-                    });
+                    // Al navegar directamente, forzamos al motor nativo (Chromium) a procesar
+                    // el header Set-Cookie de forma síncrona junto con el HTTP 302 Redirect.
+                    window.location.href = '/auth/mobile-callback?token=' + encodeURIComponent(token);
                 }
                 return;
             }
