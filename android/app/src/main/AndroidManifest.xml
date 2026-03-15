@@ -8,6 +8,7 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:usesCleartextTraffic="true"
+        android:networkSecurityConfig="@xml/network_security_config"
         android:theme="@style/AppTheme">
 
         <activity
@@ -23,7 +24,7 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
-            <!-- Este filtro es el que captura el esquema personalizado de forma agresiva -->
+            <!-- Filtro para el esquema personalizado (OAuth Return) -->
             <intent-filter android:label="chambitas_oauth">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -31,14 +32,12 @@
                 <data android:scheme="com.chambitas.app" />
             </intent-filter>
 
-            <!-- Deep links para Desarrollo y Producción -->
+            <!-- Deep links para Producción (Laravel Cloud) -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="http" android:host="192.168.1.73.nip.io" />
                 <data android:scheme="https" android:host="chambitas-main-p547zu.laravel.cloud" />
-                <data android:scheme="https" android:host="ashlynn-unsatiated-gainfully.ngrok-free.dev" />
             </intent-filter>
 
         </activity>
