@@ -466,28 +466,14 @@ class AuthController extends Controller
                     ? $this->mobileRedirect($user, $intentRole) 
                     : redirect($this->resolveRedirectPath($user, $intentRole));
             } else {
-                if ($authAction === 'login') {
-                    $route = ($intentRole === 'chambeador') ? 'register.chambeador' : 'register.cliente';
-                    return redirect()->route($route)->withErrors(['email' => 'No tienes cuenta creada. Por favor regístrate para continuar.']);
-                }
                 if ($intentRole === 'chambeador') {
                     session(['google_auth_user' => ['id' => $googleUser->getId(), 'name' => $googleUser->getName(), 'email' => $googleUser->getEmail(), 'avatar' => $googleUser->getAvatar()]]);
                     return redirect()->route('register.chambeador.complete');
                 }
-                /** @var \App\Models\User $newUser */
-                $newUser = User::query()->create([
-                    'nombre_completo' => $googleUser->getName(),
-                    'email' => $googleUser->getEmail(),
-                    'google_id' => $googleUser->getId(),
-                    'avatar' => $googleUser->getAvatar(),
-                    'id_rol' => 3,
-                    'email_verified_at' => now(),
-                    'fecha_registro' => now(),
-                ]);
-                Auth::login($newUser, true); // Logueo con "remember me"
-                return $isCapacitor 
-                    ? $this->mobileRedirect($newUser, $intentRole) 
-                    : redirect($this->resolveRedirectPath($newUser, $intentRole));
+                
+                // Si es cliente, mandarlo también a completar su perfil (teléfono + ubicación obligatoria)
+                session(['google_auth_user' => ['id' => $googleUser->getId(), 'name' => $googleUser->getName(), 'email' => $googleUser->getEmail(), 'avatar' => $googleUser->getAvatar()]]);
+                return redirect()->route('register.cliente.complete');
             }
         } catch (\Exception $e) {
             Log::error('Google Auth Failed: ' . $e->getMessage());
@@ -660,6 +646,62 @@ class AuthController extends Controller
 
             DB::commit();
             session()->forget(['google_auth_user', 'google_auth_role', 'google_auth_existing_user_id']);
+            Auth::login($user, true); // Logueo con "remember me"
+            return $this->redirectBasedOnRole($user);
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return back()->with('error', 'Error al completar registro: ' . $e->getMessage());
+        }
+    }
+
+    public function showCompleteClienteRegister()
+    {
+        if (!session()->has('google_auth_user'))
+            return redirect()->route('login.cliente');
+        $googleUser = (object) session('google_auth_user');
+        return view('auth.complete-register-cliente', ['googleUser' => $googleUser]);
+    }
+
+    public function completeClienteRegister(Request $request)
+    {
+        if (!session()->has('google_auth_user'))
+            return redirect()->route('login.cliente');
+        
+        $googleUser = (object) session('google_auth_user');
+        
+        $validated = $request->validate([
+            'telefono' => 'required|digits:10',
+            'ubicacion_nombre' => 'required|string|max:255',
+            'coordenada_latitud' => 'required|numeric',
+            'coordenada_longitud' => 'required|numeric',
+            'terms' => 'required|accepted',
+        ], [
+            'telefono.required' => 'El teléfono es obligatorio.',
+            'telefono.digits' => 'El teléfono debe tener exactamente 10 números.',
+            'ubicacion_nombre.required' => 'Debes obtener tu ubicación presionando el botón "Obtener".',
+            'terms.required' => 'Debes aceptar los Términos y Condiciones.',
+            'terms.accepted' => 'Debes aceptar los Términos y Condiciones.',
+        ]);
+
+        DB::beginTransaction();
+        try {
+            /** @var \App\Models\User $user */
+            $user = User::query()->create([
+                'nombre_completo' => $googleUser->name,
+                'email' => $googleUser->email,
+                'telefono_movil' => $validated['telefono'],
+                'ubicacion_nombre' => $validated['ubicacion_nombre'],
+                'coordenada_latitud' => $validated['coordenada_latitud'],
+                'coordenada_longitud' => $validated['coordenada_longitud'],
+                'google_id' => $googleUser->id,
+                'avatar' => $googleUser->avatar,
+                'id_rol' => 3, // Cliente
+                'email_verified_at' => now(), // Verificado automáticamente por Google
+                'fecha_registro' => now(),
+            ]);
+
+            DB::commit();
+            session()->forget(['google_auth_user']);
             Auth::login($user, true); // Logueo con "remember me"
             return $this->redirectBasedOnRole($user);
         } catch (\Exception $e) {

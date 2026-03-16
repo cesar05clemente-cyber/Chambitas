@@ -66,6 +66,10 @@ Route::controller(AuthController::class)->group(function () {
     Route::get('/register/chambeador/complete', 'showCompleteChambeadorRegister')->name('register.chambeador.complete');
     Route::post('/register/chambeador/complete', 'completeChambeadorRegister')->name('register.chambeador.complete.store');
 
+    // Complete Register (Cliente)
+    Route::get('/register/cliente/complete', 'showCompleteClienteRegister')->name('register.cliente.complete');
+    Route::post('/register/cliente/complete', 'completeClienteRegister')->name('register.cliente.complete.store');
+
     // VACIAR PERFIL: Para volver a rellenar datos a mano (Personal Oscar)
     Route::post('/perfil/reset', 'resetProfile')->name('perfil.reset')->middleware('auth');
 

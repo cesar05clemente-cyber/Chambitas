@@ -1,13 +1,13 @@
 // Top-level build file where you can add configuration options common to all sub-projects/modules.
 
 buildscript {
-    
+
     repositories {
         google()
         mavenCentral()
     }
     dependencies {
-        classpath 'com.android.tools.build:gradle:8.13.0'
+        classpath 'com.android.tools.build:gradle:8.7.3'
         classpath 'com.google.gms:google-services:4.4.4'
 
         // NOTE: Do not place your application dependencies here; they belong
@@ -21,6 +21,25 @@ allprojects {
     repositories {
         google()
         mavenCentral()
+    }
+
+    // Fix para plugins de node_modules (Capacitor) que usan proguard-android.txt
+    // y fallan con versiones nuevas de AGP.
+    subprojects {
+        afterEvaluate { project ->
+            if (project.hasProperty('android')) {
+                project.android.buildTypes.all { buildType ->
+                    try {
+                        def files = buildType.proguardFiles
+                        if (files.contains('proguard-android.txt')) {
+                            buildType.proguardFiles = files.collect { it == 'proguard-android.txt' ? 'proguard-android-optimize.txt' : it }
+                        }
+                    } catch (Exception e) {
+                        // Silently fail if proguard files are not accessible
+                    }
+                }
+            }
+        }
     }
 
     // Fix: kotlin-stdlib 1.8+ ya incluye jdk7/jdk8 internamente.

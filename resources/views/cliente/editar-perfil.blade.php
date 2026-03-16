@@ -183,6 +183,7 @@
             const lonInput = document.getElementById('coordenada_longitud');
             const mapContainer = document.getElementById('map-container');
             const mapIframe = document.getElementById('map-iframe');
+            const ubicInput = document.getElementById('ubicacion_nombre');
             const previewUbic = document.getElementById('preview-ubicacion');
 
             // Preview de Avatar
@@ -203,34 +204,28 @@
                 }
             });
 
-            // Sincronizar la tarjeta preview al escribir en el campo de texto
-            ubicInput.addEventListener('input', function () {
-                previewUbic.textContent = this.value || '—';
-            });
-
-            // ─── Reverse geocoding con Nominatim (gratuito, sin API key) ──────────
+            // ─── Reverse geocoding con Nominatim (gratuito, mayor precisión) ─────
             async function obtenerNombreLugar(lat, lon) {
                 try {
                     const res = await fetch(
-                        `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}&accept-language=es`,
+                        `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}&zoom=18&addressdetails=1&accept-language=es`,
                         { headers: { 'Accept-Language': 'es' } }
                     );
                     const data = await res.json();
                     const addr = data.address || {};
 
-                    // Construir nombre legible: colonia/barrio, ciudad, estado
-                    const partes = [
-                        addr.suburb || addr.neighbourhood || addr.village || addr.town || addr.county || '',
-                        addr.city || addr.municipality || addr.state_district || '',
-                        addr.state || '',
-                    ].filter(Boolean);
+                    // Prioridad: colonia > barrio > pueblo > ciudad > municipio > estado
+                    const colonia = addr.suburb || addr.neighbourhood || addr.quarter || addr.village || addr.hamlet || '';
+                    const ciudad  = addr.city || addr.town || addr.municipality || addr.county || '';
+                    const estado  = addr.state || '';
 
-                    return partes.length ? partes.join(', ') : (data.display_name?.split(',').slice(0, 3).join(',') || '');
+                    const partes = [colonia, ciudad, estado].filter(Boolean);
+                    return partes.length ? partes.join(', ') : (data.display_name?.split(',').slice(0, 4).join(',').trim() || '');
                 } catch (e) {
                     return '';
                 }
             }
-            // ────────────────────────────────────────────────────────────────────────
+            // ─────────────────────────────────────────────────────────────────────
 
             geoBtn.addEventListener('click', function () {
                 if (!navigator.geolocation) {
@@ -249,34 +244,42 @@
                         latInput.value = lat;
                         lonInput.value = lon;
 
-                        // 2. Obtener nombre del lugar y rellenarlo
-                        geoText.textContent = 'Obteniendo nombre del lugar...';
+                        // 2. Obtener nombre del lugar con colonia incluida
+                        geoText.textContent = 'Obteniendo dirección...';
                         const nombreLugar = await obtenerNombreLugar(lat, lon);
                         if (nombreLugar) {
                             ubicInput.value = nombreLugar;
-                            previewUbic.textContent = nombreLugar;
+                            ubicInput.classList.add('ring-2', 'ring-green-400');
+                            if (previewUbic) previewUbic.textContent = nombreLugar;
                         }
 
                         // 3. Actualizar mapa
-                        mapIframe.src = `https://maps.google.com/maps?q=${lat},${lon}&z=15&output=embed`;
+                        mapIframe.src = `https://maps.google.com/maps?q=${lat},${lon}&z=16&output=embed`;
                         mapContainer.classList.remove('hidden');
 
-                        // 4. Actualizar estado visual
+                        // 4. Actualizar estado visual (Verde)
                         geoStatus.classList.remove('bg-blue-50', 'text-blue-800');
                         geoStatus.classList.add('bg-green-50', 'text-green-800');
-                        geoText.textContent = `Ubicación obtenida correctamente`;
+                        geoText.textContent = nombreLugar ? `✓ ${nombreLugar}` : 'Ubicación obtenida correctamente';
                         geoBtn.textContent = 'Actualizar';
                         geoBtn.disabled = false;
                         geoBtn.classList.remove('bg-blue-600', 'hover:bg-blue-700');
                         geoBtn.classList.add('bg-green-600', 'hover:bg-green-700');
                     },
-                    function () {
+                    function (err) {
                         geoStatus.classList.remove('bg-blue-50', 'text-blue-800');
                         geoStatus.classList.add('bg-red-50', 'text-red-800');
-                        geoText.textContent = 'No se pudo obtener la ubicación. Escríbela manualmente.';
+                        let msg = 'Error al obtener ubicación.';
+                        if (err.code === 1) msg = 'Permiso de ubicación denegado. Actívalo en tu navegador.';
+                        else if (err.code === 2) msg = 'Ubicación no disponible. Verifica tu conexión.';
+                        else if (err.code === 3) msg = 'Tiempo agotado. Intenta de nuevo.';
+                        geoText.textContent = msg;
                         geoBtn.textContent = 'Reintentar';
                         geoBtn.disabled = false;
-                    }
+                        geoBtn.classList.remove('bg-blue-600', 'hover:bg-blue-700');
+                        geoBtn.classList.add('bg-red-600', 'hover:bg-red-700');
+                    },
+                    { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
                 );
             });
         });
