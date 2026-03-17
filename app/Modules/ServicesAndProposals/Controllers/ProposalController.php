@@ -309,15 +309,24 @@ class ProposalController extends Controller
 
     public function acceptByChambeador($id)
     {
-        $propuesta = PropuestaCotizacion::findOrFail($id);
+        // ✅ Cambio a find() para evitar error 404 si el cliente ya la canceló
+        $propuesta = PropuestaCotizacion::find($id);
+
+        if (!$propuesta || $propuesta->id_estatus_propuesta != 1) {
+            return redirect()->route('chambeador.mis-trabajos')->with('error', 'El cliente canceló la oferta directa.');
+        }
+
         $solicitud = $propuesta->solicitud;
+        if (!$solicitud) {
+            return redirect()->route('chambeador.mis-trabajos')->with('error', 'La solicitud ya no está disponible.');
+        }
 
         if ($propuesta->id_tecnico_usuario !== Auth::id()) {
             abort(403);
         }
 
-        if (!$propuesta->enviado_por_cliente || $propuesta->id_estatus_propuesta != 1) {
-            return redirect()->back()->with('error', 'Esta oferta no puede ser aceptada.');
+        if (!$propuesta->enviado_por_cliente) {
+            return redirect()->back()->with('error', 'Esta acción solo es para ofertas directas del cliente.');
         }
 
         DB::beginTransaction();
