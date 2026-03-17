@@ -169,23 +169,23 @@ class ChambeadorController extends Controller
      */
     public function servicios()
     {
-        $solicitudes = SolicitudServicio::with(['categoria', 'propuestas'])
+        $solicitudes = SolicitudServicio::with(['categoria', 'propuestas', 'cliente'])
             ->whereIn('id_estatus_solicitud', [1, 2])
             ->orderBy('fecha_creacion', 'desc')
             ->get();
 
         $categoriaConfig = [
-            'Plomería' => ['border' => '#0284C7', 'bg' => '#e0f2fe', 'text' => '#0369a1', 'icon' => 'droplets'],
+            'Plomeria' => ['border' => '#0284C7', 'bg' => '#e0f2fe', 'text' => '#0369a1', 'icon' => 'droplets'],
             'Electricidad' => ['border' => '#D97706', 'bg' => '#fef3c7', 'text' => '#92400e', 'icon' => 'zap'],
-            'Carpintería' => ['border' => '#92400E', 'bg' => '#fef4e4', 'text' => '#78350f', 'icon' => 'hammer'],
-            'Albañilería' => ['border' => '#475569', 'bg' => '#f1f5f9', 'text' => '#334155', 'icon' => 'layers'],
+            'Carpinteria' => ['border' => '#92400E', 'bg' => '#fef4e4', 'text' => '#78350f', 'icon' => 'hammer'],
+            'Albañileria' => ['border' => '#475569', 'bg' => '#f1f5f9', 'text' => '#334155', 'icon' => 'layers'],
             'Pintura' => ['border' => '#7C3AED', 'bg' => '#ede9fe', 'text' => '#5b21b6', 'icon' => 'paintbrush'],
-            'Jardinería' => ['border' => '#16A34A', 'bg' => '#dcfce7', 'text' => '#15803d', 'icon' => 'leaf'],
+            'Jardineria' => ['border' => '#16A34A', 'bg' => '#dcfce7', 'text' => '#15803d', 'icon' => 'leaf'],
             'Limpieza' => ['border' => '#EC4899', 'bg' => '#fce7f3', 'text' => '#9d174d', 'icon' => 'sparkles'],
-            'Mecánica' => ['border' => '#EA580C', 'bg' => '#fff0e6', 'text' => '#c2410c', 'icon' => 'wrench'],
-            'Tecnología' => ['border' => '#0D9488', 'bg' => '#ccfbf1', 'text' => '#0f766e', 'icon' => 'monitor'],
-            'Herrería' => ['border' => '#64748B', 'bg' => '#f8fafc', 'text' => '#475569', 'icon' => 'settings'],
-            'Cerrajería' => ['border' => '#B45309', 'bg' => '#fef9c3', 'text' => '#92400e', 'icon' => 'key-round'],
+            'Mecanica' => ['border' => '#EA580C', 'bg' => '#fff0e6', 'text' => '#c2410c', 'icon' => 'wrench'],
+            'Tecnologia' => ['border' => '#0D9488', 'bg' => '#ccfbf1', 'text' => '#0f766e', 'icon' => 'monitor'],
+            'Herreria' => ['border' => '#64748B', 'bg' => '#f8fafc', 'text' => '#475569', 'icon' => 'settings'],
+            'Cerrajeria' => ['border' => '#B45309', 'bg' => '#fef9c3', 'text' => '#92400e', 'icon' => 'key-round'],
         ];
 
         $categoriaDefault = ['border' => '#6B7280', 'bg' => '#F3F4F6', 'text' => '#374151', 'icon' => 'briefcase'];
@@ -198,7 +198,7 @@ class ChambeadorController extends Controller
      */
     public function mostrarDetalle($id)
     {
-        $solicitud = SolicitudServicio::with(['categoria', 'cliente'])->findOrFail($id);
+        $solicitud = SolicitudServicio::with(['categoria', 'cliente', 'propuestas.tecnico'])->findOrFail($id);
         $tienePropuesta = PropuestaCotizacion::where('id_solicitud', $id)
             ->where('id_tecnico_usuario', Auth::user()->id_usuario)
             ->first();
@@ -241,9 +241,9 @@ class ChambeadorController extends Controller
             ->orderBy('id_solicitud', 'desc')
             ->get();
             
-        // Propuestas Enviadas: Todas las propuestas enviadas por este chambeador, excluyendo las aceptadas
+        // Propuestas Enviadas/Ofertas Pendientes: Solo las pendientes (estatus 1)
         $propuestasEnviadas = PropuestaCotizacion::where('id_tecnico_usuario', $user->id_usuario)
-            ->where('id_estatus_propuesta', '!=', 2)
+            ->where('id_estatus_propuesta', 1)
             ->with(['solicitud.categoria', 'solicitud.cliente'])
             ->orderBy('id_propuesta', 'desc')
             ->get();
@@ -254,8 +254,15 @@ class ChambeadorController extends Controller
             ->with(['categoria', 'cliente', 'canal'])
             ->orderBy('id_solicitud', 'desc')
             ->get();
+            
+        // ✅ AGREGADO: Ofertas/Propuestas Rechazadas para mostrar en el historial
+        $rechazadas = PropuestaCotizacion::where('id_tecnico_usuario', $user->id_usuario)
+            ->where('id_estatus_propuesta', 3) // Rechazada
+            ->with(['solicitud.categoria', 'solicitud.cliente'])
+            ->orderBy('id_propuesta', 'desc')
+            ->get();
 
-        return view('chambeador.mis-trabajos', compact('trabajosEnCurso', 'propuestasEnviadas', 'historialTrabajos'));
+        return view('chambeador.mis-trabajos', compact('trabajosEnCurso', 'propuestasEnviadas', 'historialTrabajos', 'rechazadas'));
     }
 
     public function propuestas()
@@ -296,7 +303,8 @@ class ChambeadorController extends Controller
             'solicitud' => [
                 'id' => $propuestaObj->solicitud->id_solicitud,
                 'titulo' => $propuestaObj->solicitud->titulo_problema,
-                'presupuesto' => $propuestaObj->solicitud->presupuesto_estimado ?? 0
+                'presupuesto' => $propuestaObj->solicitud->presupuesto_estimado ?? 0,
+                'descripcion_detallada' => $propuestaObj->solicitud->descripcion_detallada
             ]
         ];
 
@@ -312,7 +320,7 @@ class ChambeadorController extends Controller
     /**
      * Prepara el formulario de propuesta con los datos reales de la solicitud.
      */
-    public function generarPropuesta($id)
+    public function generarPropuesta(Request $request, $id)
     {
         $user = Auth::user();
 
@@ -326,31 +334,40 @@ class ChambeadorController extends Controller
         $solicitudReal = SolicitudServicio::findOrFail($id);
 
         $categoriaAOficio = [
-            'Plomería' => 'Plomero',
-            'Electricidad' => 'Electricista',
-            'Carpintería' => 'Carpintero',
-            'Albañilería' => 'Albañil',
-            'Pintura' => 'Pintor',
-            'Jardinería' => 'Jardinero',
-            'Limpieza' => 'Limpieza',
-            'Mecánica' => 'Mecánico',
-            'Tecnología' => 'Tecnología',
-            'Herrería' => 'Herrero',
-            'Cerrajería' => 'Cerrajero',
+            'Plomeria' => ['Plomeria', 'Plomero'],
+            'Plomería' => ['Plomeria', 'Plomero'],
+            'Electricidad' => ['Electricidad', 'Electricista'],
+            'Carpinteria' => ['Carpinteria', 'Carpintero'],
+            'Carpintería' => ['Carpinteria', 'Carpintero'],
+            'Albañileria' => ['Albañileria', 'Albañil'],
+            'Albañilería' => ['Albañileria', 'Albañil'],
+            'Pintura' => ['Pintura', 'Pintor'],
+            'Jardineria' => ['Jardineria', 'Jardinero'],
+            'Jardinería' => ['Jardineria', 'Jardinero'],
+            'Limpieza' => ['Limpieza', 'Limpiador', 'Limpiadora'],
+            'Mecanica' => ['Mecanica', 'Mecanico', 'Mecánica', 'Mecánico'],
+            'Tecnologia' => ['Tecnologia', 'Tecnología', 'Tecnico', 'Técnico'],
+            'Herreria' => ['Herreria', 'Herrería', 'Herrero'],
+            'Cerrajeria' => ['Cerrajeria', 'Cerrajería', 'Cerrajero'],
         ];
 
-        $oficioRequerido = $categoriaAOficio[$solicitudReal->categoria->nombre_servicio ?? ''] ?? null;
+        $oficiosValidos = $categoriaAOficio[$solicitudReal->categoria->nombre_servicio ?? ''] ?? null;
 
-        if ($oficioRequerido && $user->oficio !== $oficioRequerido) {
-            return redirect()->route('chambeador.servicios')
-                ->with('error', 'Tu oficio actual (' . $user->oficio . ') no coincide con el requerido para este trabajo (' . $oficioRequerido . ').');
+        if ($oficiosValidos && !in_array($user->oficio, (array) $oficiosValidos)) {
+            $primerOficio = is_array($oficiosValidos) ? $oficiosValidos[0] : $oficiosValidos;
+            return redirect()->route('chambeador.servicios', ['cat' => $request->query('cat')])
+                ->with('error', 'Tu oficio actual (' . $user->oficio . ') no coincide con el requerido para este trabajo (' . $primerOficio . ').');
         }
 
         $solicitud = [
             'id' => $solicitudReal->id_solicitud,
             'titulo' => $solicitudReal->titulo_problema,
             'categoria' => $solicitudReal->categoria->nombre_servicio ?? 'General',
-            'presupuesto' => $solicitudReal->presupuesto_estimado ?? 0
+            'presupuesto' => $solicitudReal->presupuesto_estimado ?? 0,
+            'descripcion_detallada' => $solicitudReal->descripcion_detallada,
+            'latitud' => $solicitudReal->coordenada_latitud,
+            'longitud' => $solicitudReal->coordenada_longitud,
+            'ubicacion_nombre' => $solicitudReal->cliente->ubicacion_nombre ?? 'Ubicación no especificada'
         ];
 
         return view('chambeador.generarpropuesta', compact('solicitud'));
@@ -374,7 +391,7 @@ class ChambeadorController extends Controller
     {
         $validated = $request->validate([
             'telefono_movil' => ['required', 'regex:/^[0-9]{10}$/'],
-            'oficio' => 'required|string|in:Plomero,Electricista,Carpintero,Albañil,Pintor,Jardinero,Limpieza,Mecánico,Tecnología,Herrero,Cerrajero',
+            'oficio' => 'required|string|in:Plomeria,Electricidad,Carpinteria,Albañileria,Pintura,Jardineria,Limpieza,Mecanica,Tecnologia,Herreria,Cerrajeria',
             'descripcion' => 'nullable|string',
             'avatar' => 'nullable|image|max:2048',
             'ubicacion_nombre' => 'nullable|string|max:255',

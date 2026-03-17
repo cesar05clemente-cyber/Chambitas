@@ -99,25 +99,17 @@
                             <select name="oficio"
                                 class="text-lg font-bold text-black uppercase tracking-wider bg-transparent border-b-2 border-gray-300 focus:border-yellow-500 outline-none pb-1 transition w-48 cursor-pointer">
                                 <option value="" disabled {{ !$user->oficio ? 'selected' : '' }}>Selecciona...</option>
-                                <option value="Plomero" {{ old('oficio', $user->oficio) == 'Plomero' ? 'selected' : '' }}>
-                                    Plomero</option>
-                                <option value="Electricista" {{ old('oficio', $user->oficio) == 'Electricista' ? 'selected' : '' }}>Electricista</option>
-                                <option value="Carpintero" {{ old('oficio', $user->oficio) == 'Carpintero' ? 'selected' : '' }}>Carpintero</option>
-                                <option value="Albañil" {{ old('oficio', $user->oficio) == 'Albañil' ? 'selected' : '' }}>
-                                    Albañil</option>
-                                <option value="Pintor" {{ old('oficio', $user->oficio) == 'Pintor' ? 'selected' : '' }}>Pintor
-                                </option>
-                                <option value="Jardinero" {{ old('oficio', $user->oficio) == 'Jardinero' ? 'selected' : '' }}>
-                                    Jardinero</option>
-                                <option value="Limpieza" {{ old('oficio', $user->oficio) == 'Limpieza' ? 'selected' : '' }}>
-                                    Limpieza</option>
-                                <option value="Mecánico" {{ old('oficio', $user->oficio) == 'Mecánico' ? 'selected' : '' }}>
-                                    Mecánico</option>
-                                <option value="Tecnología" {{ old('oficio', $user->oficio) == 'Tecnología' ? 'selected' : '' }}>Tecnología</option>
-                                <option value="Herrero" {{ old('oficio', $user->oficio) == 'Herrero' ? 'selected' : '' }}>
-                                    Herrero</option>
-                                <option value="Cerrajero" {{ old('oficio', $user->oficio) == 'Cerrajero' ? 'selected' : '' }}>
-                                    Cerrajero</option>
+                                <option value="Plomeria" {{ old('oficio', $user->oficio) == 'Plomeria' ? 'selected' : '' }}>Plomería</option>
+                                <option value="Electricidad" {{ old('oficio', $user->oficio) == 'Electricidad' ? 'selected' : '' }}>Electricidad</option>
+                                <option value="Carpinteria" {{ old('oficio', $user->oficio) == 'Carpinteria' ? 'selected' : '' }}>Carpintería</option>
+                                <option value="Albañileria" {{ old('oficio', $user->oficio) == 'Albañileria' ? 'selected' : '' }}>Albañilería</option>
+                                <option value="Pintura" {{ old('oficio', $user->oficio) == 'Pintura' ? 'selected' : '' }}>Pintura</option>
+                                <option value="Jardineria" {{ old('oficio', $user->oficio) == 'Jardineria' ? 'selected' : '' }}>Jardinería</option>
+                                <option value="Limpieza" {{ old('oficio', $user->oficio) == 'Limpieza' ? 'selected' : '' }}>Limpieza</option>
+                                <option value="Mecanica" {{ old('oficio', $user->oficio) == 'Mecanica' ? 'selected' : '' }}>Mecánica</option>
+                                <option value="Tecnologia" {{ old('oficio', $user->oficio) == 'Tecnologia' ? 'selected' : '' }}>Tecnología</option>
+                                <option value="Herreria" {{ old('oficio', $user->oficio) == 'Herreria' ? 'selected' : '' }}>Herrería</option>
+                                <option value="Cerrajeria" {{ old('oficio', $user->oficio) == 'Cerrajeria' ? 'selected' : '' }}>Cerrajería</option>
                             </select>
                         </div>
                     </div>

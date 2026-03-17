@@ -69,13 +69,7 @@
 
         {{-- Detalles Derecha --}}
         <div class="flex-1 pt-4 w-full">
-            @if(session('success'))
-                <div
-                    class="mb-4 bg-green-50 border border-green-200 text-green-800 rounded-xl px-4 py-3 text-sm font-semibold flex items-center gap-2">
-                    <i data-lucide="check-circle" class="w-4 h-4"></i>
-                    {{ session('success') }}
-                </div>
-            @endif
+
 
             <div class="mb-4">
                 <div class="flex items-center gap-6 mb-2 flex-wrap">

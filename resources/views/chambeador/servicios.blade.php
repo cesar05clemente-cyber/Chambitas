@@ -8,17 +8,17 @@
 <style>
     /* Bordes izquierdos por categoría */
     .card-plomeria     { border-left: 4px solid #0284C7; }
-    .card-electricidad { border-left: 4px solid #D97706; }
-    .card-carpinteria  { border-left: 4px solid #92400E; }
+    .card-electricidad { border-left: 4px solid #f59e0b; }
+    .card-carpinteria  { border-left: 4px solid #b45309; }
     .card-albanileria  { border-left: 4px solid #475569; }
-    .card-pintura      { border-left: 4px solid #7C3AED; }
-    .card-jardineria   { border-left: 4px solid #16A34A; }
-    .card-limpieza     { border-left: 4px solid #EC4899; }
-    .card-mecanica     { border-left: 4px solid #EA580C; }
-    .card-tecnologia   { border-left: 4px solid #0D9488; }
-    .card-herreria     { border-left: 4px solid #64748B; }
-    .card-cerrajeria   { border-left: 4px solid #B45309; }
-    .card-general      { border-left: 4px solid #6B7280; }
+    .card-pintura      { border-left: 4px solid #7c3aed; }
+    .card-jardineria   { border-left: 4px solid #22c55e; }
+    .card-limpieza     { border-left: 4px solid #ec4899; }
+    .card-mecanica     { border-left: 4px solid #f97316; }
+    .card-tecnologia   { border-left: 4px solid #06b6d4; }
+    .card-herreria     { border-left: 4px solid #6b7280; }
+    .card-cerrajeria   { border-left: 4px solid #a855f7; }
+    .card-general      { border-left: 4px solid #94a3b8; }
 
     /* Badges por categoría */
     .badge-plomeria     { background: #e0f2fe; color: #0369a1; }
@@ -86,17 +86,17 @@
     @php
         /* Mapa nombre → slug CSS */
         $catSlug = [
-            'Plomería'     => 'plomeria',
+            'Plomeria'     => 'plomeria',
             'Electricidad' => 'electricidad',
-            'Carpintería'  => 'carpinteria',
-            'Albañilería'  => 'albanileria',
+            'Carpinteria'  => 'carpinteria',
+            'Albañileria'  => 'albanileria',
             'Pintura'      => 'pintura',
-            'Jardinería'   => 'jardineria',
+            'Jardineria'   => 'jardineria',
             'Limpieza'     => 'limpieza',
-            'Mecánica'     => 'mecanica',
-            'Tecnología'   => 'tecnologia',
-            'Herrería'     => 'herreria',
-            'Cerrajería'   => 'cerrajeria',
+            'Mecanica'     => 'mecanica',
+            'Tecnologia'   => 'tecnologia',
+            'Herreria'     => 'herreria',
+            'Cerrajeria'   => 'cerrajeria',
         ];
 
         $catIcon = [
@@ -146,8 +146,8 @@
             @php $slug = $catSlug[$nombre] ?? 'general'; @endphp
             <button onclick="filterCategory('{{ $nombre }}')"
                     data-cat="{{ $nombre }}"
-                    class="category-pill badge-{{ $slug }} inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border border-transparent cursor-pointer transition-all hover:shadow-sm hover:scale-105">
-                <span class="btn-cat-{{ $slug }} w-2 h-2 rounded-full inline-block"></span>
+                    class="category-pill badge-{{ $slug }} inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border-2 border-transparent cursor-pointer transition-all hover:shadow-md hover:scale-105">
+                <span class="btn-cat-{{ $slug }} w-2.5 h-2.5 rounded-full inline-block shadow-sm"></span>
                 {{ $nombre }}
             </button>
         @endforeach
@@ -193,14 +193,38 @@
                     </h3>
 
                     {{-- Descripción --}}
+                    @php
+                        $descripcionPura = Str::before($solicitud->descripcion_detallada, "\n\nFecha requerida:");
+                        $fechaReqRaw = Str::after($solicitud->descripcion_detallada, "\n\nFecha requerida: ");
+                        $fechaReqMatch = $fechaReqRaw;
+                        
+                        if (!empty($fechaReqRaw) && $fechaReqRaw !== $solicitud->descripcion_detallada) {
+                            try {
+                                $fechaReqMatch = \Carbon\Carbon::parse($fechaReqRaw)->locale('es')->translatedFormat('l d \d\e F, h:i A');
+                            } catch (\Exception $e) {
+                                $fechaReqMatch = $fechaReqRaw;
+                            }
+                        }
+                    @endphp
                     <p class="text-gray-500 text-sm mb-4 line-clamp-3">
-                        {{ $solicitud->descripcion_detallada }}
+                        {{ $descripcionPura }}
                     </p>
+
+                    {{-- Fecha Requerida (Separada) --}}
+                    @if(!empty($fechaReqRaw) && $fechaReqRaw !== $solicitud->descripcion_detallada)
+                        <div class="mb-4 bg-{{ $slug === 'general' ? 'gray' : ($slug === 'electricidad' || $slug === 'cerrajeria' || $slug === 'mecanica' ? 'orange' : ($slug === 'plomeria' || $slug === 'tecnologia' ? 'blue' : ($slug === 'jardineria' ? 'green' : ($slug === 'pintura' || $slug === 'cerrajeria' ? 'purple' : 'gray')))) }}-50 p-2.5 rounded-lg border border-{{ $slug === 'general' ? 'gray' : ($slug === 'electricidad' || $slug === 'cerrajeria' || $slug === 'mecanica' ? 'orange' : ($slug === 'plomeria' || $slug === 'tecnologia' ? 'blue' : ($slug === 'jardineria' ? 'green' : ($slug === 'pintura' || $slug === 'cerrajeria' ? 'purple' : 'gray')))) }}-100 flex items-center gap-2">
+                            <i data-lucide="calendar-clock" class="w-4 h-4 loc-{{ $slug }}"></i>
+                            <div class="flex flex-col">
+                                <span class="text-[10px] uppercase font-black loc-{{ $slug }} tracking-wider leading-none">Llegada Requerida</span>
+                                <span class="text-xs font-bold text-gray-800">{{ $fechaReqMatch }}</span>
+                            </div>
+                        </div>
+                    @endif
 
                     {{-- Ubicación --}}
                     <div class="loc-{{ $slug }} flex items-center gap-1.5 text-sm">
                         <i data-lucide="map-pin" class="w-3.5 h-3.5 flex-shrink-0"></i>
-                        <span class="truncate text-xs">{{ $solicitud->ubicacion_texto ?? 'Ubicación proporcionada' }}</span>
+                        <span class="truncate text-xs">{{ $solicitud->cliente->ubicacion_nombre ?? 'Ubicación proporcionada' }}</span>
                     </div>
                 </div>
 
@@ -253,6 +277,32 @@
 <script>
     let activeCategory = 'TODOS';
 
+    /* ── Al cargar la página, revisar si hay una categoría en la URL ── */
+    document.addEventListener('DOMContentLoaded', function() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const catParam = urlParams.get('cat');
+        if (catParam) {
+            filterCategory(catParam);
+        }
+    });
+
+    /* ── Actualizar todos los enlaces de la página para incluir el filtro actual ── */
+    function updateLinksWithCategory() {
+        const cards = document.querySelectorAll('.job-card');
+        cards.forEach(card => {
+            const links = card.querySelectorAll('a');
+            links.forEach(link => {
+                let url = new URL(link.href);
+                if (activeCategory !== 'TODOS') {
+                    url.searchParams.set('cat', activeCategory);
+                } else {
+                    url.searchParams.delete('cat');
+                }
+                link.href = url.toString();
+            });
+        });
+    }
+
     /* ── Filtrar por categoría (pill) ─────────────────── */
     function filterCategory(catName) {
         activeCategory = catName;
@@ -260,6 +310,7 @@
         applyFilter();
         updatePillState(catName);
         updateBtnTodosState(false);
+        updateLinksWithCategory();
     }
 
     /* ── Mostrar todos ────────────────────────────────── */
@@ -269,6 +320,7 @@
         applyFilter();
         updatePillState(null);
         updateBtnTodosState(true);
+        updateLinksWithCategory();
     }
 
     /* ── Filtrar recientes (últimas 24 horas) ─────────── */
@@ -282,6 +334,7 @@
         });
         updatePillState(null);
         updateBtnTodosState(false);
+        updateLinksWithCategory();
         checkEmpty();
     }
 

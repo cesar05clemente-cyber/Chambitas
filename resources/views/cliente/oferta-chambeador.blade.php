@@ -57,7 +57,7 @@
                         <div>
                             <label class="block text-gray-800 font-bold mb-2 ml-1">Propuesta del Chambeador</label>
                             <div class="p-4 bg-gray-50 border border-gray-200 rounded-xl text-gray-700 leading-relaxed">
-                                {{ $propuesta->comentario_propuesta }}
+                                {!! nl2br(e($propuesta->comentario_propuesta)) !!}
                             </div>
                         </div>
 
@@ -86,15 +86,17 @@
                             @endif
 
                             @if($propuesta->id_estatus_propuesta == 1)
-                                {{-- Aceptar --}}
-                                <form action="{{ route('cliente.propuesta.accept', $propuesta->id_propuesta) }}" method="POST" class="flex-1">
-                                    @csrf
-                                    <button type="submit"
-                                        onclick="return confirm('¿Aceptar la cotización de {{ $propuesta->tecnico->nombre_completo ?? 'este chambeador' }}?')"
-                                        class="w-full bg-[#FBBF24] hover:bg-[#eab308] text-white font-bold py-3 px-6 rounded-xl shadow-lg transition duration-200 text-center">
-                                        ✅ Aceptar
-                                    </button>
-                                </form>
+                                {{-- Aceptar (Solo si NO es una oferta directa del cliente) --}}
+                                @if(!$propuesta->enviado_por_cliente)
+                                    <form action="{{ route('cliente.propuesta.accept', $propuesta->id_propuesta) }}" method="POST" class="flex-1">
+                                        @csrf
+                                        <button type="submit"
+                                            onclick="return confirm('¿Aceptar la cotización de {{ $propuesta->tecnico->nombre_completo ?? 'este chambeador' }}?')"
+                                            class="w-full bg-[#FBBF24] hover:bg-[#eab308] text-white font-bold py-3 px-6 rounded-xl shadow-lg transition duration-200 text-center">
+                                            ✅ Aceptar
+                                        </button>
+                                    </form>
+                                @endif
 
                                 {{-- Rechazar --}}
                                 <form action="{{ route('cliente.propuesta.reject', $propuesta->id_propuesta) }}" method="POST" class="flex-1">

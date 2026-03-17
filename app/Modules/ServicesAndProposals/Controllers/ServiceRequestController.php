@@ -29,9 +29,18 @@ class ServiceRequestController extends Controller
             'titulo' => 'required|string|max:200',
             'categoria' => 'required|exists:catalogo_servicios_oficio,id_categoria',
             'descripcion' => 'required|string',
+            'fecha_requerida' => 'required|date_format:Y-m-d H:i',
             'latitud' => 'required|numeric',
             'longitud' => 'required|numeric',
         ]);
+
+        // Formatear fecha requerida en español
+        app()->setLocale('es');
+        $tz = 'America/Mexico_City';
+        $fechaReq = \Carbon\Carbon::parse($validated['fecha_requerida'], $tz);
+        $fechaFormat = $fechaReq->format('Y-m-d H:i');
+
+        $descripcionFull = $validated['descripcion'] . "\n\nFecha requerida: " . $fechaFormat;
 
         // Buscar estatus inicial (asumimos ID 1 o buscamos por nombre 'Pendiente' o 'Abierta')
         // Por robustez, intentamos buscar 'Pendiente', si no, usamos 1.
@@ -44,7 +53,7 @@ class ServiceRequestController extends Controller
             'id_cliente_usuario' => Auth::id(),
             'id_categoria_servicio' => $validated['categoria'],
             'titulo_problema' => $validated['titulo'],
-            'descripcion_detallada' => $validated['descripcion'],
+            'descripcion_detallada' => $descripcionFull,
             'coordenada_latitud' => $validated['latitud'],
             'coordenada_longitud' => $validated['longitud'],
             'id_estatus_solicitud' => $estatusId,
@@ -85,14 +94,26 @@ class ServiceRequestController extends Controller
             'titulo' => 'required|string|max:200',
             'categoria' => 'required|exists:catalogo_servicios_oficio,id_categoria',
             'descripcion' => 'required|string',
+            'fecha_requerida' => 'required|date_format:Y-m-d H:i',
             'latitud' => 'required|numeric',
             'longitud' => 'required|numeric',
         ]);
 
+        // Limpiar descripción vieja de "Fecha requerida" si existe
+        $descLimpia = preg_replace('/\n\nFecha requerida: .*$/s', '', $validated['descripcion']);
+
+        // Formatear nueva fecha
+        app()->setLocale('es');
+        $tz = 'America/Mexico_City';
+        $fechaReq = \Carbon\Carbon::parse($validated['fecha_requerida'], $tz);
+        $fechaFormat = $fechaReq->format('Y-m-d H:i');
+
+        $descripcionFull = $descLimpia . "\n\nFecha requerida: " . $fechaFormat;
+
         $solicitud->update([
             'id_categoria_servicio' => $validated['categoria'],
             'titulo_problema' => $validated['titulo'],
-            'descripcion_detallada' => $validated['descripcion'],
+            'descripcion_detallada' => $descripcionFull,
             'coordenada_latitud' => $validated['latitud'],
             'coordenada_longitud' => $validated['longitud'],
             // Se asume que no cambiamos el estatus ni la fecha de creación al editar

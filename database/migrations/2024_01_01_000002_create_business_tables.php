@@ -24,16 +24,17 @@ return new class extends Migration
 
             // Seed Data
             DB::table('catalogo_servicios_oficio')->insert([
-                ['nombre_servicio' => 'Plomería', 'descripcion_general' => 'Reparación de tuberías, fugas y grifos.'],
+                ['nombre_servicio' => 'Plomeria', 'descripcion_general' => 'Reparación de tuberías, fugas y grifos.'],
                 ['nombre_servicio' => 'Electricidad', 'descripcion_general' => 'Instalaciones eléctricas, reparación de cortos.'],
-                ['nombre_servicio' => 'Carpintería', 'descripcion_general' => 'Fabricación y reparación de muebles de madera.'],
-                ['nombre_servicio' => 'Limpieza', 'descripcion_general' => 'Limpieza general de hogares y oficinas.'],
-                ['nombre_servicio' => 'Jardinería', 'descripcion_general' => 'Mantenimiento de jardines y áreas verdes.'],
-                ['nombre_servicio' => 'Albañilería', 'descripcion_general' => 'Construcción y reparación de muros y pisos.'],
+                ['nombre_servicio' => 'Carpinteria', 'descripcion_general' => 'Fabricación y reparación de muebles de madera.'],
+                ['nombre_servicio' => 'Albañileria', 'descripcion_general' => 'Construcción y reparación de muros y pisos.'],
                 ['nombre_servicio' => 'Pintura', 'descripcion_general' => 'Pintura de interiores y exteriores.'],
-                ['nombre_servicio' => 'Herrería', 'descripcion_general' => 'Trabajos en metal, puertas y ventanas.'],
-                ['nombre_servicio' => 'Mecánica', 'descripcion_general' => 'Reparación de vehículos.'],
-                ['nombre_servicio' => 'Cerrajería', 'descripcion_general' => 'Apertura de chapas y duplicado de llaves.'],
+                ['nombre_servicio' => 'Jardineria', 'descripcion_general' => 'Mantenimiento de jardines y áreas verdes.'],
+                ['nombre_servicio' => 'Limpieza', 'descripcion_general' => 'Limpieza general de hogares y oficinas.'],
+                ['nombre_servicio' => 'Mecanica', 'descripcion_general' => 'Reparación de vehículos.'],
+                ['nombre_servicio' => 'Tecnologia', 'descripcion_general' => 'Reparación de computadoras y redes.'],
+                ['nombre_servicio' => 'Herreria', 'descripcion_general' => 'Trabajos en metal, puertas y ventanas.'],
+                ['nombre_servicio' => 'Cerrajeria', 'descripcion_general' => 'Apertura de chapas y duplicado de llaves.'],
             ]);
         }
 

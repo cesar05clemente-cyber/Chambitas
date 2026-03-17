@@ -38,12 +38,17 @@
                     <select name="oficio" required
                         class="w-full px-4 py-3 bg-gray-50 rounded-xl border border-gray-200 focus:ring-2 focus:ring-yellow-400 outline-none transition-all appearance-none">
                         <option value="">Selecciona tu oficio...</option>
-                        <option value="plomero">Plomero</option>
-                        <option value="electricista">Electricista</option>
-                        <option value="carpintero">Carpintero</option>
-                        <option value="albanil">Albañil</option>
-                        <option value="limpieza">Limpieza</option>
-                        <option value="otro">Otro</option>
+                        <option value="Plomeria">Plomería</option>
+                        <option value="Electricidad">Electricidad</option>
+                        <option value="Carpinteria">Carpintería</option>
+                        <option value="Albañileria">Albañilería</option>
+                        <option value="Pintura">Pintura</option>
+                        <option value="Jardineria">Jardinería</option>
+                        <option value="Limpieza">Limpieza</option>
+                        <option value="Mecanica">Mecánica</option>
+                        <option value="Tecnologia">Tecnología</option>
+                        <option value="Herreria">Herrería</option>
+                        <option value="Cerrajeria">Cerrajería</option>
                     </select>
                     @error('oficio') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
                 </div>

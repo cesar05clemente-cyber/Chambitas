@@ -2,6 +2,17 @@
 
 @section('title', 'Publicar Chambita')
 
+@push('styles')
+    <!-- Flatpickr CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <link rel="stylesheet" type="text/css" href="https://npmcdn.com/flatpickr/dist/themes/material_blue.css">
+    <style>
+        .flatpickr-input {
+            background-color: #f9fafb !important; /* matches gray-50 */
+        }
+    </style>
+@endpush
+
 @section('content')
     <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 
@@ -29,8 +40,31 @@
                     @method('PUT')
                 @endif
 
-                <!-- Título (Oculto para mantener integridad del backend) -->
-                <input type="hidden" name="titulo" id="titulo" value="{{ old('titulo', $solicitud->titulo_problema ?? 'Solicitud de servicio') }}">
+                <!-- Título -->
+                <div class="space-y-1">
+                    <label for="titulo" class="block text-sm font-bold text-gray-800">Título de la chambita</label>
+                    <input type="text" name="titulo" id="titulo" 
+                        value="{{ old('titulo', $solicitud->titulo_problema ?? '') }}"
+                        placeholder="Ejem: Reparar fuga en cocina"
+                        class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all text-gray-700"
+                        required>
+                    @error('titulo')
+                        <p class="text-xs text-red-500 mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <!-- Fecha y Hora Requerida -->
+                <div class="space-y-1">
+                    <label for="fecha_requerida" class="block text-sm font-bold text-gray-800">¿Para cuándo lo necesitas?</label>
+                    <div class="relative">
+                        <input type="text" name="fecha_requerida" id="fecha_requerida" 
+                            class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all text-gray-700 pr-10"
+                            placeholder="Selecciona fecha y hora" required>
+                        <div class="absolute inset-y-0 right-0 flex items-center px-4 pointer-events-none text-gray-400">
+                            <i data-lucide="calendar" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+                </div>
 
                 <!-- Categoría -->
                 <div class="space-y-1 relative" id="categoria-container">
@@ -201,6 +235,40 @@
                     });
                 </script>
 
+                @push('scripts')
+                <!-- Flatpickr JS -->
+                <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+                <script src="https://npmcdn.com/flatpickr/dist/l10n/es.js"></script>
+                <script>
+                    document.addEventListener('DOMContentLoaded', function() {
+                        // --- Flatpickr Integration ---
+                        @php
+                            $defaultDate = now()->format('Y-m-d H:i');
+                            if (old('fecha_requerida')) {
+                                $defaultDate = old('fecha_requerida');
+                            } elseif (isset($solicitud) && Str::contains($solicitud->descripcion_detallada, 'Fecha requerida: ')) {
+                                $rawFecha = Str::afterLast($solicitud->descripcion_detallada, 'Fecha requerida: ');
+                                try {
+                                    $defaultDate = \Carbon\Carbon::parse($rawFecha)->format('Y-m-d H:i');
+                                } catch (\Exception $e) {
+                                    $defaultDate = now()->format('Y-m-d H:i');
+                                }
+                            }
+                        @endphp
+                        flatpickr("#fecha_requerida", {
+                            enableTime: true,
+                            dateFormat: "Y-m-d H:i",
+                            altInput: true,
+                            altFormat: "j \\d\\e F, Y - h:i K",
+                            locale: "es",
+                            minDate: "today",
+                            defaultDate: "{{ $defaultDate }}",
+                            disableMobile: "true"
+                        });
+                    });
+                </script>
+                @endpush
+
                 <!-- Descripción -->
                 <div class="space-y-1">
                     <label for="descripcion" class="block text-sm font-bold text-gray-800">Detalles del trabajo</label>
@@ -221,10 +289,6 @@
 
                 <!-- Submit Buttons -->
                 <div class="pt-6 flex flex-col sm:flex-row gap-4">
-                    <button type="button" onclick="window.history.back()"
-                        class="w-full sm:w-auto px-6 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold rounded-xl transition-all text-center">
-                        Cancelar
-                    </button>
                     <button type="submit" id="submit-btn" disabled
                         class="w-full sm:flex-1 px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-lg shadow-blue-500/30 transform active:scale-95 transition-all flex justify-center items-center gap-2 opacity-50 cursor-not-allowed">
                         <span id="submit-text">
@@ -286,6 +350,8 @@
                         // We store the initial values when the page loads
                         const form = document.getElementById('solicitud-form');
                         const initialValues = {
+                            titulo: document.getElementById('titulo').value,
+                            fecha_requerida: document.getElementById('fecha_requerida').value,
                             categoria: document.getElementById('categoria-hidden').value,
                             descripcion: document.getElementById('descripcion').value,
                             latitud: document.getElementById('latitud').value,
@@ -297,6 +363,8 @@
                             if (!isEditMode) return; 
 
                             const currentValues = {
+                                titulo: document.getElementById('titulo').value,
+                                fecha_requerida: document.getElementById('fecha_requerida').value,
                                 categoria: document.getElementById('categoria-hidden').value,
                                 descripcion: document.getElementById('descripcion').value,
                                 latitud: document.getElementById('latitud').value,
@@ -321,6 +389,8 @@
                         }
 
                         // Attach listeners to fields
+                        document.getElementById('titulo').addEventListener('input', checkFormChanges);
+                        document.getElementById('fecha_requerida').addEventListener('change', checkFormChanges);
                         document.getElementById('descripcion').addEventListener('input', checkFormChanges);
                         document.getElementById('categoria-hidden').addEventListener('change', checkFormChanges);
 

@@ -174,30 +174,10 @@ class ClienteController extends Controller
     {
         $request->validate([
             'chambeador_id'   => 'required|exists:usuarios_sistema,id_usuario',
-            'titulo'          => [
-                'required', 'string', 'max:200',
-                function ($attribute, $value, $fail) {
-                    $words = preg_split('/\s+/', trim($value));
-                    $realWords = array_filter($words, function($word) {
-                        return preg_match('/^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑ]+$/u', $word);
-                    });
-                    if (count($realWords) < 3) {
-                        $fail('El título debe tener al menos 3 palabras reales.');
-                    }
-                },
-            ],
+            'titulo'          => 'required|string|max:200',
             'precio'          => 'required|numeric|min:1',
-            'tiempo_cantidad' => 'required|integer|min:1',
-            'tiempo_unidad'   => 'required|in:horas,dias,semanas',
-            'descripcion'     => [
-                'required', 'string', 'max:1000',
-                function ($attribute, $value, $fail) {
-                    $words = preg_split('/\s+/', trim($value));
-                    if (count(array_filter($words)) <= 4) {
-                        $fail('Tu descripción es demasiado corta.');
-                    }
-                },
-            ],
+            'fecha_llegada'   => 'required|date_format:Y-m-d H:i',
+            'descripcion'     => 'required|string|max:1000',
         ]);
 
         $userId = Auth::id();
@@ -206,19 +186,40 @@ class ClienteController extends Controller
         DB::beginTransaction();
         try {
             // 1. Crear la solicitud "privada" o directa
+            $user = Auth::user();
+            $idCategoria = \DB::table('catalogo_servicios_oficio')->first()->id_categoria ?? 1;
+
             $solicitud = SolicitudServicio::create([
                 'id_cliente_usuario'    => $userId,
                 'id_tecnico_usuario'    => $chambeadorId, // Pre-asignado
-                'id_categoria_servicio' => 1, // Default General/Plomería
+                'id_categoria_servicio' => $idCategoria,
                 'titulo_problema'       => $request->titulo,
                 'descripcion_detallada' => $request->descripcion,
+                'coordenada_latitud'    => $user->coordenada_latitud ?? 19.4326,
+                'coordenada_longitud'   => $user->coordenada_longitud ?? -99.1332,
                 'id_estatus_solicitud'  => 1, // Pendiente
                 'fecha_creacion'        => now(),
             ]);
 
             // 2. Crear la propuesta (marcada como enviada por cliente)
-            $tiempo = $request->tiempo_cantidad . ' ' . $request->tiempo_unidad;
-            $comentario = $request->descripcion . "\n\nTiempo estimado: " . $tiempo;
+            app()->setLocale('es');
+            $tz = 'America/Mexico_City';
+            $fechaLlegada = \Carbon\Carbon::parse($request->fecha_llegada, $tz);
+            $fechaFormat = $fechaLlegada->translatedFormat('l d \d\e F, h:i A');
+
+            // Calcular cuánto tardará
+            $diff = now($tz)->diff($fechaLlegada);
+            $tardaraParts = [];
+            if ($diff->invert) {
+                $tardaraMsg = "Inmediatamente";
+            } else {
+                if ($diff->d > 0) $tardaraParts[] = $diff->d . ($diff->d == 1 ? ' día' : ' días');
+                if ($diff->h > 0) $tardaraParts[] = $diff->h . ($diff->h == 1 ? ' hora' : ' horas');
+                if (empty($tardaraParts)) $tardaraParts[] = $diff->i . ($diff->i == 1 ? ' minuto' : ' minutos');
+                $tardaraMsg = implode(' y ', $tardaraParts);
+            }
+
+            $comentario = $request->descripcion . "\n\nProgramado para: " . $fechaFormat . " (Tardará: " . $tardaraMsg . ")";
 
             $propuesta = \App\Modules\ServicesAndProposals\Models\PropuestaCotizacion::create([
                 'id_solicitud'         => $solicitud->id_solicitud,
@@ -237,7 +238,8 @@ class ClienteController extends Controller
                 . "Un cliente está interesado en que realices este trabajo:\n\n"
                 . "📌 *Trabajo:* {$request->titulo}\n"
                 . "💰 *Pago propuesto:* $" . number_format($request->precio, 2) . "\n"
-                . "⏱ *Tiempo solicitado:* {$tiempo}\n\n"
+                . "⏱ *Programado:* {$fechaFormat}\n"
+                . "⏳ *Tardará:* {$tardaraMsg}\n\n"
                 . "📝 *Mensaje:* {$request->descripcion}\n\n"
                 . "— Puedes aceptar esta oferta directamente o negociar aquí.";
 

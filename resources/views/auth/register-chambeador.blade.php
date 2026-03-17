@@ -86,14 +86,17 @@
                         <select name="oficio" id="oficio" required
                             class="w-full px-4 py-3 bg-white rounded-xl border-none focus:ring-2 focus:ring-blue-600 outline-none shadow-sm text-gray-900 appearance-none @error('oficio') ring-2 ring-red-500 @enderror">
                             <option value="">Selecciona tu oficio...</option>
-                            <option value="plomero" {{ old('oficio') == 'plomero' ? 'selected' : '' }}>Plomero</option>
-                            <option value="electricista" {{ old('oficio') == 'electricista' ? 'selected' : '' }}>Electricista
-                            </option>
-                            <option value="carpintero" {{ old('oficio') == 'carpintero' ? 'selected' : '' }}>Carpintero
-                            </option>
-                            <option value="albanil" {{ old('oficio') == 'albanil' ? 'selected' : '' }}>Albañil</option>
-                            <option value="limpieza" {{ old('oficio') == 'limpieza' ? 'selected' : '' }}>Limpieza</option>
-                            <option value="otro" {{ old('oficio') == 'otro' ? 'selected' : '' }}>Otro</option>
+                            <option value="Plomeria" {{ old('oficio') == 'Plomeria' ? 'selected' : '' }}>Plomería</option>
+                            <option value="Electricidad" {{ old('oficio') == 'Electricidad' ? 'selected' : '' }}>Electricidad</option>
+                            <option value="Carpinteria" {{ old('oficio') == 'Carpinteria' ? 'selected' : '' }}>Carpintería</option>
+                            <option value="Albañileria" {{ old('oficio') == 'Albañileria' ? 'selected' : '' }}>Albañilería</option>
+                            <option value="Pintura" {{ old('oficio') == 'Pintura' ? 'selected' : '' }}>Pintura</option>
+                            <option value="Jardineria" {{ old('oficio') == 'Jardineria' ? 'selected' : '' }}>Jardinería</option>
+                            <option value="Limpieza" {{ old('oficio') == 'Limpieza' ? 'selected' : '' }}>Limpieza</option>
+                            <option value="Mecanica" {{ old('oficio') == 'Mecanica' ? 'selected' : '' }}>Mecánica</option>
+                            <option value="Tecnologia" {{ old('oficio') == 'Tecnologia' ? 'selected' : '' }}>Tecnología</option>
+                            <option value="Herreria" {{ old('oficio') == 'Herreria' ? 'selected' : '' }}>Herrería</option>
+                            <option value="Cerrajeria" {{ old('oficio') == 'Cerrajeria' ? 'selected' : '' }}>Cerrajería</option>
                         </select>
                         @error('oficio')
                             <p class="text-red-500 text-xs mt-1 ml-1">{{ $message }}</p>

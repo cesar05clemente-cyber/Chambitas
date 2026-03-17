@@ -44,17 +44,17 @@
                             $yaPropuso = !is_null($miPropuesta);
                             
                             $categoriaAOficio = [
-                                'Plomería' => 'Plomero',
-                                'Electricidad' => 'Electricista',
-                                'Carpintería' => 'Carpintero',
-                                'Albañilería' => 'Albañil',
-                                'Pintura' => 'Pintor',
-                                'Jardinería' => 'Jardinero',
+                                'Plomeria' => 'Plomeria',
+                                'Electricidad' => 'Electricidad',
+                                'Carpinteria' => 'Carpinteria',
+                                'Albañileria' => 'Albañileria',
+                                'Pintura' => 'Pintura',
+                                'Jardineria' => 'Jardineria',
                                 'Limpieza' => 'Limpieza',
-                                'Mecánica' => 'Mecánico',
-                                'Tecnología' => 'Tecnología',
-                                'Herrería' => 'Herrero',
-                                'Cerrajería' => 'Cerrajero',
+                                'Mecanica' => 'Mecanica',
+                                'Tecnologia' => 'Tecnologia',
+                                'Herreria' => 'Herreria',
+                                'Cerrajeria' => 'Cerrajeria',
                             ];
                             $oficioRequerido = $categoriaAOficio[$solicitud->categoria->nombre_servicio ?? ''] ?? null;
                             $userOficio = auth()->user()->oficio;

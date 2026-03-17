@@ -108,7 +108,7 @@
                             </div>
 
                             <h3 class="font-bold text-gray-900 mb-1 line-clamp-1">{{ $propuesta->solicitud->titulo_problema ?? 'Solicitud Eliminada' }}</h3>
-                            <p class="text-xs text-gray-500 mb-4 line-clamp-2">{{ $propuesta->comentario_propuesta }}</p>
+                            <p class="text-xs text-gray-500 mb-4">{!! nl2br(e($propuesta->comentario_propuesta)) !!}</p>
 
                             <div class="space-y-2">
                                 <div class="flex items-center gap-2 text-xs text-gray-600">
@@ -147,7 +147,7 @@
             <h2 class="text-xl font-bold text-gray-800">Historial de Chambas</h2>
         </div>
 
-        @if($historialTrabajos->isEmpty())
+        @if($historialTrabajos->isEmpty() && $rechazadas->isEmpty())
             <div class="bg-gray-50 rounded-2xl p-8 text-center">
                 <p class="text-gray-400 text-sm italic">Aún no has completado trabajos suficientes para mostrar historial.</p>
             </div>
@@ -164,6 +164,7 @@
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-gray-100">
+                            {{-- Trabajos que transcurrieron (Completados/Finalizados) --}}
                             @foreach($historialTrabajos as $trabajo)
                                 <tr class="hover:bg-gray-50/50 transition">
                                     <td class="px-6 py-4">
@@ -181,6 +182,37 @@
                                     <td class="px-6 py-4 text-right">
                                         @if($trabajo->canal)
                                             <a href="{{ route('chambeador.chat.show', $trabajo->canal->id_canal) }}" 
+                                               class="text-blue-600 hover:text-blue-800 font-bold text-xs inline-flex items-center gap-1">
+                                                Ver Chat <i data-lucide="chevron-right" class="w-3 h-3"></i>
+                                            </a>
+                                        @else
+                                            <span class="text-gray-300 text-xs">Sin chat</span>
+                                        @endif
+                                    </td>
+                                </tr>
+                            @endforeach
+
+                            {{-- Ofertas/Propuestas que fueron rechazadas --}}
+                            @foreach($rechazadas as $rechazada)
+                                @php
+                                    $canalRechazada = \App\Models\CanalChat::encontrarOCrear($rechazada->solicitud->id_cliente_usuario, $rechazada->id_tecnico_usuario);
+                                @endphp
+                                <tr class="hover:bg-gray-50/50 transition bg-red-50/30">
+                                    <td class="px-6 py-4">
+                                        <p class="font-bold text-gray-900 leading-tight opacity-75">{{ $rechazada->solicitud->titulo_problema ?? 'Solicitud Eliminada' }}</p>
+                                        <p class="text-[10px] text-gray-500">{{ $rechazada->solicitud->categoria->nombre_servicio ?? 'General' }}</p>
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        <span class="text-gray-700 font-medium opacity-75">{{ $rechazada->solicitud->cliente->nombre_completo ?? 'Desconocido' }}</span>
+                                    </td>
+                                    <td class="px-6 py-4 text-center">
+                                        <span class="bg-red-100 text-red-700 px-2.5 py-1 rounded-full text-[9px] font-black uppercase">
+                                            Rechazado
+                                        </span>
+                                    </td>
+                                    <td class="px-6 py-4 text-right">
+                                        @if($canalRechazada)
+                                            <a href="{{ route('chambeador.chat.show', $canalRechazada->id_canal) }}" 
                                                class="text-blue-600 hover:text-blue-800 font-bold text-xs inline-flex items-center gap-1">
                                                 Ver Chat <i data-lucide="chevron-right" class="w-3 h-3"></i>
                                             </a>

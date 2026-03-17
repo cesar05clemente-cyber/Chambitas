@@ -7,7 +7,7 @@
 
         <!-- Header Navigation -->
         <div class="mb-6">
-            <a href="{{ route('chambeador.servicios') }}"
+            <a href="{{ route('chambeador.servicios', ['cat' => request('cat')]) }}"
                 class="inline-flex items-center text-gray-500 hover:text-gray-700 transition-colors">
                 <i data-lucide="arrow-left" class="w-5 h-5 mr-1"></i>
                 Volver a servicios
@@ -43,7 +43,7 @@
                         <h3 class="font-bold text-lg text-gray-900">{{ $solicitud->cliente->nombre_completo }}</h3>
                         <div class="flex items-center text-sm text-gray-500">
                             <i data-lucide="map-pin" class="w-4 h-4 mr-1"></i>
-                            <span>{{ $solicitud->ubicacion_servicio ?? 'Ubicación no especificada' }}</span>
+                            <span>{{ $solicitud->cliente->ubicacion_nombre ?? 'Ubicación proporcionada' }}</span>
                             <span class="mx-2">•</span>
                             <span class="text-yellow-500 font-bold">★ {{ number_format($solicitud->cliente->calificacion_promedio ?? 5.0, 1) }}</span>
                         </div>
@@ -57,10 +57,23 @@
                 </div>
 
                 <!-- Job Description -->
+                @php
+                    $descripcionPura = Str::before($solicitud->descripcion_detallada, "\n\nFecha requerida:");
+                    $fechaReqRaw = Str::after($solicitud->descripcion_detallada, "\n\nFecha requerida: ");
+                    $fechaReqMatch = null;
+                    
+                    if (!empty($fechaReqRaw) && $fechaReqRaw !== $solicitud->descripcion_detallada) {
+                        try {
+                            $fechaReqMatch = \Carbon\Carbon::parse($fechaReqRaw)->locale('es')->translatedFormat('l d \d\e F, h:i A');
+                        } catch (\Exception $e) {
+                            $fechaReqMatch = $fechaReqRaw;
+                        }
+                    }
+                @endphp
                 <div class="mb-8">
                     <h3 class="font-bold text-lg text-gray-900 mb-3">Detalles del trabajo</h3>
                     <p class="text-gray-600 leading-relaxed whitespace-pre-line">
-                        {{ $solicitud->descripcion_detallada }}
+                        {{ $descripcionPura }}
                     </p>
                 </div>
 
@@ -73,20 +86,43 @@
                         </div>
                         <div class="bg-gray-50 p-4 rounded-xl">
                             <p class="text-xs text-blue-500 font-bold uppercase mb-1">Tu tiempo de llegada</p>
-                            <p class="font-medium text-gray-900 text-sm">{{ Str::after($tienePropuesta->comentario_propuesta, 'Tiempo estimado: ') }}</p>
+                            <p class="font-medium text-gray-900 text-sm">
+                                @if(Str::contains($tienePropuesta->comentario_propuesta, 'Llegada programada:'))
+                                    {{ Str::after($tienePropuesta->comentario_propuesta, 'Llegada programada: ') }}
+                                @elseif(Str::contains($tienePropuesta->comentario_propuesta, 'Programado para:'))
+                                    {{ Str::after($tienePropuesta->comentario_propuesta, 'Programado para: ') }}
+                                @elseif(Str::contains($tienePropuesta->comentario_propuesta, 'Tiempo estimado:'))
+                                    {{ Str::after($tienePropuesta->comentario_propuesta, 'Tiempo estimado: ') }}
+                                @else
+                                    Pendiente / No especificado
+                                @endif
+                            </p>
                         </div>
                     @else
-                        <div class="bg-gray-50 p-4 rounded-xl">
-                            <p class="text-xs text-gray-500 font-bold uppercase mb-1">Fecha</p>
-                            <p class="font-medium text-gray-900">{{ \Carbon\Carbon::parse($solicitud->fecha_requerida)->format('d M, Y') }}</p>
+                        <div class="bg-gray-50 p-4 rounded-xl flex items-center gap-3 border border-gray-100">
+                            <i data-lucide="calendar" class="w-5 h-5 text-blue-500"></i>
+                            <div>
+                                <p class="text-[10px] text-gray-500 font-black uppercase tracking-wider leading-none mb-1">Día Requerido</p>
+                                <p class="font-bold text-gray-900 text-sm">
+                                    {{ $fechaReqMatch ? Str::before($fechaReqMatch, ',') : 'No especificada' }}
+                                </p>
+                            </div>
                         </div>
-                        <div class="bg-gray-50 p-4 rounded-xl">
-                            <p class="text-xs text-gray-500 font-bold uppercase mb-1">Horario</p>
-                            <p class="font-medium text-gray-900">{{ $solicitud->hora_requerida ?? 'Lo antes posible' }}</p>
+                        <div class="bg-gray-50 p-4 rounded-xl flex items-center gap-3 border border-gray-100">
+                            <i data-lucide="clock" class="w-5 h-5 text-blue-500"></i>
+                            <div>
+                                <p class="text-[10px] text-gray-500 font-black uppercase tracking-wider leading-none mb-1">Hora Requerida</p>
+                                <p class="font-bold text-gray-900 text-sm">
+                                    {{ $fechaReqMatch ? Str::after($fechaReqMatch, ', ') : 'Lo antes posible' }}
+                                </p>
+                            </div>
                         </div>
-                        <div class="bg-gray-50 p-4 rounded-xl hidden md:block">
-                            <p class="text-xs text-gray-500 font-bold uppercase mb-1">Método de pago</p>
-                            <p class="font-medium text-gray-900">Efectivo / Transferencia</p>
+                        <div class="bg-gray-50 p-4 rounded-xl hidden md:flex items-center gap-3 border border-gray-100">
+                            <i data-lucide="credit-card" class="w-5 h-5 text-green-500"></i>
+                            <div>
+                                <p class="text-[10px] text-gray-500 font-black uppercase tracking-wider leading-none mb-1">Pago</p>
+                                <p class="font-bold text-gray-900 text-sm">Efectivo / Trans.</p>
+                            </div>
                         </div>
                     @endif
                 </div>
@@ -105,17 +141,17 @@
                     @else
                         @php
                             $categoriaAOficio = [
-                                'Plomería' => 'Plomero',
-                                'Electricidad' => 'Electricista',
-                                'Carpintería' => 'Carpintero',
-                                'Albañilería' => 'Albañil',
-                                'Pintura' => 'Pintor',
-                                'Jardinería' => 'Jardinero',
+                                'Plomeria' => 'Plomeria',
+                                'Electricidad' => 'Electricidad',
+                                'Carpinteria' => 'Carpinteria',
+                                'Albañileria' => 'Albañileria',
+                                'Pintura' => 'Pintura',
+                                'Jardineria' => 'Jardineria',
                                 'Limpieza' => 'Limpieza',
-                                'Mecánica' => 'Mecánico',
-                                'Tecnología' => 'Tecnología',
-                                'Herrería' => 'Herrero',
-                                'Cerrajería' => 'Cerrajero',
+                                'Mecanica' => 'Mecanica',
+                                'Tecnologia' => 'Tecnologia',
+                                'Herreria' => 'Herreria',
+                                'Cerrajeria' => 'Cerrajeria',
                             ];
                             $oficioRequerido = $categoriaAOficio[$solicitud->categoria->nombre_servicio ?? ''] ?? null;
                             $userOficio = auth()->user()->oficio;
@@ -144,7 +180,7 @@
                                 </a>
                             </div>
                         @else
-                            <a href="{{ route('chambeador.generarpropuesta', ['id' => $solicitud->id_solicitud]) }}"
+                            <a href="{{ route('chambeador.generarpropuesta', ['id' => $solicitud->id_solicitud, 'cat' => request('cat')]) }}"
                                 class="w-full py-4 bg-yellow-400 hover:bg-yellow-300 text-black font-black rounded-xl shadow-lg shadow-yellow-400/30 text-center transition-all transform active:scale-95 text-lg">
                                 Postular a este trabajo
                             </a>

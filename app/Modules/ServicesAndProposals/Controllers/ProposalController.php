@@ -23,8 +23,7 @@ class ProposalController extends Controller
         $request->validate([
             'solicitud_id'    => 'required|exists:solicitudes_servicio,id_solicitud',
             'precio'          => 'required|numeric|min:1',
-            'tiempo_cantidad' => 'required|integer|min:1',
-            'tiempo_unidad'   => 'required|in:horas,dias,semanas,minutos,meses',
+            'fecha_llegada'   => 'required|date_format:Y-m-d H:i',
             'descripcion'     => 'required|string|max:1000',
         ]);
 
@@ -41,24 +40,29 @@ class ProposalController extends Controller
         }
 
         $categoriaAOficio = [
-            'Plomería' => 'Plomero',
-            'Electricidad' => 'Electricista',
-            'Carpintería' => 'Carpintero',
-            'Albañilería' => 'Albañil',
-            'Pintura' => 'Pintor',
-            'Jardinería' => 'Jardinero',
-            'Limpieza' => 'Limpieza',
-            'Mecánica' => 'Mecánico',
-            'Tecnología' => 'Tecnología',
-            'Herrería' => 'Herrero',
-            'Cerrajería' => 'Cerrajero',
+            'Plomeria' => ['Plomeria', 'Plomero'],
+            'Plomería' => ['Plomeria', 'Plomero'],
+            'Electricidad' => ['Electricidad', 'Electricista'],
+            'Carpinteria' => ['Carpinteria', 'Carpintero'],
+            'Carpintería' => ['Carpinteria', 'Carpintero'],
+            'Albañileria' => ['Albañileria', 'Albañil'],
+            'Albañilería' => ['Albañileria', 'Albañil'],
+            'Pintura' => ['Pintura', 'Pintor'],
+            'Jardineria' => ['Jardineria', 'Jardinero'],
+            'Jardinería' => ['Jardineria', 'Jardinero'],
+            'Limpieza' => ['Limpieza', 'Limpiador', 'Limpiadora'],
+            'Mecanica' => ['Mecanica', 'Mecanico', 'Mecánica', 'Mecánico'],
+            'Tecnologia' => ['Tecnologia', 'Tecnología', 'Tecnico', 'Técnico'],
+            'Herreria' => ['Herreria', 'Herrería', 'Herrero'],
+            'Cerrajeria' => ['Cerrajeria', 'Cerrajería', 'Cerrajero'],
         ];
 
-        $oficioRequerido = $categoriaAOficio[$solicitud->categoria->nombre_servicio ?? ''] ?? null;
+        $oficiosValidos = $categoriaAOficio[$solicitud->categoria->nombre_servicio ?? ''] ?? null;
 
-        if ($oficioRequerido && $user->oficio !== $oficioRequerido) {
+        if ($oficiosValidos && !in_array($user->oficio, (array) $oficiosValidos)) {
+            $primerOficio = is_array($oficiosValidos) ? $oficiosValidos[0] : $oficiosValidos;
             return redirect()->back()
-                ->with('error', 'Tu oficio actual (' . $user->oficio . ') no coincide con el requerido para este trabajo (' . $oficioRequerido . ').');
+                ->with('error', 'Tu oficio actual (' . $user->oficio . ') no coincide con el requerido para este trabajo (' . $primerOficio . ').');
         }
 
         // Evitar que el cliente envíe propuesta a su propia solicitud
@@ -87,8 +91,24 @@ class ProposalController extends Controller
         DB::beginTransaction();
         try {
             // 1. Guardar la propuesta
-            $tiempo     = $request->tiempo_cantidad . ' ' . $request->tiempo_unidad;
-            $comentario = $request->descripcion . "\n\nTiempo estimado: " . $tiempo;
+            app()->setLocale('es');
+            $tz = 'America/Mexico_City';
+            $fechaLlegada = \Carbon\Carbon::parse($request->fecha_llegada, $tz);
+            $fechaFormat = $fechaLlegada->translatedFormat('l d \d\e F, h:i A');
+            
+            // Calcular cuánto tardará
+            $diff = now($tz)->diff($fechaLlegada);
+            $tardaraParts = [];
+            if ($diff->invert) {
+                $tardaraMsg = "Inmediatamente";
+            } else {
+                if ($diff->d > 0) $tardaraParts[] = $diff->d . ($diff->d == 1 ? ' día' : ' días');
+                if ($diff->h > 0) $tardaraParts[] = $diff->h . ($diff->h == 1 ? ' hora' : ' horas');
+                if (empty($tardaraParts)) $tardaraParts[] = $diff->i . ($diff->i == 1 ? ' minuto' : ' minutos');
+                $tardaraMsg = implode(' y ', $tardaraParts);
+            }
+
+            $comentario = $request->descripcion . "\n\nLlegada programada: " . $fechaFormat . " (Tardará: " . $tardaraMsg . ")";
 
             $propuesta = PropuestaCotizacion::create([
                 'id_solicitud'         => $solicitudId,
@@ -108,13 +128,15 @@ class ProposalController extends Controller
             if ($esReenvio) {
                 $mensajeAuto = "🔄 *Nueva cotización (2do intento)*\n\n"
                     . "💰 Monto: $" . number_format($request->precio, 2) . "\n"
-                    . "⏱ Tiempo estimado: " . $request->tiempo_cantidad . " " . $request->tiempo_unidad . "\n\n"
+                    . "⏱ Llegada: " . $fechaFormat . "\n"
+                    . "⏳ Tardará: " . $tardaraMsg . "\n\n"
                     . "📝 {$request->descripcion}\n\n"
                     . "— Esta es mi segunda y última cotización para este trabajo.";
             } else {
                 $mensajeAuto = "💼 *Nueva cotización recibida*\n\n"
                     . "💰 Monto: $" . number_format($request->precio, 2) . "\n"
-                    . "⏱ Tiempo estimado: " . $request->tiempo_cantidad . " " . $request->tiempo_unidad . "\n\n"
+                    . "⏱ Llegada: " . $fechaFormat . "\n"
+                    . "⏳ Tardará: " . $tardaraMsg . "\n\n"
                     . "📝 {$request->descripcion}\n\n"
                     . "— Puedes responder aquí para negociar o hacer preguntas.";
             }
@@ -146,7 +168,24 @@ class ProposalController extends Controller
      */
     public function accept($id)
     {
-        $propuesta = PropuestaCotizacion::findOrFail($id);
+        $propuesta = PropuestaCotizacion::find($id);
+        
+        if (!$propuesta) {
+            return redirect()->back()->with('error', 'El chambeador canceló la solicitud o la propuesta ya no está disponible.');
+        }
+
+        // ✅ Bloquear si es una oferta directa enviada por el cliente (no puede aceptarse a sí mismo)
+        if ($propuesta->enviado_por_cliente) {
+            return redirect()->back()->with('error', 'No puedes aceptar una oferta directa que tú mismo generaste. Debes esperar a que el chambeador la acepte.');
+        }
+
+        if ($propuesta->id_estatus_propuesta == 2) {
+             $canal = CanalChat::where('id_cliente_usuario', $propuesta->solicitud->id_cliente_usuario)
+                ->where('id_tecnico_usuario', $propuesta->id_tecnico_usuario)
+                ->first();
+            return redirect()->route('cliente.chat.show', $canal->id_canal)->with('info', 'Esta propuesta ya había sido aceptada.');
+        }
+
         $solicitud = $propuesta->solicitud;
 
         // Solo el cliente dueño puede aceptar
@@ -211,7 +250,12 @@ class ProposalController extends Controller
      */
     public function reject($id)
     {
-        $propuesta = PropuestaCotizacion::findOrFail($id);
+        $propuesta = PropuestaCotizacion::find($id);
+
+        if (!$propuesta) {
+            return redirect()->back()->with('error', 'La propuesta ya no existe o fue cancelada por el chambeador.');
+        }
+
         $solicitud = $propuesta->solicitud;
 
         if ($solicitud->id_cliente_usuario !== Auth::id()) {
@@ -312,15 +356,73 @@ class ProposalController extends Controller
         }
     }
 
+    public function rejectByChambeador($id)
+    {
+        $propuesta = PropuestaCotizacion::findOrFail($id);
+        $solicitud = $propuesta->solicitud;
+
+        if ($propuesta->id_tecnico_usuario !== Auth::id()) {
+            abort(403);
+        }
+
+        if (!$propuesta->enviado_por_cliente || $propuesta->id_estatus_propuesta != 1) {
+            return redirect()->back()->with('error', 'Esta oferta no puede ser rechazada.');
+        }
+
+        DB::beginTransaction();
+        try {
+            $propuesta->update(['id_estatus_propuesta' => 3]); // Rechazada
+
+            // Buscar el canal unificado del par
+            $canal = CanalChat::where('id_cliente_usuario', $solicitud->id_cliente_usuario)
+                ->where('id_tecnico_usuario', Auth::id())
+                ->first();
+
+            if (!$canal) {
+                $canal = CanalChat::whereHas('solicitud', function ($q) use ($solicitud) {
+                    $q->where('id_cliente_usuario', $solicitud->id_cliente_usuario);
+                })->where('id_tecnico_usuario', Auth::id())->first();
+            }
+
+            if ($canal) {
+                LogMensajeria::create([
+                    'id_canal'             => $canal->id_canal,
+                    'id_remitente_usuario' => Auth::id(),
+                    'cuerpo_mensaje'       => "❌ *He rechazado tu oferta*\n\nGracias por considerarme, pero no puedo aceptar este trabajo en este momento.",
+                    'timestamp_envio'      => now(),
+                    'is_read'              => false,
+                ]);
+            }
+
+            DB::commit();
+
+            return redirect()->route('chambeador.chat.show', $canal->id_canal)
+                ->with('success', 'Has rechazado la oferta correctamente.');
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            \Illuminate\Support\Facades\Log::error('Error al rechazar oferta del cliente:', ['error' => $e->getMessage()]);
+            return redirect()->back()->with('error', 'Ocurrió un error al rechazar la oferta.');
+        }
+    }
+
     /**
      * Cancela/Elimina una propuesta por parte del Chambeador.
      */
     public function cancelarPropuesta($id)
     {
-        $propuesta = PropuestaCotizacion::findOrFail($id);
+        $propuesta = PropuestaCotizacion::find($id);
+
+        if (!$propuesta) {
+            return redirect()->route('chambeador.mis-trabajos')->with('info', 'La propuesta ya había sido cancelada.');
+        }
 
         if ($propuesta->id_tecnico_usuario !== Auth::id()) {
             abort(403);
+        }
+
+        if ($propuesta->id_estatus_propuesta == 2) {
+            return redirect()->back()->with('error', 'No puedes cancelar una propuesta que el cliente ya aceptó. Si necesitas cancelar el trabajo, contacta al cliente o a soporte.');
         }
 
         try {

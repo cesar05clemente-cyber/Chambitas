@@ -4,6 +4,17 @@
 
 @section('header-title', 'Modificar Propuesta')
 
+@push('styles')
+    <!-- Flatpickr CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <link rel="stylesheet" type="text/css" href="https://npmcdn.com/flatpickr/dist/themes/material_blue.css">
+    <style>
+        .flatpickr-input {
+            background-color: #f9fafb !important;
+        }
+    </style>
+@endpush
+
 @section('content')
     <div class="w-full max-w-2xl mx-auto py-6">
 
@@ -42,24 +53,18 @@
                 </div>
             </div>
 
-            <!-- Tiempo Estimado -->
+            <!-- Fecha y Hora de Llegada -->
             <div>
-                <label class="block text-gray-800 font-bold mb-2 ml-1">¿Cuánto tiempo tardarás?</label>
-                <div class="grid grid-cols-2 gap-4">
-                    <input type="number" name="tiempo_cantidad" placeholder="Ej: 2"
-                        value="{{ $propuesta['tiempo_cantidad'] }}"
-                        class="w-full px-4 py-4 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition-all"
-                        required>
-                    <select name="tiempo_unidad"
-                        class="w-full px-4 py-4 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition-all appearance-none"
-                        required>
-                        <option value="minutos" {{ $propuesta['tiempo_unidad'] == 'minutos' ? 'selected' : '' }}>Minutos</option>
-                        <option value="horas" {{ $propuesta['tiempo_unidad'] == 'horas' ? 'selected' : '' }}>Horas</option>
-                        <option value="dias" {{ $propuesta['tiempo_unidad'] == 'dias' ? 'selected' : '' }}>Días</option>
-                        <option value="semanas" {{ $propuesta['tiempo_unidad'] == 'semanas' ? 'selected' : '' }}>Semanas</option>
-                        <option value="meses" {{ $propuesta['tiempo_unidad'] == 'meses' ? 'selected' : '' }}>Meses</option>
-                    </select>
+                <label class="block text-gray-800 font-bold mb-2 ml-1">¿Cuándo llegarás?</label>
+                <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                        <i data-lucide="calendar" class="w-5 h-5 text-gray-400"></i>
+                    </div>
+                    <input type="text" name="fecha_llegada" id="fecha_llegada" placeholder="Selecciona día y hora..."
+                        class="w-full pl-12 pr-4 py-4 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition-all font-medium text-gray-900 cursor-pointer"
+                        required readonly>
                 </div>
+                <p class="text-xs text-gray-500 mt-2 ml-1">Haz clic para elegir el momento de tu llegada.</p>
             </div>
 
             <!-- Descripción / Mensaje -->
@@ -100,22 +105,64 @@
     </div>
 
     @push('scripts')
+    <!-- Flatpickr JS -->
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://npmcdn.com/flatpickr/dist/l10n/es.js"></script>
     <script>
-        // Restricción para el campo de precio (evitar e, +, -, .)
-        const precioInput = document.querySelector('input[name="precio"]');
-        if (precioInput) {
-            precioInput.addEventListener('keydown', (e) => {
-                // Bloquear 'e', 'E', '+', '-'
-                if (['e', 'E', '+', '-'].includes(e.key)) {
-                    e.preventDefault();
+        document.addEventListener('DOMContentLoaded', function() {
+            // Extraer fecha de llegada ya guardada en la propuesta
+            @php
+                $rawDesc = $propuesta['descripcion'] ?? '';
+                // Intentamos extraer "Llegada programada: ..."
+                $fechaReqRaw = \Illuminate\Support\Str::after($rawDesc, "Llegada programada: ");
+                // Limpiamos el "(Tardará: ...)" que se añade al final
+                $fechaReqRaw = \Illuminate\Support\Str::before($fechaReqRaw, " (Tardará:");
+                
+                $hasFechaReq = !empty($fechaReqRaw) && $fechaReqRaw !== $rawDesc;
+                $defaultDate = "new Date()";
+
+                if ($hasFechaReq) {
+                    try {
+                        // El formato guardado en el controlador ProposalController es 'l d \d\e F, h:i A'
+                        // Pero para Carbon::parse necesitamos algo más estándar o el mismo formato si Carbon lo reconoce.
+                        // Sin embargo, ProposalController guarda el formato traducido.
+                        // Para evitar problemas de parsing con español, lo ideal sería que el sistema ya tuviera la fecha en la BD.
+                        // Por ahora, intentamos parsear. Si falla, cae al default.
+                        $carbonDate = \Carbon\Carbon::parse($fechaReqRaw);
+                        $defaultDate = "'" . $carbonDate->format('Y-m-d H:i') . "'";
+                    } catch (\Exception $e) {
+                        $defaultDate = "new Date()";
+                    }
                 }
+            @endphp
+
+            // Inicializar Flatpickr
+            flatpickr("#fecha_llegada", {
+                enableTime: true,
+                dateFormat: "Y-m-d H:i",
+                altInput: true,
+                altFormat: "j \\d\\e F, Y - h:i K",
+                minDate: "today",
+                locale: "es",
+                defaultDate: {!! $defaultDate !!},
+                time_24hr: false,
+                minuteIncrement: 15,
+                disableMobile: "true"
             });
 
-            // Limpieza extra en el evento input por si acaso pegan texto
-            precioInput.addEventListener('input', () => {
-                precioInput.value = precioInput.value.replace(/[eE\+\-]/g, '');
-            });
-        }
+            // Restricción para el campo de precio (evitar e, +, -, .)
+            const precioInput = document.querySelector('input[name="precio"]');
+            if (precioInput) {
+                precioInput.addEventListener('keydown', (e) => {
+                    if (['e', 'E', '+', '-'].includes(e.key)) {
+                        e.preventDefault();
+                    }
+                });
+                precioInput.addEventListener('input', () => {
+                    precioInput.value = precioInput.value.replace(/[eE\+\-]/g, '');
+                });
+            }
+        });
     </script>
     @endpush
 @endsection

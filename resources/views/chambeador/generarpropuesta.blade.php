@@ -4,15 +4,26 @@
 
 @section('header-title', 'Enviar Propuesta')
 
+@push('styles')
+    <!-- Flatpickr CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <link rel="stylesheet" type="text/css" href="https://npmcdn.com/flatpickr/dist/themes/material_blue.css">
+    <style>
+        .flatpickr-input {
+            background-color: #f9fafb !important;
+        }
+    </style>
+@endpush
+
 @section('content')
     <div class="w-full max-w-2xl mx-auto py-6">
 
         <!-- Header -->
         <div class="mb-8">
-            <a href="{{ route('chambeador.servicio.detalle', ['id' => $solicitud['id']]) }}"
-                class="inline-flex items-center text-gray-500 hover:text-gray-700 mb-4 transition-colors">
-                <i data-lucide="arrow-left" class="w-5 h-5 mr-1"></i>
-                Volver al detalle
+            <a href="{{ route('chambeador.servicios', ['cat' => request('cat')]) }}"
+                class="inline-flex items-center text-gray-500 hover:text-gray-700 mb-4 transition-colors font-bold uppercase text-xs tracking-wider">
+                <i data-lucide="arrow-left" class="w-4 h-4 mr-1.5"></i>
+                VOLVER A BUSCAR CHAMBA
             </a>
             <h1 class="text-gray-900 text-3xl font-black text-left leading-tight">
                 Tu propuesta para: <br>
@@ -95,23 +106,18 @@
                 </div>
             </div>
 
-            <!-- Tiempo Estimado -->
+            <!-- Fecha y Hora de Llegada -->
             <div>
-                <label class="block text-gray-800 font-bold mb-2 ml-1">¿Cuánto tiempo tardarás?</label>
-                <div class="grid grid-cols-2 gap-4">
-                    <input type="number" name="tiempo_cantidad" placeholder="Ej: 2" min="1"
-                        class="w-full px-4 py-4 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition-all"
-                        required>
-                    <select name="tiempo_unidad"
-                        class="w-full px-4 py-4 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition-all appearance-none"
-                        required>
-                        <option value="minutos">Minutos</option>
-                        <option value="horas">Horas</option>
-                        <option value="dias">Días</option>
-                        <option value="semanas">Semanas</option>
-                        <option value="meses">Meses</option>
-                    </select>
+                <label class="block text-gray-800 font-bold mb-2 ml-1">¿Cuándo llegarás?</label>
+                <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                        <i data-lucide="calendar" class="w-5 h-5 text-gray-400"></i>
+                    </div>
+                    <input type="text" name="fecha_llegada" id="fecha_llegada" placeholder="Selecciona día y hora..."
+                        class="w-full pl-12 pr-4 py-4 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition-all font-medium text-gray-900 cursor-pointer"
+                        required readonly>
                 </div>
+                <p class="text-xs text-gray-500 mt-2 ml-1">Haz clic para elegir el momento de tu llegada.</p>
             </div>
 
             <!-- Descripción / Mensaje -->
@@ -124,17 +130,22 @@
             </div>
 
             <!-- Ubicación del Servicio -->
+            @php
+                $lat = $solicitud['latitud'] ?? 19.4270245;
+                $lon = $solicitud['longitud'] ?? -99.1676647;
+                $mapUrl = "https://maps.google.com/maps?q={$lat},{$lon}&z=15&output=embed";
+            @endphp
             <div>
                 <label class="block text-gray-800 font-bold mb-2 ml-1">Ubicación del Servicio</label>
                 <div class="w-full h-48 bg-gray-200 rounded-xl overflow-hidden relative shadow-inner">
                     <iframe
-                        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d15050.198357494488!2d-99.1676647!3d19.4270245!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x85d1ff35f5bd1563%3A0x6c366f0e2de02ff7!2sEl%20%C3%81ngel%20de%20la%20Independencia!5e0!3m2!1ses-419!2smx!4v1646698188151!5m2!1ses-419!2smx"
+                        src="{{ $mapUrl }}"
                         width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy">
                     </iframe>
                 </div>
                 <p class="text-sm text-gray-500 mt-2 ml-1 flex items-center">
                     <i data-lucide="map-pin" class="w-4 h-4 mr-1 text-blue-600"></i>
-                    Ubicación aproximada del cliente
+                    {{ $solicitud['ubicacion_nombre'] ?? 'Ubicación aproximada del cliente' }}
                 </p>
             </div>
 
@@ -152,22 +163,57 @@
     </div>
 
     @push('scripts')
+    <!-- Flatpickr JS -->
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://npmcdn.com/flatpickr/dist/l10n/es.js"></script>
     <script>
-        // Restricción para el campo de precio (evitar e, +, -, .)
-        const precioInput = document.querySelector('input[name="precio"]');
-        if (precioInput) {
-            precioInput.addEventListener('keydown', (e) => {
-                // Bloquear 'e', 'E', '+', '-'
-                if (['e', 'E', '+', '-'].includes(e.key)) {
-                    e.preventDefault();
+        document.addEventListener('DOMContentLoaded', function() {
+            // Extraer fecha requerida de la descripción (si existe)
+            @php
+                // Nota: $solicitud['descripcion'] es el campo que suele venir del controlador
+                $rawDesc = $solicitud['descripcion'] ?? $solicitud['descripcion_detallada'] ?? '';
+                $fechaReqRaw = \Illuminate\Support\Str::after($rawDesc, "Fecha requerida: ");
+                $hasFechaReq = !empty($fechaReqRaw) && $fechaReqRaw !== $rawDesc;
+                $defaultDate = "new Date()"; // Por defecto hoy
+
+                if ($hasFechaReq) {
+                    try {
+                        // El formato guardado es Y-m-d H:i, Carbon lo entiende directo
+                        $carbonDate = \Carbon\Carbon::parse($fechaReqRaw);
+                        $defaultDate = "'" . $carbonDate->format('Y-m-d H:i') . "'";
+                    } catch (\Exception $e) {
+                        $defaultDate = "new Date()";
+                    }
                 }
+            @endphp
+
+            // Inicializar Flatpickr
+            flatpickr("#fecha_llegada", {
+                enableTime: true,
+                dateFormat: "Y-m-d H:i",
+                altInput: true,
+                altFormat: "j \\d\\e F, Y - h:i K",
+                minDate: "today",
+                locale: "es",
+                defaultDate: {!! $defaultDate !!},
+                time_24hr: false,
+                minuteIncrement: 15,
+                disableMobile: "true"
             });
 
-            // Limpieza extra en el evento input por si acaso pegan texto
-            precioInput.addEventListener('input', () => {
-                precioInput.value = precioInput.value.replace(/[eE\+\-]/g, '');
-            });
-        }
+            // Restricción para el campo de precio (evitar e, +, -, .)
+            const precioInput = document.querySelector('input[name="precio"]');
+            if (precioInput) {
+                precioInput.addEventListener('keydown', (e) => {
+                    if (['e', 'E', '+', '-'].includes(e.key)) {
+                        e.preventDefault();
+                    }
+                });
+                precioInput.addEventListener('input', () => {
+                    precioInput.value = precioInput.value.replace(/[eE\+\-]/g, '');
+                });
+            }
+        });
     </script>
     @endpush
 @endsection

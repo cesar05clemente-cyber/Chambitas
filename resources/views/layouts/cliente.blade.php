@@ -162,10 +162,36 @@
         <div class="flex-1 overflow-y-auto p-4 md:p-8 pb-safe">
             {{-- Global Flash Messages --}}
             @if(session('success'))
-                <div class="mb-4 p-4 bg-green-50 border-l-4 border-green-500 rounded-r-lg shadow-sm flex items-start gap-3">
-                    <i data-lucide="check-circle" class="w-5 h-5 text-green-500 shrink-0 mt-0.5"></i>
-                    <p class="text-sm font-medium text-green-800">{{ session('success') }}</p>
+                <div id="global-success-alert" class="mb-4 bg-green-50 border border-green-200 rounded-xl overflow-hidden shadow-sm relative transition-all duration-300">
+                    <div class="p-4 flex items-start gap-3">
+                        <i data-lucide="check-circle" class="w-5 h-5 text-green-500 shrink-0 mt-0.5"></i>
+                        <p class="text-sm font-medium text-green-800">{{ session('success') }}</p>
+                    </div>
+                    <!-- Línea de progreso -->
+                    <div class="h-1 bg-green-200 w-full absolute bottom-0 left-0">
+                        <div class="h-full bg-green-500 transition-all ease-linear" style="width: 100%; transition-duration: 3000ms" id="alert-progress-bar"></div>
+                    </div>
                 </div>
+                
+                <script>
+                    document.addEventListener('DOMContentLoaded', function() {
+                        const alert = document.getElementById('global-success-alert');
+                        const bar = document.getElementById('alert-progress-bar');
+                        if(alert && bar) {
+                            // Iniciar animación
+                            setTimeout(() => {
+                                bar.style.width = '0%';
+                            }, 50);
+
+                            // Desvanecer y remover después de 3 segundos
+                            setTimeout(() => {
+                                alert.style.opacity = '0';
+                                alert.style.transform = 'translateY(-10px)';
+                                setTimeout(() => alert.remove(), 300);
+                            }, 3000);
+                        }
+                    });
+                </script>
             @endif
 
             @if(session('error'))

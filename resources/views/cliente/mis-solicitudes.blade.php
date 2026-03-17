@@ -58,9 +58,29 @@
                 </div>
 
                 <!-- Descripción -->
-                <p class="text-[10px] leading-tight text-gray-600 mb-4 line-clamp-4">
-                    {{ $solicitud->descripcion_detallada }}
+                @php
+                    $descripcionPura = Str::before($solicitud->descripcion_detallada, "\n\nFecha requerida:");
+                    $fechaReqRaw = Str::after($solicitud->descripcion_detallada, "\n\nFecha requerida: ");
+                    $fechaReqMatch = $fechaReqRaw;
+                    
+                    if (!empty($fechaReqRaw) && $fechaReqRaw !== $solicitud->descripcion_detallada) {
+                        try {
+                            $fechaReqMatch = \Carbon\Carbon::parse($fechaReqRaw)->locale('es')->translatedFormat('l d \d\e F, h:i A');
+                        } catch (\Exception $e) {
+                            $fechaReqMatch = $fechaReqRaw;
+                        }
+                    }
+                @endphp
+                <p class="text-[10px] leading-tight text-gray-600 mb-2 line-clamp-3">
+                    {{ $descripcionPura }}
                 </p>
+
+                @if(!empty($fechaReqRaw) && $fechaReqRaw !== $solicitud->descripcion_detallada)
+                    <div class="flex items-center gap-1.5 mb-4 bg-blue-50/50 px-2 py-1.5 rounded-lg border border-blue-100/50 w-fit">
+                        <i data-lucide="calendar-clock" class="w-3 h-3 text-blue-500"></i>
+                        <span class="text-[9px] font-bold text-blue-700">Req: {{ $fechaReqMatch }}</span>
+                    </div>
+                @endif
 
                 <!-- Detalles -->
                 <div class="flex justify-between items-start mb-4 px-1 mt-auto">
@@ -72,7 +92,7 @@
                 <!-- Botones de Acción -->
                 <div class="flex gap-2 w-full mt-2">
                     <button type="button"
-                        onclick="abrirModalDetalles('{{ $solicitud->titulo_problema }}', '{{ $solicitud->descripcion_detallada }}', '{{ $solicitud->cliente->nombre_completo }}', '{{ $solicitud->coordenada_latitud }}', '{{ $solicitud->coordenada_longitud }}', '{{ $solicitud->fecha_creacion->format('d M Y') }}', '{{ $solicitud->estatus?->nombre_estatus ?? 'Pendiente' }}', '{{ $solicitud->categoria?->nombre_servicio ?? 'Servicio' }}')"
+                        onclick="abrirModalDetalles('{{ addslashes($solicitud->titulo_problema) }}', '{{ addslashes($descripcionPura) }}', '{{ addslashes($solicitud->cliente->nombre_completo) }}', '{{ $solicitud->coordenada_latitud }}', '{{ $solicitud->coordenada_longitud }}', '{{ $solicitud->fecha_creacion->format('d M Y') }}', '{{ $solicitud->estatus?->nombre_estatus ?? 'Pendiente' }}', '{{ $solicitud->categoria?->nombre_servicio ?? 'Servicio' }}', '{{ addslashes($fechaReqMatch) }}')"
                         class="bg-blue-600 hover:bg-blue-700 text-white font-bold h-8 rounded text-[10px] shadow-sm transition flex-1 flex items-center justify-center whitespace-nowrap overflow-hidden">
                         <span class="truncate">Ver Detalles</span>
                     </button>
@@ -176,6 +196,17 @@
                             </p>
                         </div>
 
+                        <div id="modalFechaReqContainer" class="bg-blue-50 p-4 rounded-xl border border-blue-100 shadow-sm relative overflow-hidden hidden">
+                            <div class="absolute top-0 left-0 w-1 h-full bg-blue-500"></div>
+                            <h5 class="text-xs font-black text-blue-800 uppercase tracking-wider mb-2 flex items-center gap-1">
+                                <i data-lucide="calendar-clock" class="w-3.5 h-3.5 text-blue-600"></i>
+                                Fecha y Hora Requerida
+                            </h5>
+                            <p class="text-sm text-blue-900 font-bold" id="modalFechaReqValue">
+                                ...
+                            </p>
+                        </div>
+
                         <div class="bg-white p-4 rounded-xl border border-gray-100 shadow-sm relative overflow-hidden group">
                             <div class="absolute top-0 left-0 w-1 h-full bg-blue-500"></div>
                             <h5 class="text-xs font-black text-gray-800 uppercase tracking-wider mb-2 flex items-center gap-1">
@@ -222,9 +253,20 @@
     </div>
 
     <script>
-        function abrirModalDetalles(titulo, descripcion, nombreCliente, lat, lng, fecha, estatus, categoria) {
+        function abrirModalDetalles(titulo, descripcion, nombreCliente, lat, lng, fecha, estatus, categoria, fechaReqValue = null) {
+            const descripcionPura = descripcion;
+
             document.getElementById('modalTituloProblema').textContent = titulo;
-            document.getElementById('modalDescripcion').textContent = descripcion;
+            document.getElementById('modalDescripcion').textContent = descripcionPura;
+            
+            const reqContainer = document.getElementById('modalFechaReqContainer');
+            if (fechaReqValue && fechaReqValue !== 'null') {
+                document.getElementById('modalFechaReqValue').textContent = fechaReqValue;
+                reqContainer.classList.remove('hidden');
+            } else {
+                reqContainer.classList.add('hidden');
+            }
+
             document.getElementById('modalClienteNombre').textContent = nombreCliente;
             document.getElementById('modalLat').textContent = Number(lat).toFixed(6);
             document.getElementById('modalLng').textContent = Number(lng).toFixed(6);
