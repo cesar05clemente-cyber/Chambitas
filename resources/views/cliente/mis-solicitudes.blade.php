@@ -20,6 +20,23 @@
 
         @forelse ($solicitudes as $solicitud)
             @php
+                $catColorMap = [
+                    'Plomeria'     => '#0284C7',
+                    'Electricidad' => '#D97706',
+                    'Carpinteria'  => '#92400E',
+                    'Albañileria'  => '#475569',
+                    'Pintura'      => '#7C3AED',
+                    'Jardineria'   => '#16A34A',
+                    'Limpieza'     => '#EC4899',
+                    'Mecanica'     => '#EA580C',
+                    'Tecnologia'   => '#0D9488',
+                    'Herreria'     => '#64748B',
+                    'Cerrajeria'   => '#B45309',
+                ];
+                
+                $catNombre = $solicitud->categoria?->nombre_servicio ?? 'General';
+                $catColor = $catColorMap[$catNombre] ?? '#556096'; // Color por defecto si no match
+
                 $badgeClasses = match($solicitud->id_estatus_solicitud) {
                     1 => 'bg-gray-100 text-gray-600',       // Pendiente
                     2 => 'bg-blue-100 text-blue-800',        // Activa
@@ -29,7 +46,7 @@
                     5 => 'bg-red-100 text-red-700',          // Cancelada
                     default => 'bg-blue-100 text-blue-800',
                 };
-
+ 
                 // ✅ Verificar si el cliente ya calificó esta chambita
                 $yaCalifico = $solicitud->id_estatus_solicitud === 9
                     ? \App\Models\ResenaValoracion::where('id_solicitud', $solicitud->id_solicitud)
@@ -37,11 +54,11 @@
                         ->exists()
                     : false;
             @endphp
-
+ 
             <div class="flex flex-col bg-white p-4 rounded-lg shadow-sm">
                 <!-- Imagen de Cabecera -->
-                <div class="w-full h-32 bg-[#556096] rounded-sm mb-3 shadow-inner flex items-center justify-center">
-                    <span class="text-white font-bold text-xs">{{ $solicitud->categoria?->nombre_servicio ?? 'Servicio' }}</span>
+                <div class="w-full h-32 rounded-sm mb-3 shadow-inner flex items-center justify-center" style="background-color: {{ $catColor }}">
+                    <span class="text-white font-black text-xs uppercase tracking-widest">{{ $catNombre }}</span>
                 </div>
 
                 <!-- Info (Fecha y Estado) -->

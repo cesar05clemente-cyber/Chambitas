@@ -76,8 +76,7 @@
     .monto-cerrajeria   { color: #92400e; }
     .monto-general      { color: #374151; }
 
-    .btn-cat { color: #fff; transition: opacity .15s; }
-    .btn-cat:hover { opacity: .88; }
+    .btn-cat { color: #fff; }
 </style>
 @endpush
 
@@ -129,13 +128,14 @@
         {{-- Botón Todos --}}
         <button id="btn-todos"
                 onclick="filterAll()"
-                class="px-4 py-2 bg-blue-600 text-white rounded-full text-sm font-medium whitespace-nowrap shadow-sm transition">
+                class="px-4 py-2 bg-blue-600 text-white rounded-full text-sm font-medium whitespace-nowrap shadow-sm">
             Todos
         </button>
 
         {{-- Botón Recientes --}}
-        <button onclick="filterRecientes()"
-                class="px-4 py-2 bg-white text-gray-600 border border-gray-200 rounded-full text-sm font-medium whitespace-nowrap hover:bg-gray-50 transition">
+        <button id="btn-recientes"
+                onclick="filterRecientes()"
+                class="px-4 py-2 bg-white text-gray-600 border border-gray-200 rounded-full text-sm font-medium whitespace-nowrap">
             Recientes
         </button>
     </div>
@@ -146,7 +146,7 @@
             @php $slug = $catSlug[$nombre] ?? 'general'; @endphp
             <button onclick="filterCategory('{{ $nombre }}')"
                     data-cat="{{ $nombre }}"
-                    class="category-pill badge-{{ $slug }} inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border-2 border-transparent cursor-pointer transition-all hover:shadow-md hover:scale-105">
+                    class="category-pill badge-{{ $slug }} inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border-2 border-transparent cursor-pointer transition-all">
                 <span class="btn-cat-{{ $slug }} w-2.5 h-2.5 rounded-full inline-block shadow-sm"></span>
                 {{ $nombre }}
             </button>
@@ -277,12 +277,32 @@
 <script>
     let activeCategory = 'TODOS';
 
-    /* ── Al cargar la página, revisar si hay una categoría en la URL ── */
+    /* ── Al cargar la página ── */
     document.addEventListener('DOMContentLoaded', function() {
+        // Inicializar iconos lucide
+        if (window.lucide) {
+            window.lucide.createIcons();
+        }
+
+        // Revisar si hay una categoría en la URL
         const urlParams = new URLSearchParams(window.location.search);
         const catParam = urlParams.get('cat');
         if (catParam) {
             filterCategory(catParam);
+        }
+
+        // Escucha el buscador (escritura en tiempo real)
+        const searchInput = document.getElementById('search-input');
+        if (searchInput) {
+            searchInput.addEventListener('input', function() {
+                if (this.value) {
+                    activeCategory = 'TODOS';
+                    updatePillState(null);
+                    updateBtnTodosState(false);
+                    updateBtnRecientesState(false);
+                }
+                applyFilter();
+            });
         }
     });
 
@@ -292,13 +312,17 @@
         cards.forEach(card => {
             const links = card.querySelectorAll('a');
             links.forEach(link => {
-                let url = new URL(link.href);
-                if (activeCategory !== 'TODOS') {
-                    url.searchParams.set('cat', activeCategory);
-                } else {
-                    url.searchParams.delete('cat');
+                try {
+                    let url = new URL(link.href, window.location.origin);
+                    if (activeCategory !== 'TODOS') {
+                        url.searchParams.set('cat', activeCategory);
+                    } else {
+                        url.searchParams.delete('cat');
+                    }
+                    link.href = url.toString();
+                } catch (e) {
+                    // Ignorar errores en URLs raras (javascript:void(0), etc)
                 }
-                link.href = url.toString();
             });
         });
     }
@@ -306,45 +330,56 @@
     /* ── Filtrar por categoría (pill) ─────────────────── */
     function filterCategory(catName) {
         activeCategory = catName;
-        document.getElementById('search-input').value = '';
+        const searchInput = document.getElementById('search-input');
+        if (searchInput) searchInput.value = '';
+        
         applyFilter();
         updatePillState(catName);
         updateBtnTodosState(false);
+        updateBtnRecientesState(false);
         updateLinksWithCategory();
     }
 
     /* ── Mostrar todos ────────────────────────────────── */
     function filterAll() {
         activeCategory = 'TODOS';
-        document.getElementById('search-input').value = '';
+        const searchInput = document.getElementById('search-input');
+        if (searchInput) searchInput.value = '';
+        
         applyFilter();
         updatePillState(null);
         updateBtnTodosState(true);
+        updateBtnRecientesState(false);
         updateLinksWithCategory();
     }
 
     /* ── Filtrar recientes (últimas 24 horas) ─────────── */
     function filterRecientes() {
         activeCategory = 'TODOS';
-        document.getElementById('search-input').value = '';
+        const searchInput = document.getElementById('search-input');
+        if (searchInput) searchInput.value = '';
+
         const hace24h = Date.now() - (24 * 60 * 60 * 1000);
         document.querySelectorAll('.job-card').forEach(card => {
             const fechaPublicacion = new Date(card.dataset.fecha).getTime();
             card.style.display = fechaPublicacion >= hace24h ? '' : 'none';
         });
+        
         updatePillState(null);
         updateBtnTodosState(false);
+        updateBtnRecientesState(true);
         updateLinksWithCategory();
         checkEmpty();
     }
 
     /* ── Lógica principal de filtrado ─────────────────── */
     function applyFilter() {
-        const query   = document.getElementById('search-input').value.trim().toLowerCase();
-        const cards   = document.querySelectorAll('.job-card');
+        const searchInput = document.getElementById('search-input');
+        const query = searchInput ? searchInput.value.trim().toLowerCase() : '';
+        const cards = document.querySelectorAll('.job-card');
 
         cards.forEach(card => {
-            const cat    = card.dataset.cat   || '';
+            const cat    = card.dataset.cat    || '';
             const titulo = card.dataset.titulo || '';
             const desc   = card.dataset.desc   || '';
 
@@ -364,7 +399,10 @@
     function checkEmpty() {
         const visible = Array.from(document.querySelectorAll('.job-card'))
             .filter(c => c.style.display !== 'none').length;
-        document.getElementById('no-filter-results').classList.toggle('hidden', visible > 0);
+        const noResults = document.getElementById('no-filter-results');
+        if (noResults) {
+            noResults.classList.toggle('hidden', visible > 0);
+        }
     }
 
     /* ── Estado visual de las pills ────────────────────── */
@@ -374,13 +412,15 @@
             pill.style.outline = isActive ? '2px solid currentColor' : '';
             pill.style.outlineOffset = isActive ? '2px' : '';
             pill.style.fontWeight   = isActive ? '700' : '';
-            pill.style.transform    = isActive ? 'scale(1.07)' : '';
+            // No scale on hover as per previous request, but we can keep a subtle scale on active
+            pill.style.transform    = isActive ? 'scale(1.03)' : '';
         });
     }
 
-    /* ── Estado visual del botón Todos ─────────────────── */
+    /* ── Estado visual de botones (Todos/Recientes) ────── */
     function updateBtnTodosState(active) {
         const btn = document.getElementById('btn-todos');
+        if (!btn) return;
         if (active) {
             btn.classList.add('bg-blue-600','text-white');
             btn.classList.remove('bg-white','text-gray-600','border','border-gray-200');
@@ -390,14 +430,16 @@
         }
     }
 
-    /* ── Escucha el buscador (escritura en tiempo real) ── */
-    document.getElementById('search-input').addEventListener('input', function() {
-        if (this.value) {
-            activeCategory = 'TODOS';
-            updatePillState(null);
-            updateBtnTodosState(false);
+    function updateBtnRecientesState(active) {
+        const btn = document.getElementById('btn-recientes');
+        if (!btn) return;
+        if (active) {
+            btn.classList.add('bg-blue-600','text-white');
+            btn.classList.remove('bg-white','text-gray-600','border','border-gray-200');
+        } else {
+            btn.classList.remove('bg-blue-600','text-white');
+            btn.classList.add('bg-white','text-gray-600','border','border-gray-200');
         }
-        applyFilter();
-    });
+    }
 </script>
 @endpush
