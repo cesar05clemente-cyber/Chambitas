@@ -12,6 +12,8 @@ return new class extends Migration
      */
     public function up(): void
     {
+        Schema::disableForeignKeyConstraints();
+
         $newCategories = [
             'Plomeria' => 'Reparación de tuberías, fugas y grifos.',
             'Electricidad' => 'Instalaciones eléctricas, reparación de cortos.',
@@ -37,6 +39,7 @@ return new class extends Migration
             'Cerrajería' => 'Cerrajeria'
         ];
 
+        // 1. Asegurar que existen las versiones nuevas
         foreach ($newCategories as $name => $desc) {
             DB::table('catalogo_servicios_oficio')->updateOrInsert(
                 ['nombre_servicio' => $name],
@@ -44,28 +47,36 @@ return new class extends Migration
             );
         }
 
+        // 2. Re-mapeo de datos existentes
         foreach ($unifiedMapping as $old => $new) {
-            $oldCat = DB::table('catalogo_servicios_oficio')->where('nombre_servicio', $old)->first();
+            // Buscamos todas las instancias (por si acaso hay duplicados)
+            $oldCats = DB::table('catalogo_servicios_oficio')->where('nombre_servicio', $old)->get();
             $newCat = DB::table('catalogo_servicios_oficio')->where('nombre_servicio', $new)->first();
             
-            if ($oldCat && $newCat && $oldCat->id_categoria !== $newCat->id_categoria) {
-                DB::table('tecnico_oficios')
-                    ->where('id_categoria', $oldCat->id_categoria)
-                    ->update(['id_categoria' => $newCat->id_categoria]);
-                    
-                DB::table('solicitudes_servicio')
-                    ->where('id_categoria_servicio', $oldCat->id_categoria)
-                    ->update(['id_categoria_servicio' => $newCat->id_categoria]);
+            if ($newCat) {
+                foreach ($oldCats as $oldCat) {
+                    if ($oldCat->id_categoria !== $newCat->id_categoria) {
+                        DB::table('tecnico_oficios')
+                            ->where('id_categoria', $oldCat->id_categoria)
+                            ->update(['id_categoria' => $newCat->id_categoria]);
+                            
+                        DB::table('solicitudes_servicio')
+                            ->where('id_categoria_servicio', $oldCat->id_categoria)
+                            ->update(['id_categoria_servicio' => $newCat->id_categoria]);
+                    }
+                }
             }
+
+            // Actualizar oficios en usuarios
+            DB::table('usuarios_sistema')->where('oficio', $old)->update(['oficio' => $new]);
         }
 
+        // 3. Borrar categorías antiguas ahora que nada las referencia
         DB::table('catalogo_servicios_oficio')
             ->whereIn('nombre_servicio', array_keys($unifiedMapping))
             ->delete();
 
-        foreach ($unifiedMapping as $old => $new) {
-            DB::table('usuarios_sistema')->where('oficio', $old)->update(['oficio' => $new]);
-        }
+        Schema::enableForeignKeyConstraints();
     }
 
     /**
