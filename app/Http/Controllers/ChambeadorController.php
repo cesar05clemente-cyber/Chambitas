@@ -417,3 +417,4 @@ class ChambeadorController extends Controller
             ->with('success', '¡Perfil actualizado correctamente!');
     }
 }
+

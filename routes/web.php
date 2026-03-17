@@ -237,3 +237,4 @@ Route::get('/debug/version', function () {
         'has_destroy' => $hasDestroy,
     ]);
 });
+
