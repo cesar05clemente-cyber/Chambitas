@@ -133,10 +133,17 @@
                         <form action="{{ route('chambeador.propuesta.cancelar', $tienePropuesta->id_propuesta) }}" method="POST" class="w-full">
                             @csrf
                             @method('DELETE')
-                            <button type="submit" onclick="return confirm('¿Estás seguro de cancelar y eliminar esta propuesta?')"
-                                class="w-full py-4 bg-red-500 hover:bg-red-400 text-white font-black rounded-xl shadow-lg shadow-red-500/30 text-center transition-all transform active:scale-95 text-lg">
-                                Cancelar Propuesta
-                            </button>
+                            @if($tienePropuesta->enviado_por_cliente)
+                                <button type="submit" onclick="return confirm('¿Estás seguro de rechazar esta oferta directa? Se le notificará al cliente en el chat.')"
+                                    class="w-full py-4 bg-red-500 hover:bg-red-400 text-white font-black rounded-xl shadow-lg shadow-red-500/30 text-center transition-all transform active:scale-95 text-lg">
+                                    Rechazar Oferta Directa
+                                </button>
+                            @else
+                                <button type="submit" onclick="return confirm('¿Estás seguro de cancelar y eliminar esta propuesta?')"
+                                    class="w-full py-4 bg-red-500 hover:bg-red-400 text-white font-black rounded-xl shadow-lg shadow-red-500/30 text-center transition-all transform active:scale-95 text-lg">
+                                    Cancelar Propuesta
+                                </button>
+                            @endif
                         </form>
                     @else
                         @php

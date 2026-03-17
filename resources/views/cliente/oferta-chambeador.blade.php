@@ -98,14 +98,22 @@
                                     </form>
                                 @endif
 
-                                {{-- Rechazar --}}
+                                {{-- Rechazar / Cancelar --}}
                                 <form action="{{ route('cliente.propuesta.reject', $propuesta->id_propuesta) }}" method="POST" class="flex-1">
                                     @csrf
-                                    <button type="submit"
-                                        onclick="return confirm('¿Rechazar esta cotización?')"
-                                        class="w-full bg-red-500 hover:bg-red-600 text-white font-bold py-3 px-6 rounded-xl shadow-lg transition duration-200 text-center">
-                                        ❌ Rechazar
-                                    </button>
+                                    @if($propuesta->enviado_por_cliente)
+                                        <button type="submit"
+                                            onclick="return confirm('¿Seguro que deseas cancelar esta oferta directa?')"
+                                            class="w-full bg-red-500 hover:bg-red-600 text-white font-bold py-3 px-6 rounded-xl shadow-lg transition duration-200 text-center">
+                                            🚫 Cancelar Oferta
+                                        </button>
+                                    @else
+                                        <button type="submit"
+                                            onclick="return confirm('¿Rechazar esta cotización?')"
+                                            class="w-full bg-red-500 hover:bg-red-600 text-white font-bold py-3 px-6 rounded-xl shadow-lg transition duration-200 text-center">
+                                            ❌ Rechazar
+                                        </button>
+                                    @endif
                                 </form>
                             @endif
 

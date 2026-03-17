@@ -252,17 +252,30 @@ class ChambeadorController extends Controller
         $historialTrabajos = SolicitudServicio::where('id_tecnico_usuario', $user->id_usuario)
             ->whereIn('id_estatus_solicitud', [4, 9])
             ->with(['categoria', 'cliente', 'canal'])
-            ->orderBy('id_solicitud', 'desc')
-            ->get();
+            ->get()
+            ->map(function($item) {
+                $item->fecha_historica = $item->fecha_creacion; // Ajustar si hay una fecha de finalización real
+                $item->tipo_historico = 'trabajo';
+                return $item;
+            });
             
-        // ✅ AGREGADO: Ofertas/Propuestas Rechazadas para mostrar en el historial
+        // ✅ Ofertas/Propuestas Rechazadas para mostrar en el historial
         $rechazadas = PropuestaCotizacion::where('id_tecnico_usuario', $user->id_usuario)
             ->where('id_estatus_propuesta', 3) // Rechazada
             ->with(['solicitud.categoria', 'solicitud.cliente'])
-            ->orderBy('id_propuesta', 'desc')
-            ->get();
+            ->get()
+            ->map(function($item) {
+                // Para las rechazadas, usamos la fecha de la solicitud o podemos intentar buscar la fecha del rechazo si existiera
+                $item->fecha_historica = $item->solicitud->fecha_creacion ?? now();
+                $item->tipo_historico = 'rechazada';
+                return $item;
+            });
 
-        return view('chambeador.mis-trabajos', compact('trabajosEnCurso', 'propuestasEnviadas', 'historialTrabajos', 'rechazadas'));
+        // Unificar y ordenar por recencia (descendente)
+        $historialUnificado = $historialTrabajos->concat($rechazadas)
+            ->sortByDesc('fecha_historica');
+
+        return view('chambeador.mis-trabajos', compact('trabajosEnCurso', 'propuestasEnviadas', 'historialUnificado'));
     }
 
     public function propuestas()

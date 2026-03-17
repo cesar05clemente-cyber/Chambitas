@@ -147,9 +147,9 @@
             <h2 class="text-xl font-bold text-gray-800">Historial de Chambas</h2>
         </div>
 
-        @if($historialTrabajos->isEmpty() && $rechazadas->isEmpty())
+        @if($historialUnificado->isEmpty())
             <div class="bg-gray-50 rounded-2xl p-8 text-center">
-                <p class="text-gray-400 text-sm italic">Aún no has completado trabajos suficientes para mostrar historial.</p>
+                <p class="text-gray-400 text-sm italic">Aún no tienes historial para mostrar.</p>
             </div>
         @else
             <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
@@ -164,63 +164,64 @@
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-gray-100">
-                            {{-- Trabajos que transcurrieron (Completados/Finalizados) --}}
-                            @foreach($historialTrabajos as $trabajo)
-                                <tr class="hover:bg-gray-50/50 transition">
-                                    <td class="px-6 py-4">
-                                        <p class="font-bold text-gray-900 leading-tight">{{ $trabajo->titulo_problema }}</p>
-                                        <p class="text-[10px] text-gray-500">{{ $trabajo->categoria->nombre_servicio ?? 'General' }}</p>
-                                    </td>
-                                    <td class="px-6 py-4">
-                                        <span class="text-gray-700 font-medium">{{ $trabajo->cliente->nombre_completo }}</span>
-                                    </td>
-                                    <td class="px-6 py-4 text-center">
-                                        <span class="status-badge-{{ $trabajo->id_estatus_solicitud }} px-2.5 py-1 rounded-full text-[9px] font-black uppercase">
-                                            {{ $trabajo->id_estatus_solicitud == 4 ? 'Completado' : 'Finalizado' }}
-                                        </span>
-                                    </td>
-                                    <td class="px-6 py-4 text-right">
-                                        @if($trabajo->canal)
-                                            <a href="{{ route('chambeador.chat.show', $trabajo->canal->id_canal) }}" 
-                                               class="text-blue-600 hover:text-blue-800 font-bold text-xs inline-flex items-center gap-1">
-                                                Ver Chat <i data-lucide="chevron-right" class="w-3 h-3"></i>
-                                            </a>
-                                        @else
-                                            <span class="text-gray-300 text-xs">Sin chat</span>
-                                        @endif
-                                    </td>
-                                </tr>
-                            @endforeach
-
-                            {{-- Ofertas/Propuestas que fueron rechazadas --}}
-                            @foreach($rechazadas as $rechazada)
-                                @php
-                                    $canalRechazada = \App\Models\CanalChat::encontrarOCrear($rechazada->solicitud->id_cliente_usuario, $rechazada->id_tecnico_usuario);
-                                @endphp
-                                <tr class="hover:bg-gray-50/50 transition bg-red-50/30">
-                                    <td class="px-6 py-4">
-                                        <p class="font-bold text-gray-900 leading-tight opacity-75">{{ $rechazada->solicitud->titulo_problema ?? 'Solicitud Eliminada' }}</p>
-                                        <p class="text-[10px] text-gray-500">{{ $rechazada->solicitud->categoria->nombre_servicio ?? 'General' }}</p>
-                                    </td>
-                                    <td class="px-6 py-4">
-                                        <span class="text-gray-700 font-medium opacity-75">{{ $rechazada->solicitud->cliente->nombre_completo ?? 'Desconocido' }}</span>
-                                    </td>
-                                    <td class="px-6 py-4 text-center">
-                                        <span class="bg-red-100 text-red-700 px-2.5 py-1 rounded-full text-[9px] font-black uppercase">
-                                            Rechazado
-                                        </span>
-                                    </td>
-                                    <td class="px-6 py-4 text-right">
-                                        @if($canalRechazada)
-                                            <a href="{{ route('chambeador.chat.show', $canalRechazada->id_canal) }}" 
-                                               class="text-blue-600 hover:text-blue-800 font-bold text-xs inline-flex items-center gap-1">
-                                                Ver Chat <i data-lucide="chevron-right" class="w-3 h-3"></i>
-                                            </a>
-                                        @else
-                                            <span class="text-gray-300 text-xs">Sin chat</span>
-                                        @endif
-                                    </td>
-                                </tr>
+                            @foreach($historialUnificado as $item)
+                                @if($item->tipo_historico === 'trabajo')
+                                    {{-- Trabajos Completados/Finalizados --}}
+                                    <tr class="hover:bg-gray-50/50 transition">
+                                        <td class="px-6 py-4">
+                                            <p class="font-bold text-gray-900 leading-tight">{{ $item->titulo_problema }}</p>
+                                            <p class="text-[10px] text-gray-500">{{ $item->categoria->nombre_servicio ?? 'General' }}</p>
+                                        </td>
+                                        <td class="px-6 py-4">
+                                            <span class="text-gray-700 font-medium">{{ $item->cliente->nombre_completo }}</span>
+                                        </td>
+                                        <td class="px-6 py-4 text-center">
+                                            <span class="status-badge-{{ $item->id_estatus_solicitud }} px-2.5 py-1 rounded-full text-[9px] font-black uppercase">
+                                                {{ $item->id_estatus_solicitud == 4 ? 'Completado' : 'Finalizado' }}
+                                            </span>
+                                        </td>
+                                        <td class="px-6 py-4 text-right">
+                                            @if($item->canal)
+                                                <a href="{{ route('chambeador.chat.show', $item->canal->id_canal) }}" 
+                                                   class="text-blue-600 hover:text-blue-800 font-bold text-xs inline-flex items-center gap-1">
+                                                    Ver Chat <i data-lucide="chevron-right" class="w-3 h-3"></i>
+                                                </a>
+                                            @else
+                                                <span class="text-gray-300 text-xs">Sin chat</span>
+                                            @endif
+                                        </td>
+                                    </tr>
+                                @else
+                                    {{-- Ofertas/Propuestas Rechazadas --}}
+                                    @php
+                                        // $item aquí es una PropuestaCotizacion
+                                        $canalRechazada = \App\Models\CanalChat::encontrarOCrear($item->solicitud->id_cliente_usuario, $item->id_tecnico_usuario);
+                                    @endphp
+                                    <tr class="hover:bg-gray-50/50 transition bg-red-50/30">
+                                        <td class="px-6 py-4">
+                                            <p class="font-bold text-gray-900 leading-tight opacity-75">{{ $item->solicitud->titulo_problema ?? 'Solicitud Eliminada' }}</p>
+                                            <p class="text-[10px] text-gray-500">{{ $item->solicitud->categoria->nombre_servicio ?? 'General' }}</p>
+                                        </td>
+                                        <td class="px-6 py-4">
+                                            <span class="text-gray-700 font-medium opacity-75">{{ $item->solicitud->cliente->nombre_completo ?? 'Desconocido' }}</span>
+                                        </td>
+                                        <td class="px-6 py-4 text-center">
+                                            <span class="bg-red-100 text-red-700 px-2.5 py-1 rounded-full text-[9px] font-black uppercase">
+                                                Rechazado
+                                            </span>
+                                        </td>
+                                        <td class="px-6 py-4 text-right">
+                                            @if($canalRechazada)
+                                                <a href="{{ route('chambeador.chat.show', $canalRechazada->id_canal) }}" 
+                                                   class="text-blue-600 hover:text-blue-800 font-bold text-xs inline-flex items-center gap-1">
+                                                    Ver Chat <i data-lucide="chevron-right" class="w-3 h-3"></i>
+                                                </a>
+                                            @else
+                                                <span class="text-gray-300 text-xs">Sin chat</span>
+                                            @endif
+                                        </td>
+                                    </tr>
+                                @endif
                             @endforeach
                         </tbody>
                     </table>

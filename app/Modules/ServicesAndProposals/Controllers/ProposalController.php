@@ -283,11 +283,16 @@ class ProposalController extends Controller
         }
 
         if ($canal) {
-            // Si ya usó sus 2 intentos, el mensaje cierra la puerta
-            if ($totalPropuestas >= 2) {
-                $mensaje = "❌ *Cotización rechazada*\n\nEl cliente ha rechazado tu segunda cotización. Has alcanzado el límite de intentos para esta solicitud.";
+            // ✅ Si es una oferta directa del cliente, el mensaje es de "Cancelación"
+            if ($propuesta->enviado_por_cliente) {
+                $mensaje = "🚫 *Cancelado por el cliente*\n\nEl cliente ha retirado su oferta directa. Esto no afecta tus oportunidades de enviar una propuesta propia para este trabajo.";
             } else {
-                $mensaje = "❌ *Cotización rechazada*\n\nEl cliente ha rechazado tu cotización. Puedes enviar una nueva propuesta con diferentes condiciones si lo deseas (tienes 1 intento más).";
+                // Si ya usó sus 2 intentos, el mensaje cierra la puerta
+                if ($totalPropuestas >= 2) {
+                    $mensaje = "❌ *Cotización rechazada*\n\nEl cliente ha rechazado tu segunda cotización. Has alcanzado el límite de intentos para esta solicitud.";
+                } else {
+                    $mensaje = "❌ *Cotización rechazada*\n\nEl cliente ha rechazado tu cotización. Puedes enviar una nueva propuesta con diferentes condiciones si lo deseas (tienes 1 intento más).";
+                }
             }
 
             LogMensajeria::create([
@@ -299,7 +304,7 @@ class ProposalController extends Controller
             ]);
         }
 
-        return redirect()->back()->with('success', 'Propuesta rechazada.');
+        return redirect()->back()->with('success', $propuesta->enviado_por_cliente ? 'Oferta cancelada correctamente.' : 'Propuesta rechazada.');
     }
 
     public function acceptByChambeador($id)
@@ -426,12 +431,41 @@ class ProposalController extends Controller
         }
 
         try {
-            // Eliminar la propuesta
+            // ✅ Caso Especial: Si es una oferta directa DEL CLIENTE, cancelar desde aquí equivale a "Rechazar"
+            if ($propuesta->enviado_por_cliente) {
+                $propuesta->update(['id_estatus_propuesta' => 3]); // Rechazada
+                
+                $solicitud = $propuesta->solicitud;
+
+                // Buscar o crear el canal unificado del par (cliente, técnico)
+                $canal = CanalChat::encontrarOCrear($solicitud->id_cliente_usuario, Auth::id());
+
+                if ($canal) {
+                    LogMensajeria::create([
+                        'id_canal'             => $canal->id_canal,
+                        'id_remitente_usuario' => Auth::id(),
+                        'cuerpo_mensaje'       => "❌ *He rechazado tu oferta*\n\nGracias por considerarme, pero no puedo aceptar este trabajo en este momento (cancelado desde detalles).",
+                        'timestamp_envio'      => now(),
+                        'is_read'              => false,
+                    ]);
+                } else {
+                    \Illuminate\Support\Facades\Log::warning('No se pudo encontrar o crear canal para rechazo directo:', [
+                        'solicitud_id' => $solicitud->id_solicitud,
+                        'cliente_id' => $solicitud->id_cliente_usuario,
+                        'tecnico_id' => Auth::id()
+                    ]);
+                }
+
+                return redirect()->route('chambeador.mis-trabajos')->with('success', 'Has rechazado la oferta directa del cliente.');
+            }
+
+            // Caso Normal: Es una propuesta que el chambeador hizo (eliminarla)
             $propuesta->delete();
             return redirect()->route('chambeador.mis-trabajos')->with('success', 'Propuesta cancelada y eliminada exitosamente.');
+
         } catch (\Exception $e) {
-            \Illuminate\Support\Facades\Log::error('Error al cancelar propuesta:', ['error' => $e->getMessage()]);
-            return redirect()->back()->with('error', 'Ocurrió un error al cancelar la propuesta.');
+            \Illuminate\Support\Facades\Log::error('Error al cancelar/rechazar propuesta:', ['error' => $e->getMessage()]);
+            return redirect()->back()->with('error', 'Ocurrió un error al procesar la solicitud.');
         }
     }
 
