@@ -131,51 +131,35 @@ class AuthController extends Controller
         ]);
 
         try {
-            // ✅ FIX: Usamos un flag por referencia para saber si el callback se ejecutó
-            // correctamente, sin depender del $status de Laravel (que falla porque la
-            // columna 'password' no existe físicamente en la tabla usuarios_sistema).
-            $resetDone   = false;
-            $resetedUser = null;
-
-            Password::reset(
+            // Aquí Laravel verifica el token y cambia la contraseña.
+            $status = Password::reset(
                 $request->only('email', 'password', 'password_confirmation', 'token'),
-                function ($user, $password) use (&$resetDone, &$resetedUser) {
+                function ($user, $password) {
                     /** @var \App\Models\User $user */
-
-                    // Guardamos directamente en la tabla de credenciales
-                    CredencialesAcceso::query()->updateOrCreate(
+                    // Actualizamos la tabla de credenciales manualmente
+                    \App\Models\CredencialesAcceso::query()->updateOrCreate(
                         ['id_usuario' => $user->id_usuario],
                         ['password_hash' => Hash::make($password)]
                     );
 
-                    // Actualizamos el remember_token sin tocar columnas que no existen
-                    $user->forceFill([
-                        'remember_token' => Str::random(60),
-                    ])->saveQuietly();
-
-                    $resetDone   = true;
-                    $resetedUser = $user;
+                    // Forzamos el remember_token si Laravel intenta guardarlo
+                    $user->setRememberToken(Str::random(60));
+                    $user->save();
                 }
             );
-
-            // ✅ Si el callback se ejecutó, redirigimos según el rol del usuario
-            if ($resetDone && $resetedUser) {
-                $route = ($resetedUser->id_rol == 3)
-                    ? 'login.cliente'
-                    : 'login.chambeador';
-
-                return redirect()->route($route)
-                    ->with('status', '¡Tu contraseña ha sido restablecida correctamente! Ya puedes iniciar sesión.');
-            }
-
-            // Si el callback nunca se ejecutó, el token era inválido o ya expiró
-            return back()->withErrors([
-                'email' => 'El enlace de recuperación no es válido o ya ha expirado. Por favor solicita uno nuevo.',
-            ]);
-
         } catch (\Exception $e) {
             return back()->withErrors(['email' => 'Error 500: ' . $e->getMessage() . ' [' . $e->getLine() . ']']);
         }
+
+        if ($status === Password::PASSWORD_RESET) {
+            $user = User::where('email', $request->email)->first();
+            if ($user && $user->id_rol == 3) {
+                return redirect()->route('login.cliente')->with('status', __($status));
+            }
+            return redirect()->route('login.chambeador')->with('status', __($status));
+        }
+
+        return back()->withErrors(['email' => [__($status)]]);
     }
 
     // --- AUTENTICACIÓN TRADICIONAL CORREGIDA ---
