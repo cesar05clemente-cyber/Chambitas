@@ -138,7 +138,8 @@
                         </span>
                     @endif
 
-                    @if($solicitud->id_estatus_solicitud !== 9)
+                    {{-- Botón Editar y Eliminar (solo si está Pendiente - 1) --}}
+                    @if($solicitud->id_estatus_solicitud === 1)
                         <a href="{{ route('cliente.solicitud.edit', $solicitud->id_solicitud) }}"
                             title="Editar Solicitud"
                             class="bg-emerald-50 hover:bg-emerald-100 text-emerald-600 border border-emerald-200 font-bold h-8 w-10 shrink-0 rounded shadow-sm transition flex items-center justify-center">
@@ -146,8 +147,7 @@
                         </a>
 
                         <form action="{{ route('cliente.solicitud.destroy', $solicitud->id_solicitud) }}" method="POST"
-                            onsubmit="return confirm('¿Estás seguro de que quieres eliminar esta publicación y todas sus cotizaciones? Esta acción no se puede deshacer.');"
-                            class="shrink-0 w-10 h-8">
+                            class="shrink-0 w-10 h-8 form-eliminar">
                             @csrf
                             @method('DELETE')
                             <button type="submit"
@@ -270,6 +270,33 @@
     </div>
 
     <script>
+        document.querySelectorAll('.form-eliminar').forEach(form => {
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                Swal.fire({
+                    title: '¿Estás seguro?',
+                    text: "Esta acción no se puede deshacer.",
+                    icon: 'warning',
+                    width: '22rem',
+                    showCancelButton: true,
+                    confirmButtonColor: '#3085d6',
+                    cancelButtonColor: '#d33',
+                    confirmButtonText: 'Sí, eliminar',
+                    cancelButtonText: 'Cancelar',
+                    reverseButtons: true,
+                    customClass: {
+                        popup: 'rounded-3xl shadow-2xl',
+                        confirmButton: 'rounded-xl font-bold py-2 px-4 text-sm',
+                        cancelButton: 'rounded-xl font-bold py-2 px-4 text-sm'
+                    }
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        this.submit();
+                    }
+                });
+            });
+        });
+
         function abrirModalDetalles(titulo, descripcion, nombreCliente, lat, lng, fecha, estatus, categoria, fechaReqValue = null) {
             const descripcionPura = descripcion;
 

@@ -59,8 +59,8 @@
                         </div>
 
                         <div class="p-4 bg-gray-50 border-t border-gray-100">
-                            @if($canal)
-                                <a href="{{ route('chambeador.chat.show', $canal->id_canal) }}" 
+                            @if(isset($trabajo->canal_unificado))
+                                <a href="{{ route('chambeador.chat.show', $trabajo->canal_unificado->id_canal) }}" 
                                    class="block w-full bg-blue-600 hover:bg-blue-700 text-white text-center py-2 rounded-xl text-xs font-bold transition">
                                     Ir al Chat / Gestionar
                                 </a>
@@ -122,12 +122,18 @@
                             </div>
                         </div>
 
-                        <div class="p-4 bg-gray-50 border-t border-gray-100">
+                        <div class="p-4 bg-gray-50 border-t border-gray-100 flex gap-2">
                             @if(isset($propuesta->solicitud))
                                 <a href="{{ route('chambeador.servicio.detalle', $propuesta->solicitud->id_solicitud) }}" 
-                                   class="block w-full bg-blue-50 hover:bg-blue-100 text-blue-700 text-center py-2 rounded-xl text-xs font-bold transition">
-                                    Ver Detalles de la Solicitud
+                                   class="flex-1 bg-blue-50 hover:bg-blue-100 text-blue-700 text-center py-2 rounded-xl text-xs font-bold transition">
+                                    Detalles
                                 </a>
+                                @if(isset($propuesta->canal_unificado))
+                                    <a href="{{ route('chambeador.chat.show', $propuesta->canal_unificado->id_canal) }}" 
+                                       class="flex-1 bg-green-600 hover:bg-green-700 text-white text-center py-2 rounded-xl text-xs font-bold transition">
+                                        Chat
+                                    </a>
+                                @endif
                             @else
                                 <button class="w-full bg-gray-200 text-gray-500 py-2 rounded-xl text-xs font-bold cursor-not-allowed" disabled>
                                     Solicitud no disponible
@@ -181,8 +187,8 @@
                                             </span>
                                         </td>
                                         <td class="px-6 py-4 text-right">
-                                            @if($item->canal)
-                                                <a href="{{ route('chambeador.chat.show', $item->canal->id_canal) }}" 
+                                            @if(isset($item->canal_unificado))
+                                                <a href="{{ route('chambeador.chat.show', $item->canal_unificado->id_canal) }}" 
                                                    class="text-blue-600 hover:text-blue-800 font-bold text-xs inline-flex items-center gap-1">
                                                     Ver Chat <i data-lucide="chevron-right" class="w-3 h-3"></i>
                                                 </a>
@@ -211,8 +217,8 @@
                                             </span>
                                         </td>
                                         <td class="px-6 py-4 text-right">
-                                            @if($canalRechazada)
-                                                <a href="{{ route('chambeador.chat.show', $canalRechazada->id_canal) }}" 
+                                            @if(isset($item->canal_unificado))
+                                                <a href="{{ route('chambeador.chat.show', $item->canal_unificado->id_canal) }}" 
                                                    class="text-blue-600 hover:text-blue-800 font-bold text-xs inline-flex items-center gap-1">
                                                     Ver Chat <i data-lucide="chevron-right" class="w-3 h-3"></i>
                                                 </a>

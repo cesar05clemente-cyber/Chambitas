@@ -2,7 +2,7 @@
 
 @section('title', 'Dashboard')
 
-@section('header-title', '¡Hola, ' . Auth::user()->nombre_completo . '! 👋')
+@section('header-title', '¡Hola, ' . Auth::user()->nombre_completo . '! ')
 
 @section('content')
     <div class="max-w-7xl mx-auto space-y-6">
@@ -72,7 +72,6 @@
                 <!-- Section Title -->
                 <div class="flex items-center justify-between">
                     <h3 class="font-bold text-gray-800 text-lg">Actividad Reciente</h3>
-                    <a href="#" class="text-sm text-blue-600 font-medium hover:underline">Ver todo</a>
                 </div>
 
                 <!-- Activity Table -->

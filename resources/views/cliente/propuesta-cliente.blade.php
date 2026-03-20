@@ -20,7 +20,7 @@
 
         <!-- Header -->
         <div class="mb-8">
-            <a href="javascript:history.back()"
+            <a href="{{ route('cliente.chambeador-perfil', $oferta['chambeador']['id']) }}"
                 class="inline-flex items-center text-gray-500 hover:text-gray-700 mb-4 transition-colors">
                 <i data-lucide="arrow-left" class="w-5 h-5 mr-1"></i>
                 Volver
@@ -29,7 +29,6 @@
                 Propuesta directa para <br>
                 <span class="text-blue-600">{{ $oferta['chambeador']['nombre'] }}</span>
             </h1>
-            <p class="text-gray-500 mt-2">Moneda: <span class="font-bold text-gray-800">Pesos Mexicanos (MXN)</span></p>
         </div>
 
         <!-- Formulario -->
@@ -49,7 +48,7 @@
             <div>
                 <label for="titulo" class="block text-gray-800 font-bold mb-2 ml-1">¿Qué necesitas que hagan?
                     (Título)</label>
-                <input type="text" name="titulo" id="titulo" placeholder="Ej: Reparación de tubería en cocina"
+                <input type="text" name="titulo" id="titulo" placeholder="Ej: Reparación de tubería en cocina" maxlength="40"
                     class="w-full bg-white border border-gray-200 rounded-xl p-4 text-gray-900 outline-none focus:ring-2 focus:ring-blue-500"
                     required>
                 <p id="error-titulo" class="text-red-500 text-xs mt-1 hidden font-bold">El título debe tener al menos 3
@@ -63,8 +62,8 @@
                     <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
                         <span class="text-gray-500 font-bold">$</span>
                     </div>
-                    <input type="text" name="precio" id="precio" placeholder="0.00"
-                        oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');"
+                    <input type="text" name="precio" id="precio" placeholder="0.00" maxlength="6"
+                        oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1'); if(this.value.length > 6) this.value = this.value.slice(0, 6);"
                         class="w-full pl-12 pr-4 py-4 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 text-lg font-bold outline-none text-gray-900"
                         required>
                 </div>
@@ -89,9 +88,12 @@
             <!-- Mensaje -->
             <div>
                 <label for="descripcion" class="block text-gray-800 font-bold mb-2 ml-1">Detalles del trabajo</label>
-                <textarea name="descripcion" id="descripcion" rows="4" placeholder="Explica detalladamente qué necesitas..."
+                <textarea name="descripcion" id="descripcion" rows="4" maxlength="450" placeholder="Explica detalladamente qué necesitas..."
                     class="w-full bg-white border border-gray-200 rounded-xl p-4 shadow-sm focus:ring-2 focus:ring-blue-500 outline-none text-gray-700 resize-none"
                     required></textarea>
+                <div class="flex justify-end mt-1">
+                    <span id="char-count" class="text-[10px] font-bold text-gray-400">0 / 450</span>
+                </div>
                 <p id="error-descripcion" class="text-red-500 text-xs mt-1 hidden font-bold">Tu descripción es demasiado
                     corta.</p>
             </div>
@@ -103,12 +105,6 @@
                     <span>Enviar Oferta Directa</span>
                     <i data-lucide="send" class="w-5 h-5"></i>
                 </button>
-
-                <a href="{{ route('cliente.contactar-directo', ['id' => $oferta['chambeador']['id']]) }}"
-                    class="w-full bg-[#3D3D3D] hover:bg-black text-white font-bold py-4 rounded-xl shadow-lg transition-all text-center flex justify-center items-center gap-2">
-                    <span>Solo Iniciar Chat</span>
-                    <i data-lucide="message-circle" class="w-5 h-5"></i>
-                </a>
             </div>
         </form>
     </div>
@@ -177,6 +173,23 @@
                     minuteIncrement: 15,
                     disableMobile: "true"
                 });
+
+                // Character Counter
+                const countSpan = document.getElementById('char-count');
+                
+                function updateCounter() {
+                    const len = descInput.value.length;
+                    countSpan.textContent = `${len} / 450`;
+                    if (len >= 450) {
+                        countSpan.className = 'text-[10px] font-bold text-red-500';
+                    } else if (len >= 420) {
+                        countSpan.className = 'text-[10px] font-bold text-orange-500';
+                    } else {
+                        countSpan.className = 'text-[10px] font-bold text-gray-400';
+                    }
+                }
+                descInput.addEventListener('input', updateCounter);
+                updateCounter();
             });
         </script>
     @endpush

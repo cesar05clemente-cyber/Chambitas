@@ -5,7 +5,7 @@
 @section('header-title', 'Mi Perfil')
 
 @section('content')
-    <div class="max-w-5xl mx-auto flex flex-col md:flex-row gap-12 items-start">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row gap-12 items-start">
 
         <!-- Profile Card (Left) -->
         <div class="w-full md:w-80 flex flex-col items-center">
@@ -122,9 +122,12 @@
                 <div class="space-y-6">
                     <section>
                         <h2 class="text-gray-600 font-semibold mb-2 uppercase text-xs tracking-wider">Descripción</h2>
-                        <textarea name="descripcion" rows="4"
+                        <textarea id="descripcion" name="descripcion" rows="4" maxlength="1000"
                             class="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-yellow-500 outline-none transition-all text-sm"
                             placeholder="Cuéntanos sobre tu experiencia y servicios...">{{ old('descripcion', $user->descripcion) }}</textarea>
+                        <div class="flex justify-end mt-1">
+                            <span id="char-count" class="text-[10px] font-bold text-gray-300">0 / 1000</span>
+                        </div>
                     </section>
 
                     <section>
@@ -212,6 +215,24 @@
                     reader.readAsDataURL(file);
                 }
             });
+
+            // Character Counter
+            const descArea = document.getElementById('descripcion');
+            const countSpan = document.getElementById('char-count');
+            
+            function updateCounter() {
+                const len = descArea.value.length;
+                countSpan.textContent = `${len} / 1000`;
+                if (len >= 1000) {
+                    countSpan.className = 'text-[10px] font-bold text-red-500';
+                } else if (len >= 950) {
+                    countSpan.className = 'text-[10px] font-bold text-orange-500';
+                } else {
+                    countSpan.className = 'text-[10px] font-bold text-gray-300';
+                }
+            }
+            descArea.addEventListener('input', updateCounter);
+            updateCounter();
 
             // ─── Reverse geocoding con Nominatim (gratuito, mayor precisión) ─────
             async function obtenerNombreLugar(lat, lon) {

@@ -2,6 +2,8 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Database\Schema\Blueprint;
 
 return new class extends Migration
 {
@@ -17,6 +19,15 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (DB::getDriverName() === 'sqlite') {
+            Schema::table('resenas_y_valoraciones', function (Blueprint $table) {
+                $table->dropUnique('resenas_y_valoraciones_id_solicitud_unique');
+                $table->string('tipo_evaluador')->default('cliente')->after('id_cliente_evaluador');
+                $table->unique(['id_solicitud', 'tipo_evaluador'], 'unique_resena_por_solicitud_y_rol');
+            });
+            return;
+        }
+
         // 1. Soltar la FK que usa el índice UNIQUE como soporte
         DB::statement('ALTER TABLE resenas_y_valoraciones DROP FOREIGN KEY resenas_y_valoraciones_id_solicitud_foreign');
 
@@ -38,6 +49,15 @@ return new class extends Migration
      */
     public function down(): void
     {
+        if (DB::getDriverName() === 'sqlite') {
+            Schema::table('resenas_y_valoraciones', function (Blueprint $table) {
+                $table->dropUnique('unique_resena_por_solicitud_y_rol');
+                $table->dropColumn('tipo_evaluador');
+                $table->unique('id_solicitud', 'resenas_y_valoraciones_id_solicitud_unique');
+            });
+            return;
+        }
+
         // 1. Soltar FK y UNIQUE compuesto
         DB::statement('ALTER TABLE resenas_y_valoraciones DROP FOREIGN KEY resenas_y_valoraciones_id_solicitud_foreign');
         DB::statement('ALTER TABLE resenas_y_valoraciones DROP INDEX unique_resena_por_solicitud_y_rol');

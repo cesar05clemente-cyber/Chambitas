@@ -3,7 +3,7 @@
 @section('title', 'Mi Perfil')
 
 @section('content')
-    <div class="max-w-6xl mx-auto flex flex-col md:flex-row gap-12 items-start pt-4">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row gap-12 items-start pt-4">
 
         {{-- Tarjeta Izquierda --}}
         <div class="w-full md:w-80 flex flex-col items-center">

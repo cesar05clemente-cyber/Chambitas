@@ -76,7 +76,7 @@
                             {{-- Caso 2: No ha enviado propuesta -> Revisar Oficio --}}
                             @if(empty($userOficio) || strtolower($userOficio) === 'otro')
                                 <div class="flex flex-col gap-2">
-                                    <a href="{{ route('chambeador.miperfil.editar') }}"
+                                    <a href="{{ route('chambeador.miperfiledit') }}"
                                        class="flex-1 bg-orange-500 hover:bg-orange-600 text-white font-bold py-2 px-4 rounded-lg text-center transition-colors flex items-center justify-center gap-2">
                                         <i data-lucide="user-cog" class="w-4 h-4"></i>
                                         Configurar Oficio
@@ -84,7 +84,7 @@
                                 </div>
                             @elseif($oficioRequerido && $userOficio !== $oficioRequerido)
                                 <div class="flex flex-col gap-2">
-                                    <a href="{{ route('chambeador.miperfil.editar') }}"
+                                    <a href="{{ route('chambeador.miperfiledit') }}"
                                        class="flex-1 bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-4 rounded-lg text-center transition-colors flex items-center justify-center gap-2 text-[11px] leading-tight">
                                         <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
                                         Requiere ser {{ $oficioRequerido }}

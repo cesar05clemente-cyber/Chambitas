@@ -100,7 +100,7 @@
                     <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
                         <span class="text-gray-500 font-bold">$</span>
                     </div>
-                    <input type="number" name="precio" placeholder="0.00" step="0.50" min="1"
+                    <input type="number" name="precio" placeholder="0.00" step="0.50" min="1" max="999999"
                         class="w-full pl-12 pr-4 py-4 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition-all font-bold text-lg text-gray-900"
                         required>
                 </div>
@@ -123,10 +123,13 @@
             <!-- Descripción / Mensaje -->
             <div>
                 <label class="block text-gray-800 font-bold mb-2 ml-1">Detalles de tu propuesta</label>
-                <textarea name="descripcion" rows="4"
+                <textarea id="descripcion" name="descripcion" rows="4" maxlength="450"
                     placeholder="Explícale al cliente por qué eres el indicado, qué incluye tu servicio, etc."
                     class="w-full px-4 py-4 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none resize-none transition-all"
                     required></textarea>
+                <div class="flex justify-end mt-1">
+                    <span id="char-count" class="text-[10px] font-bold text-gray-400">0 / 450</span>
+                </div>
             </div>
 
             <!-- Ubicación del Servicio -->
@@ -210,9 +213,33 @@
                     }
                 });
                 precioInput.addEventListener('input', () => {
+                    if (precioInput.value.length > 6) {
+                        precioInput.value = precioInput.value.slice(0, 6);
+                    }
                     precioInput.value = precioInput.value.replace(/[eE\+\-]/g, '');
                 });
             }
+
+            // Character Counter
+            const descArea = document.getElementById('descripcion');
+            const countSpan = document.getElementById('char-count');
+            
+            function updateCounter() {
+                const len = descArea.value.length;
+                countSpan.textContent = `${len} / 450`;
+                if (len >= 450) {
+                    countSpan.classList.replace('text-gray-400', 'text-red-500');
+                    countSpan.classList.replace('text-orange-500', 'text-red-500');
+                } else if (len >= 420) {
+                    countSpan.classList.replace('text-gray-400', 'text-orange-500');
+                    countSpan.classList.replace('text-red-500', 'text-orange-500');
+                } else {
+                    countSpan.classList.remove('text-red-500', 'text-orange-500');
+                    countSpan.classList.add('text-gray-400');
+                }
+            }
+            descArea.addEventListener('input', updateCounter);
+            updateCounter();
         });
     </script>
     @endpush

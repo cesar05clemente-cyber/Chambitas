@@ -5,7 +5,7 @@
 @section('header-title', 'Mi Perfil')
 
 @section('content')
-    <div class="max-w-6xl mx-auto flex flex-col md:flex-row gap-12">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row gap-12">
 
         <!-- Columna Izquierda: Tarjeta de Perfil -->
         <div class="w-full md:w-80 flex flex-col items-center">
@@ -91,7 +91,7 @@
                 <h2
                     class="text-lg font-bold text-black mb-4 underline decoration-2 underline-offset-4 decoration-yellow-500">
                     Descripción</h2>
-                <p class="text-gray-800 text-base font-medium leading-relaxed max-w-2xl whitespace-pre-line">
+                <p class="text-gray-800 text-base font-medium leading-relaxed whitespace-pre-line">
                     {{ $user->descripcion ?: 'Aún no has escrito una descripción sobre ti.' }}
                 </p>
             </div>

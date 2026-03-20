@@ -168,11 +168,23 @@
                 $yaPropuso = !is_null($miPropuesta);
             @endphp
 
-            <div class="job-card card-{{ $slug }} bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition-all flex flex-col h-full"
+            <div class="job-card card-{{ $slug }} bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition-all flex flex-col h-full cursor-pointer"
+                 onclick="openJobModal(this)"
                  data-cat="{{ $catNombre }}"
-                 data-titulo="{{ strtolower($solicitud->titulo_problema) }}"
-                 data-desc="{{ strtolower($solicitud->descripcion_detallada) }}"
-                 data-fecha="{{ $solicitud->fecha_creacion->toISOString() }}">
+                 data-slug="{{ $slug }}"
+                 data-icon="{{ $icon }}"
+                 data-titulo="{{ $solicitud->titulo_problema }}"
+                 data-desc="{{ $solicitud->descripcion_detallada }}"
+                 data-fecha="{{ $solicitud->fecha_creacion->toISOString() }}"
+                 data-fecha-humana="{{ $solicitud->fecha_creacion->diffForHumans() }}"
+                 data-fecha-req="{{ $fechaReqMatch ?? '' }}"
+                 data-ubicacion="{{ $solicitud->cliente->ubicacion_nombre ?? 'Ubicación proporcionada' }}"
+                 data-cliente-nombre="{{ $solicitud->cliente->nombre_completo ?? 'Usuario' }}"
+                 data-cliente-avatar="{{ $solicitud->cliente->avatar ?? 'https://ui-avatars.com/api/?name=' . urlencode($solicitud->cliente->nombre_completo ?? 'U') . '&color=7F9CF5&background=EBF4FF' }}"
+                 data-action-url="{{ $yaPropuso ? route('chambeador.chat.iniciar', $solicitud->id_solicitud) : route('chambeador.generarpropuesta', $solicitud->id_solicitud) }}"
+                 data-action-text="{{ $yaPropuso ? 'Ver Chat / Cotización' : 'Enviar Propuesta' }}"
+                 data-action-icon="{{ $yaPropuso ? 'message-circle' : 'send' }}"
+                 data-monto="{{ $yaPropuso ? '$' . number_format($miPropuesta->monto_presupuestado, 2) : '' }}">
 
                 <div class="p-5 flex-1">
                     {{-- Badge + timestamp --}}
@@ -233,6 +245,7 @@
                     @if($yaPropuso)
                         <div class="flex flex-col gap-1.5">
                             <a href="{{ route('chambeador.chat.iniciar', $solicitud->id_solicitud) }}"
+                               onclick="event.stopPropagation()"
                                class="btn-cat btn-cat-{{ $slug }} w-full font-bold py-2.5 px-4 rounded-lg text-center flex items-center justify-center gap-2 text-sm">
                                 <i data-lucide="message-circle" class="w-4 h-4"></i>
                                 <span>Ver Chat / Cotización</span>
@@ -243,6 +256,7 @@
                         </div>
                     @else
                         <a href="{{ route('chambeador.generarpropuesta', $solicitud->id_solicitud) }}"
+                           onclick="event.stopPropagation()"
                            class="btn-cat btn-cat-{{ $slug }} w-full font-bold py-2.5 px-4 rounded-lg text-center flex items-center justify-center gap-2 text-sm">
                             <i data-lucide="send" class="w-4 h-4"></i>
                             <span>Enviar Propuesta</span>
@@ -268,6 +282,73 @@
             <h3 class="text-lg font-bold text-gray-900">Sin resultados</h3>
             <p class="text-gray-500 mt-2 max-w-sm mx-auto">No hay trabajos que coincidan con tu búsqueda.</p>
             <button onclick="filterAll()" class="mt-4 px-5 py-2 bg-blue-600 text-white text-sm font-medium rounded-full hover:bg-blue-700 transition">Ver todos</button>
+        </div>
+    </div>
+    
+    {{-- Modal de Detalles de la Chamba --}}
+    <div id="job-detail-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm transition-opacity duration-300 opacity-0">
+        <div class="bg-white rounded-3xl w-full max-w-lg overflow-hidden shadow-2xl transform transition-transform duration-300 scale-95 flex flex-col max-h-[90vh]">
+            {{-- Header del Modal --}}
+            <div id="modal-header" class="p-6 pb-4 flex justify-between items-start relative">
+                <div class="flex-1">
+                    <span id="modal-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold mb-3">
+                        <i id="modal-icon" class="w-3 h-3"></i>
+                        <span id="modal-cat-name"></span>
+                    </span>
+                    <h2 id="modal-title" class="text-xl font-black text-gray-900 leading-tight"></h2>
+                </div>
+                <button onclick="closeJobModal()" class="p-2 hover:bg-gray-100 rounded-full transition-colors ml-2">
+                    <i data-lucide="x" class="w-5 h-5 text-gray-500"></i>
+                </button>
+            </div>
+
+            {{-- Contenido Scrollable --}}
+            <div class="p-6 pt-0 overflow-y-auto custom-scrollbar flex-1">
+                {{-- Info del Cliente --}}
+                <div class="flex items-center gap-3 mb-6 p-4 bg-gray-50 rounded-2xl border border-gray-100">
+                    <img id="modal-client-avatar" src="" alt="" class="w-12 h-12 rounded-xl object-cover shadow-sm bg-white">
+                    <div>
+                        <p class="text-[10px] uppercase font-black text-gray-400 tracking-wider leading-none mb-1">Publicado por</p>
+                        <p id="modal-client-name" class="text-sm font-bold text-gray-800"></p>
+                        <p id="modal-post-date" class="text-[10px] text-gray-500"></p>
+                    </div>
+                </div>
+
+                {{-- Descripción Completa --}}
+                <div class="mb-6">
+                    <h4 class="text-xs font-black text-gray-400 uppercase tracking-widest mb-3">Descripción del trabajo</h4>
+                    <p id="modal-description" class="text-gray-700 text-sm leading-relaxed whitespace-pre-line"></p>
+                </div>
+
+                {{-- Detalles Extra (Fecha/Ubicación) --}}
+                <div class="grid grid-cols-1 gap-3">
+                    <div id="modal-date-container" class="p-3 rounded-2xl border flex items-center gap-3">
+                        <i data-lucide="calendar-clock" class="w-5 h-5"></i>
+                        <div>
+                            <p class="text-[10px] uppercase font-black tracking-wider leading-none mb-0.5">Llegada Requerida</p>
+                            <p id="modal-req-date" class="text-xs font-bold text-gray-800"></p>
+                        </div>
+                    </div>
+                    <div class="p-3 bg-gray-50 rounded-2xl border border-gray-100 flex items-center gap-3">
+                        <i data-lucide="map-pin" class="w-5 h-5 text-gray-400"></i>
+                        <div>
+                            <p class="text-[10px] uppercase font-black text-gray-400 tracking-wider leading-none mb-0.5">Ubicación</p>
+                            <p id="modal-location" class="text-xs font-bold text-gray-800"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {{-- Footer con Acción --}}
+            <div class="p-6 bg-gray-50 border-t border-gray-100">
+                <div id="modal-monto-container" class="mb-3 text-center hidden">
+                    <p id="modal-monto-text" class="text-xs font-bold"></p>
+                </div>
+                <a id="modal-action-btn" href="" class="w-full font-bold py-4 px-6 rounded-2xl text-center flex items-center justify-center gap-3 text-white transition-all transform hover:scale-[1.02] active:scale-95 shadow-lg">
+                    <i id="modal-action-icon" class="w-5 h-5"></i>
+                    <span id="modal-action-text"></span>
+                </a>
+            </div>
         </div>
     </div>
 
@@ -441,5 +522,93 @@
             btn.classList.add('bg-white','text-gray-600','border','border-gray-200');
         }
     }
+
+    /* ── Lógica del Modal ─────────────────────────────── */
+    const modal = document.getElementById('job-detail-modal');
+    const modalContent = modal.querySelector('.transform');
+
+    function openJobModal(card) {
+        const data = card.dataset;
+        const slug = data.slug;
+        
+        // Elementos del modal
+        const badge = document.getElementById('modal-badge');
+        const icon = document.getElementById('modal-icon');
+        const catName = document.getElementById('modal-cat-name');
+        const title = document.getElementById('modal-title');
+        const desc = document.getElementById('modal-description');
+        const clientAvatar = document.getElementById('modal-client-avatar');
+        const clientName = document.getElementById('modal-client-name');
+        const postDate = document.getElementById('modal-post-date');
+        const loc = document.getElementById('modal-location');
+        const reqDate = document.getElementById('modal-req-date');
+        const dateContainer = document.getElementById('modal-date-container');
+        const actionBtn = document.getElementById('modal-action-btn');
+        const actionIcon = document.getElementById('modal-action-icon');
+        const actionText = document.getElementById('modal-action-text');
+        const montoContainer = document.getElementById('modal-monto-container');
+        const montoText = document.getElementById('modal-monto-text');
+
+        // Poblar datos
+        catName.textContent = data.cat;
+        title.textContent = data.titulo;
+        desc.textContent = data.desc;
+        clientAvatar.src = data.clienteAvatar;
+        clientName.textContent = data.clienteNombre;
+        postDate.textContent = `Publicado ${data.fechaHumana}`;
+        loc.textContent = data.ubicacion;
+        
+        if (data.fechaReq) {
+            reqDate.textContent = data.fechaReq;
+            dateContainer.classList.remove('hidden');
+            dateContainer.className = `p-3 bg-${slug}-50 rounded-2xl border border-${slug}-100 flex items-center gap-3`;
+            dateContainer.querySelector('i').className = `w-5 h-5 loc-${slug}`;
+        } else {
+            dateContainer.classList.add('hidden');
+        }
+
+        // Colores dinámicos
+        badge.className = `badge-${slug} inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold mb-3`;
+        icon.setAttribute('data-lucide', data.icon);
+        
+        actionBtn.href = data.actionUrl;
+        actionBtn.className = `w-full font-bold py-4 px-6 rounded-2xl text-center flex items-center justify-center gap-3 text-white transition-all transform hover:scale-[1.02] active:scale-95 shadow-lg btn-cat-${slug}`;
+        actionIcon.setAttribute('data-lucide', data.actionIcon);
+        actionText.textContent = data.actionText;
+
+        if (data.monto) {
+            montoContainer.classList.remove('hidden');
+            montoText.textContent = `Cotización: ${data.monto}`;
+            montoText.className = `text-xs font-bold monto-${slug}`;
+        } else {
+            montoContainer.classList.add('hidden');
+        }
+
+        // Mostrar modal
+        modal.classList.remove('hidden');
+        setTimeout(() => {
+            modal.classList.remove('opacity-0');
+            modal.classList.add('opacity-100');
+            modalContent.classList.remove('scale-95');
+            modalContent.classList.add('scale-100');
+        }, 10);
+
+        if (window.lucide) window.lucide.createIcons();
+    }
+
+    function closeJobModal() {
+        modal.classList.add('opacity-0');
+        modal.classList.remove('opacity-100');
+        modalContent.classList.add('scale-95');
+        modalContent.classList.remove('scale-100');
+        setTimeout(() => {
+            modal.classList.add('hidden');
+        }, 300);
+    }
+
+    // Cerrar al hacer clic fuera
+    modal.addEventListener('click', function(e) {
+        if (e.target === modal) closeJobModal();
+    });
 </script>
 @endpush

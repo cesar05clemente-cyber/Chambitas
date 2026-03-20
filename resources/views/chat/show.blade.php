@@ -15,7 +15,7 @@
 
                     // Nivel 1: IDs directos en el canal
                     if ($canal->id_tecnico_usuario && $canal->id_cliente_usuario) {
-                        $esCliente   = $userId == $canal->id_cliente_usuario;
+                        $esCliente = $userId == $canal->id_cliente_usuario;
                         $otroUsuario = $esCliente
                             ? \App\Models\User::find($canal->id_tecnico_usuario)
                             : \App\Models\User::find($canal->id_cliente_usuario);
@@ -23,13 +23,13 @@
 
                     // Nivel 2: Solicitud activa/finalizada (resuelta en el controller)
                     if (!$otroUsuario && $solicitudActual) {
-                        $esCliente   = $userId == $solicitudActual->id_cliente_usuario;
+                        $esCliente = $userId == $solicitudActual->id_cliente_usuario;
                         $otroUsuario = $esCliente ? $solicitudActual->tecnico : $solicitudActual->cliente;
                     }
 
                     // Nivel 3: Solicitud vinculada directamente al canal
                     if (!$otroUsuario && $canal->solicitud) {
-                        $esCliente   = $userId == $canal->solicitud->id_cliente_usuario;
+                        $esCliente = $userId == $canal->solicitud->id_cliente_usuario;
                         $otroUsuario = $esCliente
                             ? $canal->solicitud->tecnico
                             : $canal->solicitud->cliente;
@@ -67,13 +67,16 @@
                     $soloDenunciar = (!$solicitudActual || $estatusSolicitud == 9);
                 @endphp
                 <a href="{{ route($prefix . 'index') }}" class="mr-4 text-gray-500 hover:text-gray-700">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
+                        stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M10 19l-7-7m0 0l7-7m-7 7h18" />
                     </svg>
                 </a>
 
                 <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center text-white font-bold text-lg shadow-sm overflow-hidden border border-gray-100">
+                    <div
+                        class="w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center text-white font-bold text-lg shadow-sm overflow-hidden border border-gray-100">
                         @if($otroUsuario && $otroUsuario->avatar)
                             <img src="{{ $otroUsuario->avatar }}" alt="Avatar" class="w-full h-full object-cover">
                         @else
@@ -85,16 +88,17 @@
                             {{ $otroUsuario->nombre_completo ?? 'Usuario' }}
                         </h2>
                         <div class="flex items-center gap-2">
-                             <span class="text-[10px] text-green-600 font-semibold uppercase tracking-wider">En línea</span>
-                             <span class="text-gray-300">|</span>
-                             <span class="text-[10px] text-gray-500 font-medium">{{ $otroUsuario->email ?? '' }}</span>
+                            <span class="text-[10px] text-green-600 font-semibold uppercase tracking-wider">En línea</span>
+                            <span class="text-gray-300">|</span>
+                            <span class="text-[10px] text-gray-500 font-medium">{{ $otroUsuario->email ?? '' }}</span>
                         </div>
                     </div>
                 </div>
             </div>
             <div class="flex flex-col items-end">
                 @if(!$esChambeador && $otroUsuario?->oficio)
-                    <span class="text-[10px] text-blue-600 font-extrabold uppercase tracking-tighter">{{ $otroUsuario->oficio }}</span>
+                    <span
+                        class="text-[10px] text-blue-600 font-extrabold uppercase tracking-tighter">{{ $otroUsuario->oficio }}</span>
                 @endif
                 <span class="text-[10px] text-gray-400 font-bold uppercase">{{ $jobTitle }}</span>
             </div>
@@ -106,10 +110,9 @@
                 {{-- Chambeador puede iniciar el trabajo cuando está Activa --}}
                 <div class="bg-yellow-50 border-b border-yellow-200 px-4 py-2 flex items-center justify-between">
                     <span class="text-xs text-yellow-700 font-bold">⏳ Propuesta aceptada — ¿Listo para comenzar?</span>
-                    <form action="{{ route('chat.iniciar-trabajo', $canal->id_canal) }}" method="POST">
+                    <form action="{{ route('chat.iniciar-trabajo', $canal->id_canal) }}" method="POST" class="form-confirmar-accion">
                         @csrf
-                        <button type="submit"
-                            onclick="return confirm('¿Confirmas que vas a iniciar el trabajo?')"
+                        <button type="submit" data-mensaje="¿Confirmas que vas a iniciar el trabajo?"
                             class="bg-yellow-400 hover:bg-yellow-500 text-white font-bold text-xs py-1.5 px-4 rounded-lg transition">
                             🔧 Iniciar Trabajo
                         </button>
@@ -120,10 +123,9 @@
                 {{-- Chambeador puede marcar como terminado --}}
                 <div class="bg-blue-50 border-b border-blue-200 px-4 py-2 flex items-center justify-between">
                     <span class="text-xs text-blue-700 font-bold">🔧 Trabajo en proceso</span>
-                    <form action="{{ route('chat.terminar-trabajo', $canal->id_canal) }}" method="POST">
+                    <form action="{{ route('chat.terminar-trabajo', $canal->id_canal) }}" method="POST" class="form-confirmar-accion">
                         @csrf
-                        <button type="submit"
-                            onclick="return confirm('¿Confirmas que terminaste el trabajo?')"
+                        <button type="submit" data-mensaje="¿Confirmas que terminaste el trabajo?"
                             class="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs py-1.5 px-4 rounded-lg transition">
                             ✅ Marcar como Terminado
                         </button>
@@ -134,10 +136,10 @@
                 {{-- Cliente puede confirmar cuando el chambeador lo marcó como terminado --}}
                 <div class="bg-green-50 border-b border-green-200 px-4 py-2 flex items-center justify-between">
                     <span class="text-xs text-green-700 font-bold">✅ El chambeador marcó el trabajo como terminado</span>
-                    <form action="{{ route('chat.confirmar-trabajo', $canal->id_canal) }}" method="POST">
+                    <form action="{{ route('chat.confirmar-trabajo', $canal->id_canal) }}" method="POST" class="form-confirmar-accion">
                         @csrf
                         <button type="submit"
-                            onclick="return confirm('¿Confirmas que el trabajo fue completado satisfactoriamente?')"
+                            data-mensaje="¿Confirmas que el trabajo fue completado satisfactoriamente?"
                             class="bg-green-600 hover:bg-green-700 text-white font-bold text-xs py-1.5 px-4 rounded-lg transition">
                             🎉 Confirmar Completado
                         </button>
@@ -149,7 +151,8 @@
                 @php
                     $bannerId = "banner-calificar-" . ($solicitudActual->id_solicitud ?? '0');
                 @endphp
-                <div id="banner-calificar" class="bg-gray-50 border-b border-gray-200 px-4 py-2 hidden items-center justify-between">
+                <div id="banner-calificar"
+                    class="bg-gray-50 border-b border-gray-200 px-4 py-2 hidden items-center justify-between">
                     <span class="text-xs text-gray-500 font-bold">🎉 Chambita finalizada</span>
                     <div class="flex items-center gap-2">
                         @if(!$yaCalifico)
@@ -159,30 +162,33 @@
                             </a>
                         @else
                             <span class="text-xs text-green-600 font-bold flex items-center gap-1">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24"
+                                    stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                                 </svg>
                                 Ya calificaste
                             </span>
                         @endif
-                        <button onclick="dismissRatingBanner()" class="text-gray-400 hover:text-gray-600 transition-colors ml-1 p-1" title="Cerrar notificación">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                        <button onclick="dismissRatingBanner()" class="text-gray-400 hover:text-gray-600 transition-colors ml-1 p-1"
+                            title="Cerrar notificación">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24"
+                                stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                             </svg>
                         </button>
                     </div>
                 </div>
 
                 <script>
-                    (function() {
+                    (function () {
                         const storageKey = "{{ $bannerId }}";
                         const banner = document.getElementById('banner-calificar');
                         if (!localStorage.getItem(storageKey)) {
                             banner.classList.remove('hidden');
                             banner.classList.add('flex');
                         }
-                        
-                        window.dismissRatingBanner = function() {
+
+                        window.dismissRatingBanner = function () {
                             localStorage.setItem(storageKey, 'true');
                             banner.remove();
                         };
@@ -196,21 +202,22 @@
             <div class="bg-blue-50 border-b border-blue-200 px-4 py-3 flex items-center justify-between">
                 <div>
                     <span class="block text-xs text-blue-800 font-bold italic">🎁 ¡Tienes una oferta directa!</span>
-                    <span class="block text-[10px] text-blue-600 font-medium">El cliente te ha propuesto este trabajo. ¿Aceptas?</span>
+                    <span class="block text-[10px] text-blue-600 font-medium">El cliente te ha propuesto este trabajo.
+                        ¿Aceptas?</span>
                 </div>
                 <div class="flex items-center gap-2">
-                    <form action="{{ route('chambeador.oferta.reject', $ofertaDirecta->id_propuesta) }}" method="POST">
+                    <form action="{{ route('chambeador.oferta.reject', $ofertaDirecta->id_propuesta) }}" method="POST" class="form-confirmar-accion">
                         @csrf
                         <button type="submit"
-                            onclick="return confirm('¿Estás seguro que deseas rechazar este trabajo? No podrás deshacer esta acción.')"
+                            data-mensaje="¿Estás seguro que deseas rechazar este trabajo? No podrás deshacer esta acción."
                             class="bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold text-[10px] py-2 px-3 rounded-lg transition-all active:scale-95">
                             ✖ Rechazar
                         </button>
                     </form>
-                    <form action="{{ route('chambeador.oferta.accept', $ofertaDirecta->id_propuesta) }}" method="POST">
+                    <form action="{{ route('chambeador.oferta.accept', $ofertaDirecta->id_propuesta) }}" method="POST" class="form-confirmar-accion">
                         @csrf
                         <button type="submit"
-                            onclick="return confirm('¿Confirmas que aceptas este trabajo con las condiciones propuestas?')"
+                            data-mensaje="¿Confirmas que aceptas este trabajo con las condiciones propuestas?"
                             class="bg-blue-600 hover:bg-blue-700 text-white font-bold text-[10px] py-2 px-4 rounded-lg shadow-md shadow-blue-500/20 transition-all transform active:scale-95">
                             💎 Aceptar Oferta
                         </button>
@@ -232,8 +239,10 @@
                     {{-- Botón hamburguesa --}}
                     <button type="button" onclick="openHamburgerMenu()" id="hamburger-btn"
                         class="bg-gray-100 hover:bg-gray-200 text-gray-600 rounded-full p-2 w-10 h-10 flex items-center justify-center transition flex-shrink-0">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
+                            stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M4 6h16M4 12h16M4 18h16" />
                         </svg>
                     </button>
                     <input type="text" id="message-input" maxlength="250"
@@ -242,7 +251,8 @@
                     <button type="submit" id="submit-btn"
                         class="bg-blue-600 hover:bg-blue-700 text-white rounded-full p-2 w-10 h-10 flex items-center justify-center transition disabled:opacity-50">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                            <path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z" />
+                            <path
+                                d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z" />
                         </svg>
                     </button>
                 </div>
@@ -252,17 +262,21 @@
 
         {{-- PANELES DEL MENÚ HAMBURGUESA --}}
         {{-- Overlay oscuro --}}
-        <div id="menu-overlay" class="hidden absolute inset-0 bg-black/40 z-30 rounded-2xl" onclick="closeHamburgerMenu()"></div>
+        <div id="menu-overlay" class="hidden absolute inset-0 bg-black/40 z-30 rounded-2xl" onclick="closeHamburgerMenu()">
+        </div>
 
         {{-- Panel principal del menú --}}
-        <div id="hamburger-panel" class="absolute bottom-0 left-0 right-0 bg-white rounded-t-3xl shadow-2xl z-40 transform translate-y-full transition-transform duration-300 max-h-full md:max-h-[85%] overflow-y-auto pb-6 md:pb-4">
+        <div id="hamburger-panel"
+            class="absolute bottom-0 left-0 right-0 bg-white rounded-t-3xl shadow-2xl z-40 transform translate-y-full transition-transform duration-300 max-h-full md:max-h-[85%] overflow-y-auto pb-6 md:pb-4">
 
             {{-- Handle + botón cerrar --}}
             <div class="flex items-center justify-between px-6 md:px-5 pt-4 md:pt-3 pb-2">
                 <h3 class="text-lg md:text-base font-black text-gray-800">Opciones del chat</h3>
-                <button onclick="closeHamburgerMenu()" class="p-3 md:p-2 hover:bg-gray-100 rounded-2xl md:rounded-xl transition text-gray-500">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                <button onclick="closeHamburgerMenu()"
+                    class="p-3 md:p-2 hover:bg-gray-100 rounded-2xl md:rounded-xl transition text-gray-500">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24"
+                        stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                     </svg>
                 </button>
             </div>
@@ -273,53 +287,78 @@
                     @if($soloDenunciar)
                         {{-- Opción: Denunciar (Solo esta opción aparece en estados finales o iniciales) --}}
                         <li>
-                            <button onclick="alert('Funcionalidad de denuncia en desarrollo')" class="w-full flex items-center justify-between px-4 py-4 hover:bg-red-50 rounded-xl transition text-left group">
+                            <button onclick="alert('Funcionalidad de denuncia en desarrollo')"
+                                class="w-full flex items-center justify-between px-4 py-4 hover:bg-red-50 rounded-xl transition text-left group">
                                 <div class="flex items-center gap-3">
-                                    <div class="w-9 h-9 bg-red-100 rounded-xl flex items-center justify-center group-hover:bg-red-200 transition">
-                                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                                    <div
+                                        class="w-9 h-9 bg-red-100 rounded-xl flex items-center justify-center group-hover:bg-red-200 transition">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-red-600" fill="none"
+                                            viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                                        </svg>
                                     </div>
                                     <div>
                                         <p class="text-sm font-bold text-red-600">Denunciar</p>
                                         <p class="text-xs text-red-400">Reportar comportamiento inapropiado</p>
                                     </div>
                                 </div>
-                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-red-300" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-red-300" fill="none" viewBox="0 0 24 24"
+                                    stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                                </svg>
                             </button>
                         </li>
                     @else
                         {{-- Opción: Ver mi propuesta --}}
                         @if($propuestaChambeador)
-                        <li>
-                            <button onclick="openSubPanel('panel-mi-propuesta')" class="w-full flex items-center justify-between px-4 py-4 hover:bg-gray-50 rounded-xl transition text-left">
-                                <div class="flex items-center gap-3">
-                                    <div class="w-9 h-9 bg-blue-100 rounded-xl flex items-center justify-center">
-                                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                            <li>
+                                <button onclick="openSubPanel('panel-mi-propuesta')"
+                                    class="w-full flex items-center justify-between px-4 py-4 hover:bg-gray-50 rounded-xl transition text-left">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-9 h-9 bg-blue-100 rounded-xl flex items-center justify-center">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-blue-600" fill="none"
+                                                viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                    d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                            </svg>
+                                        </div>
+                                        <div>
+                                            <p class="text-sm font-bold text-gray-800">Mi propuesta enviada</p>
+                                            <p class="text-xs text-gray-500">Ver la cotización que enviaste</p>
+                                        </div>
                                     </div>
-                                    <div>
-                                        <p class="text-sm font-bold text-gray-800">Mi propuesta enviada</p>
-                                        <p class="text-xs text-gray-500">Ver la cotización que enviaste</p>
-                                    </div>
-                                </div>
-                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-                            </button>
-                        </li>
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-gray-400" fill="none"
+                                        viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                                    </svg>
+                                </button>
+                            </li>
                         @endif
                         {{-- Opción: Mostrar detalles de la solicitud --}}
                         @if($solicitudActual)
-                        <li>
-                            <button onclick="openSubPanel('panel-detalles-solicitud')" class="w-full flex items-center justify-between px-4 py-4 hover:bg-gray-50 rounded-xl transition text-left">
-                                <div class="flex items-center gap-3">
-                                    <div class="w-9 h-9 bg-purple-100 rounded-xl flex items-center justify-center">
-                                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-purple-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                            <li>
+                                <button onclick="openSubPanel('panel-detalles-solicitud')"
+                                    class="w-full flex items-center justify-between px-4 py-4 hover:bg-gray-50 rounded-xl transition text-left">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-9 h-9 bg-purple-100 rounded-xl flex items-center justify-center">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-purple-600" fill="none"
+                                                viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                    d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                            </svg>
+                                        </div>
+                                        <div>
+                                            <p class="text-sm font-bold text-gray-800">Mostrar detalles</p>
+                                            <p class="text-xs text-gray-500">Ver descripción del trabajo</p>
+                                        </div>
                                     </div>
-                                    <div>
-                                        <p class="text-sm font-bold text-gray-800">Mostrar detalles</p>
-                                        <p class="text-xs text-gray-500">Ver descripción del trabajo</p>
-                                    </div>
-                                </div>
-                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-                            </button>
-                        </li>
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-gray-400" fill="none"
+                                        viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                                    </svg>
+                                </button>
+                            </li>
                         @endif
                     @endif
                 </ul>
@@ -330,87 +369,130 @@
                     @if($soloDenunciar)
                         {{-- Opción: Denunciar (Solo esta opción aparece en estados finales o iniciales) --}}
                         <li>
-                            <button onclick="alert('Funcionalidad de denuncia en desarrollo')" class="w-full flex items-center justify-between px-4 py-4 hover:bg-red-50 rounded-xl transition text-left group">
+                            <button onclick="alert('Funcionalidad de denuncia en desarrollo')"
+                                class="w-full flex items-center justify-between px-4 py-4 hover:bg-red-50 rounded-xl transition text-left group">
                                 <div class="flex items-center gap-3">
-                                    <div class="w-9 h-9 bg-red-100 rounded-xl flex items-center justify-center group-hover:bg-red-200 transition">
-                                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                                    <div
+                                        class="w-9 h-9 bg-red-100 rounded-xl flex items-center justify-center group-hover:bg-red-200 transition">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-red-600" fill="none"
+                                            viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                                        </svg>
                                     </div>
                                     <div>
                                         <p class="text-sm font-bold text-red-600">Denunciar</p>
                                         <p class="text-xs text-red-400">Reportar comportamiento inapropiado</p>
                                     </div>
                                 </div>
-                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-red-300" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-red-300" fill="none" viewBox="0 0 24 24"
+                                    stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                                </svg>
                             </button>
                         </li>
                         {{-- Opción: Hacer una propuesta directa --}}
                         @if($otroUsuario)
-                        <li>
-                            <a href="{{ route('cliente.crear-propuesta', $otroUsuario->id_usuario) }}" class="w-full flex items-center justify-between px-4 py-4 hover:bg-blue-50 rounded-xl transition text-left group">
-                                <div class="flex items-center gap-3">
-                                    <div class="w-9 h-9 bg-blue-100 rounded-xl flex items-center justify-center group-hover:bg-blue-200 transition">
-                                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                            <li>
+                                <a href="{{ route('cliente.crear-propuesta', $otroUsuario->id_usuario) }}"
+                                    class="w-full flex items-center justify-between px-4 py-4 hover:bg-blue-50 rounded-xl transition text-left group">
+                                    <div class="flex items-center gap-3">
+                                        <div
+                                            class="w-9 h-9 bg-blue-100 rounded-xl flex items-center justify-center group-hover:bg-blue-200 transition">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-blue-600" fill="none"
+                                                viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                    d="M13 10V3L4 14h7v7l9-11h-7z" />
+                                            </svg>
+                                        </div>
+                                        <div>
+                                            <p class="text-sm font-bold text-blue-600 tracking-tight">Hacer una oferta</p>
+                                            <p class="text-xs text-blue-400">Enviar propuesta directa de trabajo</p>
+                                        </div>
                                     </div>
-                                    <div>
-                                        <p class="text-sm font-bold text-blue-600 uppercase tracking-tight">🚀 Hacer una oferta</p>
-                                        <p class="text-xs text-blue-400">Enviar propuesta directa de trabajo</p>
-                                    </div>
-                                </div>
-                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-blue-300" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-                            </a>
-                        </li>
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-blue-300" fill="none"
+                                        viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                                    </svg>
+                                </a>
+                            </li>
                         @endif
                     @else
                         {{-- Opción: Descripción de la chamba --}}
                         @if($solicitudActual)
-                        <li>
-                            <button onclick="openSubPanel('panel-descripcion')" class="w-full flex items-center justify-between px-4 py-4 hover:bg-gray-50 rounded-xl transition text-left">
-                                <div class="flex items-center gap-3">
-                                    <div class="w-9 h-9 bg-green-100 rounded-xl flex items-center justify-center">
-                                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+                            <li>
+                                <button onclick="openSubPanel('panel-descripcion')"
+                                    class="w-full flex items-center justify-between px-4 py-4 hover:bg-gray-50 rounded-xl transition text-left">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-9 h-9 bg-green-100 rounded-xl flex items-center justify-center">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-green-600" fill="none"
+                                                viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                    d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                                            </svg>
+                                        </div>
+                                        <div>
+                                            <p class="text-sm font-bold text-gray-800">Descripción de la chamba</p>
+                                            <p class="text-xs text-gray-500">Ver detalles de lo que pediste</p>
+                                        </div>
                                     </div>
-                                    <div>
-                                        <p class="text-sm font-bold text-gray-800">Descripción de la chamba</p>
-                                        <p class="text-xs text-gray-500">Ver detalles de lo que pediste</p>
-                                    </div>
-                                </div>
-                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-                            </button>
-                        </li>
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-gray-400" fill="none"
+                                        viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                                    </svg>
+                                </button>
+                            </li>
                         @endif
                         {{-- Opción: Ver Cotización (solo si el chambeador envió una) --}}
                         @if($propuestaChambeador)
-                        <li>
-                            <button onclick="openSubPanel('panel-cotizacion')" class="w-full flex items-center justify-between px-4 py-4 hover:bg-gray-50 rounded-xl transition text-left">
-                                <div class="flex items-center gap-3">
-                                    <div class="w-9 h-9 bg-yellow-100 rounded-xl flex items-center justify-center">
-                                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-yellow-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                            <li>
+                                <button onclick="openSubPanel('panel-cotizacion')"
+                                    class="w-full flex items-center justify-between px-4 py-4 hover:bg-gray-50 rounded-xl transition text-left">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-9 h-9 bg-yellow-100 rounded-xl flex items-center justify-center">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-yellow-600" fill="none"
+                                                viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                    d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                            </svg>
+                                        </div>
+                                        <div>
+                                            <p class="text-sm font-bold text-gray-800">Ver cotización</p>
+                                            <p class="text-xs text-gray-500">Propuesta enviada por el chambeador</p>
+                                        </div>
                                     </div>
-                                    <div>
-                                        <p class="text-sm font-bold text-gray-800">Ver cotización</p>
-                                        <p class="text-xs text-gray-500">Propuesta enviada por el chambeador</p>
-                                    </div>
-                                </div>
-                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-                            </button>
-                        </li>
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-gray-400" fill="none"
+                                        viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                                    </svg>
+                                </button>
+                            </li>
                         @endif
                         {{-- Opción: Hacer una propuesta directa --}}
                         @if($otroUsuario)
-                        <li>
-                            <a href="{{ route('cliente.crear-propuesta', $otroUsuario->id_usuario) }}" class="w-full flex items-center justify-between px-4 py-4 hover:bg-blue-50 rounded-xl transition text-left group">
-                                <div class="flex items-center gap-3">
-                                    <div class="w-9 h-9 bg-blue-100 rounded-xl flex items-center justify-center group-hover:bg-blue-200 transition">
-                                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                            <li>
+                                <a href="{{ route('cliente.crear-propuesta', $otroUsuario->id_usuario) }}"
+                                    class="w-full flex items-center justify-between px-4 py-4 hover:bg-blue-50 rounded-xl transition text-left group">
+                                    <div class="flex items-center gap-3">
+                                        <div
+                                            class="w-9 h-9 bg-blue-100 rounded-xl flex items-center justify-center group-hover:bg-blue-200 transition">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-blue-600" fill="none"
+                                                viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                    d="M13 10V3L4 14h7v7l9-11h-7z" />
+                                            </svg>
+                                        </div>
+                                        <div>
+                                            <p class="text-sm font-bold text-blue-600 uppercase tracking-tight">Hacer una oferta</p>
+                                            <p class="text-xs text-blue-400">Enviar propuesta directa de trabajo</p>
+                                        </div>
                                     </div>
-                                    <div>
-                                        <p class="text-sm font-bold text-blue-600 uppercase tracking-tight">🚀 Hacer una oferta</p>
-                                        <p class="text-xs text-blue-400">Enviar propuesta directa de trabajo</p>
-                                    </div>
-                                </div>
-                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-blue-300" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
-                            </a>
-                        </li>
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-blue-300" fill="none"
+                                        viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                                    </svg>
+                                </a>
+                            </li>
                         @endif
                     @endif
                 </ul>
@@ -421,164 +503,197 @@
 
         {{-- Sub-panel: Descripción de la chamba (Cliente) --}}
         @if(!$esChambeador && $solicitudActual)
-        <div id="panel-descripcion" class="absolute bottom-0 left-0 right-0 bg-white rounded-t-3xl shadow-2xl z-50 transform translate-y-full transition-transform duration-300 max-h-full md:max-h-[85%] overflow-y-auto pb-6">
-            <div class="flex justify-center pt-3 pb-1"><div class="w-10 h-1 bg-gray-300 rounded-full"></div></div>
-            <div class="px-5 py-3 flex items-center gap-3 border-b border-gray-100">
-                <button onclick="closeSubPanel('panel-descripcion')" class="p-2 hover:bg-gray-100 rounded-xl transition">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
-                </button>
-                <h3 class="text-base font-black text-gray-800">Descripción de la chamba</h3>
-            </div>
-            <div class="p-5 space-y-4">
-                <div>
-                    <p class="text-xs font-extrabold text-blue-500 uppercase tracking-widest mb-1">Título</p>
-                    <p class="text-sm font-bold text-gray-800">{{ $solicitudActual->titulo_problema }}</p>
+            <div id="panel-descripcion"
+                class="absolute bottom-0 left-0 right-0 bg-white rounded-t-3xl shadow-2xl z-50 transform translate-y-full transition-transform duration-300 max-h-full md:max-h-[85%] overflow-y-auto pb-6">
+                <div class="flex justify-center pt-3 pb-1">
+                    <div class="w-10 h-1 bg-gray-300 rounded-full"></div>
                 </div>
-                @if($solicitudActual->descripcion_detallada)
-                <div>
-                    <p class="text-xs font-extrabold text-blue-500 uppercase tracking-widest mb-1">Descripción</p>
-                    <p class="text-sm text-gray-700 leading-relaxed whitespace-pre-wrap">{{ $solicitudActual->descripcion_detallada }}</p>
+                <div class="px-5 py-3 flex items-center gap-3 border-b border-gray-100">
+                    <button onclick="closeSubPanel('panel-descripcion')" class="p-2 hover:bg-gray-100 rounded-xl transition">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-gray-600" fill="none" viewBox="0 0 24 24"
+                            stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                        </svg>
+                    </button>
+                    <h3 class="text-base font-black text-gray-800">Descripción de la chamba</h3>
                 </div>
-                @endif
+                <div class="p-5 space-y-4">
+                    <div>
+                        <p class="text-xs font-extrabold text-blue-500 uppercase tracking-widest mb-1">Título</p>
+                        <p class="text-sm font-bold text-gray-800">{{ $solicitudActual->titulo_problema }}</p>
+                    </div>
+                    @if($solicitudActual->descripcion_detallada)
+                        <div>
+                            <p class="text-xs font-extrabold text-blue-500 uppercase tracking-widest mb-1">Descripción</p>
+                            <p class="text-sm text-gray-700 leading-relaxed whitespace-pre-wrap">
+                                {{ $solicitudActual->descripcion_detallada }}</p>
+                        </div>
+                    @endif
+                </div>
             </div>
-        </div>
         @endif
 
         {{-- Sub-panel: Ver cotización (Cliente) --}}
         @if(!$esChambeador && $propuestaChambeador)
-        <div id="panel-cotizacion" class="absolute bottom-0 left-0 right-0 bg-white rounded-t-3xl shadow-2xl z-50 transform translate-y-full transition-transform duration-300 max-h-full md:max-h-[85%] overflow-y-auto pb-6">
-            <div class="flex justify-center pt-3 pb-1"><div class="w-10 h-1 bg-gray-300 rounded-full"></div></div>
-            <div class="px-5 py-3 flex items-center gap-3 border-b border-gray-100">
-                <button onclick="closeSubPanel('panel-cotizacion')" class="p-2 hover:bg-gray-100 rounded-xl transition">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
-                </button>
-                <h3 class="text-base font-black text-gray-800">Cotización del chambeador</h3>
-            </div>
-            <div class="p-5 space-y-4">
-                <div class="flex items-center gap-4">
-                    <div class="flex-1 bg-green-50 border border-green-200 rounded-2xl p-4 text-center">
-                        <p class="text-xs text-green-600 font-extrabold uppercase tracking-widest mb-1">Monto ofrecido</p>
-                        <p class="text-3xl font-black text-green-700">${{ number_format($propuestaChambeador->monto_presupuestado, 2) }}</p>
+            <div id="panel-cotizacion"
+                class="absolute bottom-0 left-0 right-0 bg-white rounded-t-3xl shadow-2xl z-50 transform translate-y-full transition-transform duration-300 max-h-full md:max-h-[85%] overflow-y-auto pb-6">
+                <div class="flex justify-center pt-3 pb-1">
+                    <div class="w-10 h-1 bg-gray-300 rounded-full"></div>
+                </div>
+                <div class="px-5 py-3 flex items-center gap-3 border-b border-gray-100">
+                    <button onclick="closeSubPanel('panel-cotizacion')" class="p-2 hover:bg-gray-100 rounded-xl transition">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-gray-600" fill="none" viewBox="0 0 24 24"
+                            stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                        </svg>
+                    </button>
+                    <h3 class="text-base font-black text-gray-800">Cotización del chambeador</h3>
+                </div>
+                <div class="p-5 space-y-4">
+                    <div class="flex items-center gap-4">
+                        <div class="flex-1 bg-green-50 border border-green-200 rounded-2xl p-4 text-center">
+                            <p class="text-xs text-green-600 font-extrabold uppercase tracking-widest mb-1">Monto ofrecido</p>
+                            <p class="text-3xl font-black text-green-700">
+                                ${{ number_format($propuestaChambeador->monto_presupuestado, 2) }}</p>
+                        </div>
                     </div>
-                </div>
-                @php
-                    $comentarioOriginal = $propuestaChambeador->comentario_propuesta ?? '';
-                    // Intentar extraer la descripción buscando los posibles separadores
-                    $separadores = ["\n\nLlegada programada:", "\n\nProgramado para:", "\n\nTiempo estimado:"];
-                    $descripcionPropuesta = $comentarioOriginal;
-                    $tiempoPropuesta = null;
-
-                    foreach ($separadores as $sep) {
-                        if (Str::contains($comentarioOriginal, $sep)) {
-                            $partes = explode($sep, $comentarioOriginal);
-                            $descripcionPropuesta = trim($partes[0]);
-                            $tiempoPropuesta = trim($partes[1]);
-                            break;
-                        }
-                    }
-                @endphp
-                @if($tiempoPropuesta)
-                <div class="bg-blue-50 border border-blue-200 rounded-2xl px-4 py-3">
-                    <p class="text-xs text-blue-600 font-extrabold uppercase tracking-widest mb-1">Llegada / Programación</p>
-                    <p class="text-sm font-bold text-blue-800">⏱ {{ $tiempoPropuesta }}</p>
-                </div>
-                @endif
-                @if($descripcionPropuesta)
-                <div>
-                    <p class="text-xs font-extrabold text-gray-500 uppercase tracking-widest mb-1">Detalles</p>
-                    <p class="text-sm text-gray-700 leading-relaxed whitespace-pre-wrap">{!! nl2br(e($descripcionPropuesta)) !!}</p>
-                </div>
-                @endif
-                <p class="text-xs text-gray-400 text-center">Cotización #{{
-                    $propuestaChambeador->id_propuesta }} &middot; Estatus:
                     @php
-                        $estatusPropuesta = match((int)$propuestaChambeador->id_estatus_propuesta) {
-                            1 => 'Pendiente', 2 => 'Aceptada', 3 => 'Rechazada', default => 'Desconocido'
-                        };
+                        $comentarioOriginal = $propuestaChambeador->comentario_propuesta ?? '';
+                        // Intentar extraer la descripción buscando los posibles separadores
+                        $separadores = ["\n\nLlegada programada:", "\n\nProgramado para:", "\n\nTiempo estimado:"];
+                        $descripcionPropuesta = $comentarioOriginal;
+                        $tiempoPropuesta = null;
+
+                        foreach ($separadores as $sep) {
+                            if (Str::contains($comentarioOriginal, $sep)) {
+                                $partes = explode($sep, $comentarioOriginal);
+                                $descripcionPropuesta = trim($partes[0]);
+                                $tiempoPropuesta = trim($partes[1]);
+                                break;
+                            }
+                        }
                     @endphp
-                    {{ $estatusPropuesta }}
-                </p>
+                    @if($tiempoPropuesta)
+                        <div class="bg-blue-50 border border-blue-200 rounded-2xl px-4 py-3">
+                            <p class="text-xs text-blue-600 font-extrabold uppercase tracking-widest mb-1">Llegada / Programación
+                            </p>
+                            <p class="text-sm font-bold text-blue-800">⏱ {{ $tiempoPropuesta }}</p>
+                        </div>
+                    @endif
+                    @if($descripcionPropuesta)
+                        <div>
+                            <p class="text-xs font-extrabold text-gray-500 uppercase tracking-widest mb-1">Detalles</p>
+                            <p class="text-sm text-gray-700 leading-relaxed whitespace-pre-wrap">
+                                {!! nl2br(e($descripcionPropuesta)) !!}</p>
+                        </div>
+                    @endif
+                    <p class="text-xs text-gray-400 text-center">Cotización #{{
+                $propuestaChambeador->id_propuesta }} &middot; Estatus:
+                        @php
+                            $estatusPropuesta = match ((int) $propuestaChambeador->id_estatus_propuesta) {
+                                1 => 'Pendiente', 2 => 'Aceptada', 3 => 'Rechazada', default => 'Desconocido'
+                            };
+                        @endphp
+                        {{ $estatusPropuesta }}
+                    </p>
+                </div>
             </div>
-        </div>
         @endif
 
         {{-- Sub-panel: Mi propuesta enviada (Chambeador) --}}
         @if($esChambeador && $propuestaChambeador)
-        <div id="panel-mi-propuesta" class="absolute bottom-0 left-0 right-0 bg-white rounded-t-3xl shadow-2xl z-50 transform translate-y-full transition-transform duration-300 max-h-full md:max-h-[85%] overflow-y-auto pb-6">
-            <div class="flex justify-center pt-3 pb-1"><div class="w-10 h-1 bg-gray-300 rounded-full"></div></div>
-            <div class="px-5 py-3 flex items-center gap-3 border-b border-gray-100">
-                <button onclick="closeSubPanel('panel-mi-propuesta')" class="p-2 hover:bg-gray-100 rounded-xl transition">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
-                </button>
-                <h3 class="text-base font-black text-gray-800">Tu propuesta enviada</h3>
-            </div>
-            <div class="p-5 space-y-4">
-                <div class="bg-blue-50 border border-blue-200 rounded-2xl p-4 text-center">
-                    <p class="text-xs text-blue-600 font-extrabold uppercase tracking-widest mb-1">Tu oferta</p>
-                    <p class="text-3xl font-black text-blue-700">${{ number_format($propuestaChambeador->monto_presupuestado, 2) }}</p>
+            <div id="panel-mi-propuesta"
+                class="absolute bottom-0 left-0 right-0 bg-white rounded-t-3xl shadow-2xl z-50 transform translate-y-full transition-transform duration-300 max-h-full md:max-h-[85%] overflow-y-auto pb-6">
+                <div class="flex justify-center pt-3 pb-1">
+                    <div class="w-10 h-1 bg-gray-300 rounded-full"></div>
                 </div>
-                @php
-                    $comentarioCh = $propuestaChambeador->comentario_propuesta ?? '';
-                    $separadoresCh = ["\n\nLlegada programada:", "\n\nProgramado para:", "\n\nTiempo estimado:"];
-                    $descCh = $comentarioCh;
-                    $tiempoCh = null;
-
-                    foreach ($separadoresCh as $sep) {
-                        if (Str::contains($comentarioCh, $sep)) {
-                            $partesCh = explode($sep, $comentarioCh);
-                            $descCh = trim($partesCh[0]);
-                            $tiempoCh = trim($partesCh[1]);
-                            break;
-                        }
-                    }
-                @endphp
-                @if($tiempoCh)
-                <div class="bg-purple-50 border border-purple-200 rounded-2xl px-4 py-3">
-                    <p class="text-xs text-purple-600 font-extrabold uppercase tracking-widest mb-1">Llegada / Programación</p>
-                    <p class="text-sm font-bold text-purple-800">⏱ {{ $tiempoCh }}</p>
+                <div class="px-5 py-3 flex items-center gap-3 border-b border-gray-100">
+                    <button onclick="closeSubPanel('panel-mi-propuesta')" class="p-2 hover:bg-gray-100 rounded-xl transition">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-gray-600" fill="none" viewBox="0 0 24 24"
+                            stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                        </svg>
+                    </button>
+                    <h3 class="text-base font-black text-gray-800">Tu propuesta enviada</h3>
                 </div>
-                @endif
-                @if($descCh)
-                <div>
-                    <p class="text-xs font-extrabold text-gray-500 uppercase tracking-widest mb-1">Tu mensaje</p>
-                    <p class="text-sm text-gray-700 leading-relaxed whitespace-pre-wrap">{!! nl2br(e($descCh)) !!}</p>
-                </div>
-                @endif
-                <p class="text-xs text-gray-400 text-center">Propuesta #{{ $propuestaChambeador->id_propuesta }} &middot;
+                <div class="p-5 space-y-4">
+                    <div class="bg-blue-50 border border-blue-200 rounded-2xl p-4 text-center">
+                        <p class="text-xs text-blue-600 font-extrabold uppercase tracking-widest mb-1">Tu oferta</p>
+                        <p class="text-3xl font-black text-blue-700">
+                            ${{ number_format($propuestaChambeador->monto_presupuestado, 2) }}</p>
+                    </div>
                     @php
-                        $estatusText = match((int)$propuestaChambeador->id_estatus_propuesta) {
-                            1 => '⏳ Pendiente', 2 => '✅ Aceptada', 3 => '❌ Rechazada', default => 'Desconocido'
-                        };
+                        $comentarioCh = $propuestaChambeador->comentario_propuesta ?? '';
+                        $separadoresCh = ["\n\nLlegada programada:", "\n\nProgramado para:", "\n\nTiempo estimado:"];
+                        $descCh = $comentarioCh;
+                        $tiempoCh = null;
+
+                        foreach ($separadoresCh as $sep) {
+                            if (Str::contains($comentarioCh, $sep)) {
+                                $partesCh = explode($sep, $comentarioCh);
+                                $descCh = trim($partesCh[0]);
+                                $tiempoCh = trim($partesCh[1]);
+                                break;
+                            }
+                        }
                     @endphp
-                    {{ $estatusText }}
-                </p>
+                    @if($tiempoCh)
+                        <div class="bg-purple-50 border border-purple-200 rounded-2xl px-4 py-3">
+                            <p class="text-xs text-purple-600 font-extrabold uppercase tracking-widest mb-1">Llegada / Programación
+                            </p>
+                            <p class="text-sm font-bold text-purple-800">⏱ {{ $tiempoCh }}</p>
+                        </div>
+                    @endif
+                    @if($descCh)
+                        <div>
+                            <p class="text-xs font-extrabold text-gray-500 uppercase tracking-widest mb-1">Tu mensaje</p>
+                            <p class="text-sm text-gray-700 leading-relaxed whitespace-pre-wrap">{!! nl2br(e($descCh)) !!}</p>
+                        </div>
+                    @endif
+                    <p class="text-xs text-gray-400 text-center">Propuesta #{{ $propuestaChambeador->id_propuesta }} &middot;
+                        @php
+                            $estatusText = match ((int) $propuestaChambeador->id_estatus_propuesta) {
+                                1 => '⏳ Pendiente', 2 => '✅ Aceptada', 3 => '❌ Rechazada', default => 'Desconocido'
+                            };
+                        @endphp
+                        {{ $estatusText }}
+                    </p>
+                </div>
             </div>
-        </div>
         @endif
 
         {{-- Sub-panel: Mostrar Detalles de la solicitud (Chambeador) --}}
         @if($esChambeador && $solicitudActual)
-        <div id="panel-detalles-solicitud" class="absolute bottom-0 left-0 right-0 bg-white rounded-t-3xl shadow-2xl z-50 transform translate-y-full transition-transform duration-300 max-h-full md:max-h-[85%] overflow-y-auto pb-6">
-            <div class="flex justify-center pt-3 pb-1"><div class="w-10 h-1 bg-gray-300 rounded-full"></div></div>
-            <div class="px-5 py-3 flex items-center gap-3 border-b border-gray-100">
-                <button onclick="closeSubPanel('panel-detalles-solicitud')" class="p-2 hover:bg-gray-100 rounded-xl transition">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
-                </button>
-                <h3 class="text-base font-black text-gray-800">Detalles del trabajo</h3>
-            </div>
-            <div class="p-5 space-y-4">
-                <div>
-                    <p class="text-xs font-extrabold text-blue-500 uppercase tracking-widest mb-1">Título</p>
-                    <p class="text-sm font-bold text-gray-800">{{ $solicitudActual->titulo_problema }}</p>
+            <div id="panel-detalles-solicitud"
+                class="absolute bottom-0 left-0 right-0 bg-white rounded-t-3xl shadow-2xl z-50 transform translate-y-full transition-transform duration-300 max-h-full md:max-h-[85%] overflow-y-auto pb-6">
+                <div class="flex justify-center pt-3 pb-1">
+                    <div class="w-10 h-1 bg-gray-300 rounded-full"></div>
                 </div>
-                @if($solicitudActual->descripcion_detallada)
-                <div>
-                    <p class="text-xs font-extrabold text-blue-500 uppercase tracking-widest mb-1">Descripción del cliente</p>
-                    <p class="text-sm text-gray-700 leading-relaxed whitespace-pre-wrap">{{ $solicitudActual->descripcion_detallada }}</p>
+                <div class="px-5 py-3 flex items-center gap-3 border-b border-gray-100">
+                    <button onclick="closeSubPanel('panel-detalles-solicitud')"
+                        class="p-2 hover:bg-gray-100 rounded-xl transition">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-gray-600" fill="none" viewBox="0 0 24 24"
+                            stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                        </svg>
+                    </button>
+                    <h3 class="text-base font-black text-gray-800">Detalles del trabajo</h3>
                 </div>
-                @endif
+                <div class="p-5 space-y-4">
+                    <div>
+                        <p class="text-xs font-extrabold text-blue-500 uppercase tracking-widest mb-1">Título</p>
+                        <p class="text-sm font-bold text-gray-800">{{ $solicitudActual->titulo_problema }}</p>
+                    </div>
+                    @if($solicitudActual->descripcion_detallada)
+                        <div>
+                            <p class="text-xs font-extrabold text-blue-500 uppercase tracking-widest mb-1">Descripción del cliente
+                            </p>
+                            <p class="text-sm text-gray-700 leading-relaxed whitespace-pre-wrap">
+                                {{ $solicitudActual->descripcion_detallada }}</p>
+                        </div>
+                    @endif
+                </div>
             </div>
-        </div>
         @endif
 
     </div>
@@ -587,7 +702,7 @@
         <script>
             // ===== MENÚ HAMBURGUESA =====
             function openHamburgerMenu() {
-                const panel   = document.getElementById('hamburger-panel');
+                const panel = document.getElementById('hamburger-panel');
                 const overlay = document.getElementById('menu-overlay');
                 overlay.classList.remove('hidden');
                 requestAnimationFrame(() => {
@@ -596,7 +711,7 @@
             }
 
             function closeHamburgerMenu() {
-                const panel   = document.getElementById('hamburger-panel');
+                const panel = document.getElementById('hamburger-panel');
                 const overlay = document.getElementById('menu-overlay');
                 panel.classList.add('translate-y-full');
                 setTimeout(() => overlay.classList.add('hidden'), 300);
@@ -625,7 +740,7 @@
             document.addEventListener('keydown', (e) => {
                 if (e.key === 'Escape') {
                     closeHamburgerMenu();
-                    ['panel-descripcion','panel-cotizacion','panel-mi-propuesta','panel-detalles-solicitud'].forEach(id => {
+                    ['panel-descripcion', 'panel-cotizacion', 'panel-mi-propuesta', 'panel-detalles-solicitud'].forEach(id => {
                         const el = document.getElementById(id);
                         if (el) el.classList.add('translate-y-full');
                     });
@@ -783,9 +898,38 @@
                 } catch (error) { console.error(error); } finally { submitBtn.disabled = false; messageInput.focus(); }
             });
 
+            document.querySelectorAll('.form-confirmar-accion').forEach(form => {
+                form.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    const btn = this.querySelector('button[type="submit"]');
+                    const text = btn ? btn.getAttribute('data-mensaje') : "¿Estás seguro de realizar esta acción?";
+                    
+                    Swal.fire({
+                        title: '¿Estás seguro?',
+                        text: text,
+                        icon: 'warning',
+                        width: '22rem',
+                        showCancelButton: true,
+                        confirmButtonColor: '#3085d6',
+                        cancelButtonColor: '#d33',
+                        confirmButtonText: 'Sí, continuar',
+                        cancelButtonText: 'Cancelar',
+                        reverseButtons: true,
+                        customClass: {
+                            popup: 'rounded-3xl shadow-2xl',
+                            confirmButton: 'rounded-xl font-bold py-2 px-4 text-sm',
+                            cancelButton: 'rounded-xl font-bold py-2 px-4 text-sm'
+                        }
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            this.submit();
+                        }
+                    });
+                });
+            });
+
             setInterval(fetchNewMessages, 3000);
             fetchNewMessages();
         </script>
     @endpush
 @endsection
-

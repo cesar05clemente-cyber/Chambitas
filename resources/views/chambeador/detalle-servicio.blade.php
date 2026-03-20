@@ -130,16 +130,16 @@
                 <!-- Action Buttons -->
                 <div class="flex flex-col gap-3">
                     @if($tienePropuesta)
-                        <form action="{{ route('chambeador.propuesta.cancelar', $tienePropuesta->id_propuesta) }}" method="POST" class="w-full">
+                        <form action="{{ route('chambeador.propuesta.cancelar', $tienePropuesta->id_propuesta) }}" method="POST" class="w-full form-cancelar-propuesta">
                             @csrf
                             @method('DELETE')
                             @if($tienePropuesta->enviado_por_cliente)
-                                <button type="submit" onclick="return confirm('¿Estás seguro de rechazar esta oferta directa? Se le notificará al cliente en el chat.')"
+                                <button type="submit" data-mensaje="¿Estás seguro de rechazar esta oferta directa? Se le notificará al cliente en el chat."
                                     class="w-full py-4 bg-red-500 hover:bg-red-400 text-white font-black rounded-xl shadow-lg shadow-red-500/30 text-center transition-all transform active:scale-95 text-lg">
                                     Rechazar Oferta Directa
                                 </button>
                             @else
-                                <button type="submit" onclick="return confirm('¿Estás seguro de cancelar y eliminar esta propuesta?')"
+                                <button type="submit" data-mensaje="¿Estás seguro de cancelar y eliminar esta propuesta?"
                                     class="w-full py-4 bg-red-500 hover:bg-red-400 text-white font-black rounded-xl shadow-lg shadow-red-500/30 text-center transition-all transform active:scale-95 text-lg">
                                     Cancelar Propuesta
                                 </button>
@@ -170,10 +170,10 @@
                                     <i data-lucide="alert-triangle" class="w-4 h-4 inline mr-1"></i>
                                     Para postularte, primero debes configurar tu perfil con un oficio válido.
                                 </p>
-                                <a href="{{ route('chambeador.miperfil.editar') }}"
+                                <a href="{{ route('chambeador.miperfiledit') }}"
                                     class="block w-full py-3 bg-orange-500 hover:bg-orange-600 text-white font-bold rounded-xl text-center transition-colors shadow-sm">
                                     Configurar Oficio Ahora
-                                </a>
+                                </a&gt;
                             </div>
                         @elseif($oficioRequerido && $userOficio !== $oficioRequerido)
                             <div class="p-4 bg-red-50 border border-red-200 rounded-xl mb-2">
@@ -181,7 +181,7 @@
                                     <i data-lucide="alert-triangle" class="w-4 h-4 inline mr-1"></i>
                                     Este trabajo requiere un especialista en <strong>{{ $oficioRequerido }}</strong>. Tu oficio actual es <strong>{{ $userOficio }}</strong>. No puedes postularte a menos que cambies tu oficio en tu perfil.
                                 </p>
-                                <a href="{{ route('chambeador.miperfil.editar') }}"
+                                <a href="{{ route('chambeador.miperfiledit') }}"
                                     class="block w-full py-3 bg-red-500 hover:bg-red-600 text-white font-bold rounded-xl text-center transition-colors shadow-sm">
                                     Cambiar mi Oficio
                                 </a>
@@ -202,4 +202,38 @@
             </div>
         </div>
     </div>
+
+    @push('scripts')
+        <script>
+            document.querySelectorAll('.form-cancelar-propuesta').forEach(form => {
+                form.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    const btn = this.querySelector('button[type="submit"]');
+                    const text = btn ? btn.getAttribute('data-mensaje') : "¿Estás seguro de realizar esta acción?";
+                    
+                    Swal.fire({
+                        title: '¿Estás seguro?',
+                        text: text,
+                        icon: 'warning',
+                        width: '22rem',
+                        showCancelButton: true,
+                        confirmButtonColor: '#3085d6',
+                        cancelButtonColor: '#d33',
+                        confirmButtonText: 'Sí, continuar',
+                        cancelButtonText: 'Cancelar',
+                        reverseButtons: true,
+                        customClass: {
+                            popup: 'rounded-3xl shadow-2xl',
+                            confirmButton: 'rounded-xl font-bold py-2 px-4 text-sm',
+                            cancelButton: 'rounded-xl font-bold py-2 px-4 text-sm'
+                        }
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            this.submit();
+                        }
+                    });
+                });
+            });
+        </script>
+    @endpush
 @endsection

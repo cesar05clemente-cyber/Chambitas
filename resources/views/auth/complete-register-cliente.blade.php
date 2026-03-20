@@ -4,7 +4,9 @@
 
 @push('styles')
     <style>
-        .bg-chambitas-blue { background-color: #2563EB; }
+        .bg-chambitas-blue {
+            background-color: #2563EB;
+        }
     </style>
 @endpush
 
@@ -17,7 +19,8 @@
                 <h1 class="text-2xl font-black text-gray-900 tracking-tight">
                     ¡Casi listo, {{ $googleUser->name }}!
                 </h1>
-                <p class="text-gray-500 mt-2">Para brindarte el mejor servicio, necesitamos confirmar estos últimos datos.</p>
+                <p class="text-gray-500 mt-2">Para brindarte el mejor servicio, necesitamos confirmar estos últimos datos.
+                </p>
             </div>
 
             <form method="POST" action="{{ route('register.cliente.complete.store') }}" class="space-y-6">
@@ -26,10 +29,11 @@
                 <!-- Phone -->
                 <div>
                     <label class="block text-gray-700 font-bold mb-2 text-sm">Teléfono (10 dígitos)</label>
-                    <input type="tel" name="telefono" required pattern="[0-9]{10}" maxlength="10" minlength="10" oninput="this.value = this.value.replace(/[^0-9]/g, '')"
+                    <input type="tel" name="telefono" required pattern="[0-9]{10}" maxlength="10" minlength="10"
+                        oninput="this.value = this.value.replace(/[^0-9]/g, '')"
                         class="w-full px-4 py-3 bg-gray-50 rounded-xl border border-gray-200 focus:ring-2 focus:ring-blue-500 outline-none transition-all font-mono tracking-widest"
                         placeholder="ej. 5512345678">
-                     @error('telefono') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+                    @error('telefono') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
                 </div>
 
                 {{-- Ubicación --}}
@@ -39,16 +43,17 @@
                     <div class="space-y-1">
                         <label class="block text-xs font-semibold text-gray-600">Nombre del lugar</label>
                         <input type="text" name="ubicacion_nombre" id="ubicacion_nombre"
-                            value="{{ old('ubicacion_nombre') }}"
-                            placeholder="Presiona 'Obtener' para llenar"
-                            class="w-full px-4 py-3 bg-gray-100 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition-all text-gray-700 cursor-not-allowed" 
+                            value="{{ old('ubicacion_nombre') }}" placeholder="Presiona 'Obtener' para llenar"
+                            class="w-full px-4 py-3 bg-gray-100 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition-all text-gray-700 cursor-not-allowed"
                             readonly required>
-                         @error('ubicacion_nombre') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+                        @error('ubicacion_nombre') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
                     </div>
 
                     {{-- Hidden coord inputs --}}
-                    <input type="hidden" name="coordenada_latitud" id="coordenada_latitud" value="{{ old('coordenada_latitud') }}">
-                    <input type="hidden" name="coordenada_longitud" id="coordenada_longitud" value="{{ old('coordenada_longitud') }}">
+                    <input type="hidden" name="coordenada_latitud" id="coordenada_latitud"
+                        value="{{ old('coordenada_latitud') }}">
+                    <input type="hidden" name="coordenada_longitud" id="coordenada_longitud"
+                        value="{{ old('coordenada_longitud') }}">
                     @error('coordenada_latitud') <p class="text-red-500 text-xs mt-1">Coordenadas requeridas.</p> @enderror
 
                     {{-- Geo Status --}}
@@ -62,8 +67,10 @@
                     </div>
 
                     {{-- Mapa preview --}}
-                    <div id="map-container" class="border-2 border-gray-300 rounded-2xl overflow-hidden w-full h-48 shadow-lg hidden">
-                        <iframe id="map-iframe" src="" width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                    <div id="map-container"
+                        class="border-2 border-gray-300 rounded-2xl overflow-hidden w-full h-48 shadow-lg hidden">
+                        <iframe id="map-iframe" src="" width="100%" height="100%" style="border:0;" allowfullscreen=""
+                            loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
                     </div>
                 </div>
 
@@ -89,7 +96,8 @@
                         class="w-full bg-blue-600 hover:bg-blue-700 text-white font-black py-4 rounded-xl shadow-lg transform active:scale-95 transition-all text-lg">
                         Finalizar Registro
                     </button>
-                    <a href="{{ route('login') }}" class="block text-center mt-4 text-sm text-gray-500 hover:text-gray-800">Cancelar e iter a Inicio</a>
+                    <a href="{{ route('login.cliente') }}"
+                        class="block text-center mt-4 text-sm text-gray-500 hover:text-gray-800">Cancelar</a>
                 </div>
             </form>
         </div>
@@ -118,8 +126,8 @@
 
                     // Prioridad: colonia > barrio > pueblo > ciudad > municipio > estado
                     const colonia = addr.suburb || addr.neighbourhood || addr.quarter || addr.village || addr.hamlet || '';
-                    const ciudad  = addr.city || addr.town || addr.municipality || addr.county || '';
-                    const estado  = addr.state || '';
+                    const ciudad = addr.city || addr.town || addr.municipality || addr.county || '';
+                    const estado = addr.state || '';
 
                     const partes = [colonia, ciudad, estado].filter(Boolean);
                     return partes.length ? partes.join(', ') : (data.display_name?.split(',').slice(0, 4).join(',').trim() || '');

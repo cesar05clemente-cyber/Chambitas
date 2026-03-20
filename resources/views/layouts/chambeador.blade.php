@@ -327,16 +327,35 @@
             }, 300); // Wait for transition
         }
     </script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     @stack('scripts')
     <script>
         // Interceptar la flecha de "Atrás" del navegador
         history.pushState(null, null, location.href);
         window.addEventListener('popstate', function(event) {
-            if (confirm("Estas saliendo de tu cuenta, ¿Quieres continuar?")) {
-                document.getElementById('logout-form').submit();
-            } else {
-                history.pushState(null, null, location.href);
-            }
+            Swal.fire({
+                title: '¿Cerrar sesión?',
+                text: "Esto cerrará tu sesión actual. ¿Deseas continuar?",
+                icon: 'question',
+                width: '22rem',
+                showCancelButton: true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText: 'Sí, salir',
+                cancelButtonText: 'No, quedarme',
+                reverseButtons: true,
+                customClass: {
+                    popup: 'rounded-3xl shadow-2xl',
+                    confirmButton: 'rounded-xl font-bold py-2 px-4 text-sm',
+                    cancelButton: 'rounded-xl font-bold py-2 px-4 text-sm'
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    document.getElementById('logout-form').submit();
+                } else {
+                    history.pushState(null, null, location.href);
+                }
+            });
         });
     </script>
 </body>

@@ -43,7 +43,7 @@
                 <!-- Título -->
                 <div class="space-y-1">
                     <label for="titulo" class="block text-sm font-bold text-gray-800">Título de la chambita</label>
-                    <input type="text" name="titulo" id="titulo" 
+                    <input type="text" name="titulo" id="titulo" maxlength="40"
                         value="{{ old('titulo', $solicitud->titulo_problema ?? '') }}"
                         placeholder="Ejem: Reparar fuga en cocina"
                         class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all text-gray-700"
@@ -272,10 +272,13 @@
                 <!-- Descripción -->
                 <div class="space-y-1">
                     <label for="descripcion" class="block text-sm font-bold text-gray-800">Detalles del trabajo</label>
-                    <textarea name="descripcion" id="descripcion" rows="4"
+                    <textarea name="descripcion" id="descripcion" rows="4" maxlength="450"
                         placeholder="Describe los detalles: qué falló, horario preferido, herramientas necesarias, etc."
                         class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all placeholder-gray-400 resize-none"
                         required>{{ old('descripcion', $solicitud->descripcion_detallada ?? '') }}</textarea>
+                    <div class="flex justify-end mt-1">
+                        <span id="char-count" class="text-[10px] font-bold text-gray-400">0 / 450</span>
+                    </div>
                 </div>
 
                 <!-- Ubicación (Oculta) -->
@@ -393,6 +396,33 @@
                         document.getElementById('fecha_requerida').addEventListener('change', checkFormChanges);
                         document.getElementById('descripcion').addEventListener('input', checkFormChanges);
                         document.getElementById('categoria-hidden').addEventListener('change', checkFormChanges);
+
+                        // Initial counter update
+                        const descripcionTextarea = document.getElementById('descripcion');
+                        const charCountSpan = document.getElementById('char-count');
+                        
+                        function updateCharCount() {
+                            const length = descripcionTextarea.value.length;
+                            charCountSpan.textContent = `${length} / 450`;
+                            
+                            if (length >= 450) {
+                                charCountSpan.classList.remove('text-gray-400', 'text-orange-500');
+                                charCountSpan.classList.add('text-red-500');
+                            } else if (length >= 420) {
+                                charCountSpan.classList.remove('text-gray-400', 'text-red-500');
+                                charCountSpan.classList.add('text-orange-500');
+                            } else {
+                                charCountSpan.classList.remove('text-red-500', 'text-orange-500');
+                                charCountSpan.classList.add('text-gray-400');
+                            }
+                        }
+
+                        descripcionTextarea.addEventListener('input', () => {
+                            updateCharCount();
+                            checkFormChanges();
+                        });
+                        
+                        updateCharCount();
 
                         // Inicializar el estado si estamos en modo edición (deshabilitar el botón si los valores iniciales son idénticos)
                         if(isEditMode) {

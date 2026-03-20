@@ -237,37 +237,51 @@ class ChambeadorController extends Controller
         // Trabajos en Curso: Aceptados (2) o En Proceso (3)
         $trabajosEnCurso = SolicitudServicio::where('id_tecnico_usuario', $user->id_usuario)
             ->whereIn('id_estatus_solicitud', [2, 3])
-            ->with(['categoria', 'cliente', 'canal'])
+            ->with(['categoria', 'cliente'])
             ->orderBy('id_solicitud', 'desc')
-            ->get();
-            
+            ->get()
+            ->map(function ($t) {
+                // Resolver canal unificado para que siempre esté disponible
+                $t->canal_unificado = \App\Models\CanalChat::encontrarOCrear($t->id_cliente_usuario, $t->id_tecnico_usuario);
+                return $t;
+            });
+
         // Propuestas Enviadas/Ofertas Pendientes: Solo las pendientes (estatus 1)
         $propuestasEnviadas = PropuestaCotizacion::where('id_tecnico_usuario', $user->id_usuario)
             ->where('id_estatus_propuesta', 1)
             ->with(['solicitud.categoria', 'solicitud.cliente'])
             ->orderBy('id_propuesta', 'desc')
-            ->get();
+            ->get()
+            ->map(function ($p) {
+                if ($p->solicitud) {
+                    $p->canal_unificado = \App\Models\CanalChat::encontrarOCrear($p->solicitud->id_cliente_usuario, $p->id_tecnico_usuario);
+                }
+                return $p;
+            });
 
         // Historial de Chambas: Completadas por técnico (4) o Finalizadas por cliente (9)
         $historialTrabajos = SolicitudServicio::where('id_tecnico_usuario', $user->id_usuario)
             ->whereIn('id_estatus_solicitud', [4, 9])
-            ->with(['categoria', 'cliente', 'canal'])
+            ->with(['categoria', 'cliente'])
             ->get()
-            ->map(function($item) {
-                $item->fecha_historica = $item->fecha_creacion; // Ajustar si hay una fecha de finalización real
+            ->map(function ($item) {
+                $item->fecha_historica = $item->fecha_creacion;
                 $item->tipo_historico = 'trabajo';
+                $item->canal_unificado = \App\Models\CanalChat::encontrarOCrear($item->id_cliente_usuario, $item->id_tecnico_usuario);
                 return $item;
             });
-            
+
         // ✅ Ofertas/Propuestas Rechazadas para mostrar en el historial
         $rechazadas = PropuestaCotizacion::where('id_tecnico_usuario', $user->id_usuario)
             ->where('id_estatus_propuesta', 3) // Rechazada
             ->with(['solicitud.categoria', 'solicitud.cliente'])
             ->get()
-            ->map(function($item) {
-                // Para las rechazadas, usamos la fecha de la solicitud o podemos intentar buscar la fecha del rechazo si existiera
+            ->map(function ($item) {
                 $item->fecha_historica = $item->solicitud->fecha_creacion ?? now();
                 $item->tipo_historico = 'rechazada';
+                if ($item->solicitud) {
+                    $item->canal_unificado = \App\Models\CanalChat::encontrarOCrear($item->solicitud->id_cliente_usuario, $item->id_tecnico_usuario);
+                }
                 return $item;
             });
 
@@ -339,12 +353,28 @@ class ChambeadorController extends Controller
 
         // Evitar postulación si no tiene un oficio válido
         if (empty($user->oficio) || strtolower($user->oficio) === 'otro') {
-            return redirect()->route('chambeador.miperfil.editar')
+            return redirect()->route('chambeador.miperfiledit')
                 ->with('error', 'Debes configurar un oficio válido en tu perfil antes de poder postularte a un trabajo.');
         }
 
-        // IMPORTANTE: Ya no es Mock, ahora busca la solicitud real para que el ID sea correcto
-        $solicitudReal = SolicitudServicio::findOrFail($id);
+        // Buscar la solicitud real
+        $solicitudReal = SolicitudServicio::find($id);
+
+        if (!$solicitudReal) {
+            return redirect()->route('chambeador.servicios')
+                ->with('error', 'La solicitud de trabajo que buscas ya no existe o fue eliminada.');
+        }
+
+        // Verificar estatus (Igual que en el ProposalController)
+        if ($solicitudReal->id_estatus_solicitud == 6) {
+            return redirect()->route('chambeador.servicios')
+                ->with('error', 'Esta solicitud de trabajo ha sido cancelada por el cliente.');
+        }
+
+        if (in_array($solicitudReal->id_estatus_solicitud, [3, 4, 5, 9])) {
+            return redirect()->route('chambeador.servicios')
+                ->with('error', 'Este trabajo ya ha sido asignado a otro profesional o ya ha finalizado.');
+        }
 
         $categoriaAOficio = [
             'Plomeria' => ['Plomeria', 'Plomero'],

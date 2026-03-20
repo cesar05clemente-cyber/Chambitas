@@ -26,7 +26,7 @@ class ServiceRequestController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'titulo' => 'required|string|max:200',
+            'titulo' => 'required|string|max:40',
             'categoria' => 'required|exists:catalogo_servicios_oficio,id_categoria',
             'descripcion' => 'required|string',
             'fecha_requerida' => 'required|date_format:Y-m-d H:i',
@@ -75,6 +75,12 @@ class ServiceRequestController extends Controller
             abort(403, 'No tienes permiso para editar esta solicitud.');
         }
 
+        // Verificar estatus: Solo se puede editar si está Pendiente (1)
+        if ($solicitud->id_estatus_solicitud !== 1) {
+            return redirect()->route('cliente.mis-solicitudes')
+                ->with('error', 'No puedes editar una solicitud que ya ha sido aceptada o procesada.');
+        }
+
         $categorias = CategoriaServicio::all();
         return view('cliente.crear-solicitud', compact('categorias', 'solicitud'));
     }
@@ -90,8 +96,14 @@ class ServiceRequestController extends Controller
             abort(403, 'No tienes permiso para editar esta solicitud.');
         }
 
+        // Verificar estatus: Solo se puede actualizar si está Pendiente (1)
+        if ($solicitud->id_estatus_solicitud !== 1) {
+            return redirect()->route('cliente.mis-solicitudes')
+                ->with('error', 'No puedes modificar una solicitud que ya ha sido aceptada o procesada.');
+        }
+
         $validated = $request->validate([
-            'titulo' => 'required|string|max:200',
+            'titulo' => 'required|string|max:40',
             'categoria' => 'required|exists:catalogo_servicios_oficio,id_categoria',
             'descripcion' => 'required|string',
             'fecha_requerida' => 'required|date_format:Y-m-d H:i',
@@ -143,6 +155,12 @@ class ServiceRequestController extends Controller
         // Ensure only the owner can delete the request
         if ($solicitud->id_cliente_usuario !== Auth::id()) {
             abort(403, 'No tienes permiso para eliminar esta solicitud.');
+        }
+
+        // Verificar estatus: Solo se puede eliminar/cancelar si está Pendiente (1)
+        if ($solicitud->id_estatus_solicitud !== 1) {
+            return redirect()->route('cliente.mis-solicitudes')
+                ->with('error', 'No puedes eliminar una solicitud que ya tiene un técnico asignado o ha finalizado.');
         }
 
         \Illuminate\Support\Facades\DB::beginTransaction();

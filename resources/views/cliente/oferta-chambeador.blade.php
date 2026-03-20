@@ -81,40 +81,40 @@
                             @if($canal)
                                 <a href="{{ route('cliente.chat.show', $canal->id_canal) }}"
                                     class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-xl shadow-lg transition duration-200 text-center">
-                                    💬 Ver Chat
+                                    Ver Chat
                                 </a>
                             @endif
 
                             @if($propuesta->id_estatus_propuesta == 1)
                                 {{-- Aceptar (Solo si NO es una oferta directa del cliente) --}}
                                 @if(!$propuesta->enviado_por_cliente)
-                                    <form action="{{ route('cliente.propuesta.accept', $propuesta->id_propuesta) }}" method="POST" class="flex-1">
+                                    <form action="{{ route('cliente.propuesta.accept', $propuesta->id_propuesta) }}" method="POST" class="flex-1 form-aceptar" data-nombre="{{ $propuesta->tecnico->nombre_completo ?? 'este chambeador' }}">
                                         @csrf
                                         <button type="submit"
-                                            onclick="return confirm('¿Aceptar la cotización de {{ $propuesta->tecnico->nombre_completo ?? 'este chambeador' }}?')"
                                             class="w-full bg-[#FBBF24] hover:bg-[#eab308] text-white font-bold py-3 px-6 rounded-xl shadow-lg transition duration-200 text-center">
-                                            ✅ Aceptar
+                                            Aceptar
                                         </button>
                                     </form>
                                 @endif
 
                                 {{-- Rechazar / Cancelar --}}
-                                <form action="{{ route('cliente.propuesta.reject', $propuesta->id_propuesta) }}" method="POST" class="flex-1">
-                                    @csrf
-                                    @if($propuesta->enviado_por_cliente)
+                                @if($propuesta->enviado_por_cliente)
+                                    <form action="{{ route('cliente.propuesta.reject', $propuesta->id_propuesta) }}" method="POST" class="flex-1 form-cancelar">
+                                        @csrf
                                         <button type="submit"
-                                            onclick="return confirm('¿Seguro que deseas cancelar esta oferta directa?')"
                                             class="w-full bg-red-500 hover:bg-red-600 text-white font-bold py-3 px-6 rounded-xl shadow-lg transition duration-200 text-center">
-                                            🚫 Cancelar Oferta
+                                            Cancelar Oferta
                                         </button>
-                                    @else
+                                    </form>
+                                @else
+                                    <form action="{{ route('cliente.propuesta.reject', $propuesta->id_propuesta) }}" method="POST" class="flex-1 form-rechazar">
+                                        @csrf
                                         <button type="submit"
-                                            onclick="return confirm('¿Rechazar esta cotización?')"
                                             class="w-full bg-red-500 hover:bg-red-600 text-white font-bold py-3 px-6 rounded-xl shadow-lg transition duration-200 text-center">
-                                            ❌ Rechazar
+                                            Rechazar
                                         </button>
-                                    @endif
-                                </form>
+                                    </form>
+                                @endif
                             @endif
 
                         </div>
@@ -124,5 +124,92 @@
         @endif
 
     </div>
+@push('scripts')
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Aceptar
+            document.querySelectorAll('.form-aceptar').forEach(form => {
+                form.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    const nombre = this.getAttribute('data-nombre');
+                    Swal.fire({
+                        title: '¿Aceptar cotización?',
+                        text: `¿Deseas aceptar la propuesta de ${nombre}?`,
+                        icon: 'question',
+                        showCancelButton: true,
+                        confirmButtonColor: '#FBBF24',
+                        cancelButtonColor: '#6B7280',
+                        confirmButtonText: 'Sí, aceptar',
+                        cancelButtonText: 'Volver',
+                        reverseButtons: true,
+                        customClass: {
+                            popup: 'rounded-3xl shadow-2xl',
+                            confirmButton: 'rounded-xl font-bold py-3 px-6',
+                            cancelButton: 'rounded-xl font-bold py-3 px-6'
+                        }
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            this.submit();
+                        }
+                    });
+                });
+            });
+
+            // Rechazar
+            document.querySelectorAll('.form-rechazar').forEach(form => {
+                form.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    Swal.fire({
+                        title: '¿Rechazar cotización?',
+                        text: "¿Estás seguro de rechazar esta propuesta? Esta acción no se puede deshacer.",
+                        icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonColor: '#EF4444',
+                        cancelButtonColor: '#6B7280',
+                        confirmButtonText: 'Sí, rechazar',
+                        cancelButtonText: 'Volver',
+                        reverseButtons: true,
+                        customClass: {
+                            popup: 'rounded-3xl shadow-2xl',
+                            confirmButton: 'rounded-xl font-bold py-3 px-6',
+                            cancelButton: 'rounded-xl font-bold py-3 px-6'
+                        }
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            this.submit();
+                        }
+                    });
+                });
+            });
+
+            // Cancelar Oferta Directa
+            document.querySelectorAll('.form-cancelar').forEach(form => {
+                form.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    Swal.fire({
+                        title: '¿Cancelar oferta?',
+                        text: "¿Seguro que deseas cancelar esta oferta directa que enviaste?",
+                        icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonColor: '#EF4444',
+                        cancelButtonColor: '#6B7280',
+                        confirmButtonText: 'Sí, cancelar',
+                        cancelButtonText: 'Volver',
+                        reverseButtons: true,
+                        customClass: {
+                            popup: 'rounded-3xl shadow-2xl',
+                            confirmButton: 'rounded-xl font-bold py-3 px-6',
+                            cancelButton: 'rounded-xl font-bold py-3 px-6'
+                        }
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            this.submit();
+                        }
+                    });
+                });
+            });
+        });
+    </script>
+@endpush
 @endsection
 

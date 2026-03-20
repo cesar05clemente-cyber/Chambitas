@@ -174,7 +174,7 @@ class ClienteController extends Controller
     {
         $request->validate([
             'chambeador_id'   => 'required|exists:usuarios_sistema,id_usuario',
-            'titulo'          => 'required|string|max:200',
+            'titulo'          => 'required|string|max:40',
             'precio'          => 'required|numeric|min:1',
             'fecha_llegada'   => 'required|date_format:Y-m-d H:i',
             'descripcion'     => 'required|string|max:1000',
@@ -185,6 +185,13 @@ class ClienteController extends Controller
 
         DB::beginTransaction();
         try {
+            // 1. Preparar fecha y descripción para la solicitud (Patrón compatible con el listado)
+            app()->setLocale('es');
+            $tz = 'America/Mexico_City';
+            $fechaLlegada = \Carbon\Carbon::parse($request->fecha_llegada, $tz);
+            $fechaFormatSolicitud = $fechaLlegada->format('Y-m-d H:i');
+            $descripcionFull = $request->descripcion . "\n\nFecha requerida: " . $fechaFormatSolicitud;
+
             // 1. Crear la solicitud "privada" o directa
             $user = Auth::user();
             $idCategoria = \DB::table('catalogo_servicios_oficio')->first()->id_categoria ?? 1;
@@ -194,7 +201,7 @@ class ClienteController extends Controller
                 'id_tecnico_usuario'    => $chambeadorId, // Pre-asignado
                 'id_categoria_servicio' => $idCategoria,
                 'titulo_problema'       => $request->titulo,
-                'descripcion_detallada' => $request->descripcion,
+                'descripcion_detallada' => $descripcionFull,
                 'coordenada_latitud'    => $user->coordenada_latitud ?? 19.4326,
                 'coordenada_longitud'   => $user->coordenada_longitud ?? -99.1332,
                 'id_estatus_solicitud'  => 1, // Pendiente
@@ -202,10 +209,7 @@ class ClienteController extends Controller
             ]);
 
             // 2. Crear la propuesta (marcada como enviada por cliente)
-            app()->setLocale('es');
-            $tz = 'America/Mexico_City';
-            $fechaLlegada = \Carbon\Carbon::parse($request->fecha_llegada, $tz);
-            $fechaFormat = $fechaLlegada->translatedFormat('l d \d\e F, h:i A');
+            $fechaFormatMensaje = $fechaLlegada->translatedFormat('l d \d\e F, h:i A');
 
             // Calcular cuánto tardará
             $diff = now($tz)->diff($fechaLlegada);
@@ -219,7 +223,7 @@ class ClienteController extends Controller
                 $tardaraMsg = implode(' y ', $tardaraParts);
             }
 
-            $comentario = $request->descripcion . "\n\nProgramado para: " . $fechaFormat . " (Tardará: " . $tardaraMsg . ")";
+            $comentario = $request->descripcion . "\n\nProgramado para: " . $fechaFormatMensaje . " (Tardará: " . $tardaraMsg . ")";
 
             $propuesta = \App\Modules\ServicesAndProposals\Models\PropuestaCotizacion::create([
                 'id_solicitud'         => $solicitud->id_solicitud,
@@ -238,7 +242,7 @@ class ClienteController extends Controller
                 . "Un cliente está interesado en que realices este trabajo:\n\n"
                 . "📌 *Trabajo:* {$request->titulo}\n"
                 . "💰 *Pago propuesto:* $" . number_format($request->precio, 2) . "\n"
-                . "⏱ *Programado:* {$fechaFormat}\n"
+                . "⏱ *Programado:* {$fechaFormatMensaje}\n"
                 . "⏳ *Tardará:* {$tardaraMsg}\n\n"
                 . "📝 *Mensaje:* {$request->descripcion}\n\n"
                 . "— Puedes aceptar esta oferta directamente o negociar aquí.";

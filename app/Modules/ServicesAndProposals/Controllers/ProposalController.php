@@ -21,21 +21,40 @@ class ProposalController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'solicitud_id'    => 'required|exists:solicitudes_servicio,id_solicitud',
-            'precio'          => 'required|numeric|min:1',
-            'fecha_llegada'   => 'required|date_format:Y-m-d H:i',
-            'descripcion'     => 'required|string|max:1000',
+            'solicitud_id' => 'required|exists:solicitudes_servicio,id_solicitud',
+            'precio' => 'required|numeric|min:1',
+            'fecha_llegada' => 'required|date_format:Y-m-d H:i',
+            'descripcion' => 'required|string|max:1000',
         ]);
 
-        $userId      = Auth::id();
+        $userId = Auth::id();
         $solicitudId = $request->solicitud_id;
 
-        $solicitud = SolicitudServicio::findOrFail($solicitudId);
+        $solicitud = SolicitudServicio::find($solicitudId);
+
+        if (!$solicitud) {
+            return redirect()->route('chambeador.servicios')
+                ->with('error', 'La solicitud de trabajo que buscas ya no existe o fue eliminada.');
+        }
+
+        // Verificar si la solicitud aún está abierta para recibir propuestas
+        // 1: Pendiente, 2: Cotizada (Abiertas)
+        // 3: Aceptada, 4: En Progreso, 5: Finalizada, 6: Cancelada (Cerradas/No disponibles)
+        if ($solicitud->id_estatus_solicitud == 6) {
+            return redirect()->route('chambeador.servicios')
+                ->with('error', 'Esta solicitud de trabajo ha sido cancelada por el cliente.');
+        }
+
+        if (in_array($solicitud->id_estatus_solicitud, [3, 4, 5, 9])) { // Incluimos el 9 por si acaso (Finalizada en otra parte del código)
+            return redirect()->route('chambeador.servicios')
+                ->with('error', 'Este trabajo ya ha sido asignado a otro profesional o ya ha finalizado.');
+        }
+
         $user = Auth::user();
 
         // Evitar postulación si no tiene un oficio válido
         if (empty($user->oficio) || strtolower($user->oficio) === 'otro') {
-            return redirect()->route('chambeador.miperfil.editar')
+            return redirect()->route('chambeador.miperfiledit')
                 ->with('error', 'Debes configurar un oficio válido en tu perfil antes de poder enviar propuestas.');
         }
 
@@ -95,25 +114,28 @@ class ProposalController extends Controller
             $tz = 'America/Mexico_City';
             $fechaLlegada = \Carbon\Carbon::parse($request->fecha_llegada, $tz);
             $fechaFormat = $fechaLlegada->translatedFormat('l d \d\e F, h:i A');
-            
+
             // Calcular cuánto tardará
             $diff = now($tz)->diff($fechaLlegada);
             $tardaraParts = [];
             if ($diff->invert) {
                 $tardaraMsg = "Inmediatamente";
             } else {
-                if ($diff->d > 0) $tardaraParts[] = $diff->d . ($diff->d == 1 ? ' día' : ' días');
-                if ($diff->h > 0) $tardaraParts[] = $diff->h . ($diff->h == 1 ? ' hora' : ' horas');
-                if (empty($tardaraParts)) $tardaraParts[] = $diff->i . ($diff->i == 1 ? ' minuto' : ' minutos');
+                if ($diff->d > 0)
+                    $tardaraParts[] = $diff->d . ($diff->d == 1 ? ' día' : ' días');
+                if ($diff->h > 0)
+                    $tardaraParts[] = $diff->h . ($diff->h == 1 ? ' hora' : ' horas');
+                if (empty($tardaraParts))
+                    $tardaraParts[] = $diff->i . ($diff->i == 1 ? ' minuto' : ' minutos');
                 $tardaraMsg = implode(' y ', $tardaraParts);
             }
 
             $comentario = $request->descripcion . "\n\nLlegada programada: " . $fechaFormat . " (Tardará: " . $tardaraMsg . ")";
 
             $propuesta = PropuestaCotizacion::create([
-                'id_solicitud'         => $solicitudId,
-                'id_tecnico_usuario'   => $userId,
-                'monto_presupuestado'  => $request->precio,
+                'id_solicitud' => $solicitudId,
+                'id_tecnico_usuario' => $userId,
+                'monto_presupuestado' => $request->precio,
                 'comentario_propuesta' => $comentario,
                 'id_estatus_propuesta' => 1, // Pendiente
             ]);
@@ -122,8 +144,8 @@ class ProposalController extends Controller
             $canal = CanalChat::encontrarOCrear($solicitud->id_cliente_usuario, $userId);
 
             // 3. Mensaje automático — distinto si es reenvío (segunda cotización)
-            $esReenvio   = $todasLasPropuestas->count() === 1; // Ya tenía 1 rechazada
-            $tiempo      = $request->tiempo_cantidad . ' ' . $request->tiempo_unidad;
+            $esReenvio = $todasLasPropuestas->count() === 1; // Ya tenía 1 rechazada
+            $tiempo = $request->tiempo_cantidad . ' ' . $request->tiempo_unidad;
 
             if ($esReenvio) {
                 $mensajeAuto = "🔄 *Nueva cotización (2do intento)*\n\n"
@@ -142,11 +164,11 @@ class ProposalController extends Controller
             }
 
             LogMensajeria::create([
-                'id_canal'             => $canal->id_canal,
+                'id_canal' => $canal->id_canal,
                 'id_remitente_usuario' => $userId,
-                'cuerpo_mensaje'       => $mensajeAuto,
-                'timestamp_envio'      => now(),
-                'is_read'              => false,
+                'cuerpo_mensaje' => $mensajeAuto,
+                'timestamp_envio' => now(),
+                'is_read' => false,
             ]);
 
             DB::commit();
@@ -169,9 +191,21 @@ class ProposalController extends Controller
     public function accept($id)
     {
         $propuesta = PropuestaCotizacion::find($id);
-        
+
         if (!$propuesta) {
-            return redirect()->back()->with('error', 'El chambeador canceló la solicitud o la propuesta ya no está disponible.');
+            return redirect()->back()->with('error', 'Esta propuesta ya no está disponible.');
+        }
+
+        $solicitud = $propuesta->solicitud;
+        if (!$solicitud) {
+            return redirect()->back()->with('error', 'La solicitud de trabajo asociada ya no existe.');
+        }
+
+        // Verificar si la solicitud ya está asignada o cancelada
+        // 2, 3, 4: Activa/En proceso/Terminada por tecnico. 5, 9: Finalizada. 6: Cancelada.
+        if (in_array($solicitud->id_estatus_solicitud, [2, 3, 4, 5, 6, 9])) {
+            $motivo = ($solicitud->id_estatus_solicitud == 6) ? 'fue cancelada.' : 'ya tiene un técnico asignado o ha finalizado.';
+            return redirect()->back()->with('error', 'No puedes aceptar esta propuesta porque la solicitud ' . $motivo);
         }
 
         // ✅ Bloquear si es una oferta directa enviada por el cliente (no puede aceptarse a sí mismo)
@@ -180,13 +214,11 @@ class ProposalController extends Controller
         }
 
         if ($propuesta->id_estatus_propuesta == 2) {
-             $canal = CanalChat::where('id_cliente_usuario', $propuesta->solicitud->id_cliente_usuario)
+            $canal = CanalChat::where('id_cliente_usuario', $solicitud->id_cliente_usuario)
                 ->where('id_tecnico_usuario', $propuesta->id_tecnico_usuario)
                 ->first();
             return redirect()->route('cliente.chat.show', $canal->id_canal)->with('info', 'Esta propuesta ya había sido aceptada.');
         }
-
-        $solicitud = $propuesta->solicitud;
 
         // Solo el cliente dueño puede aceptar
         if ($solicitud->id_cliente_usuario !== Auth::id()) {
@@ -206,7 +238,7 @@ class ProposalController extends Controller
 
             // Asignar el técnico a la solicitud
             $solicitud->update([
-                'id_tecnico_usuario'   => $propuesta->id_tecnico_usuario,
+                'id_tecnico_usuario' => $propuesta->id_tecnico_usuario,
                 'id_estatus_solicitud' => 2, // Activa
             ]);
 
@@ -223,13 +255,13 @@ class ProposalController extends Controller
 
             if ($canal) {
                 LogMensajeria::create([
-                    'id_canal'             => $canal->id_canal,
+                    'id_canal' => $canal->id_canal,
                     'id_remitente_usuario' => Auth::id(),
-                    'cuerpo_mensaje'       => "✅ *¡Propuesta aceptada!*\n\nHe aceptado tu cotización de $"
-                                              . number_format($propuesta->monto_presupuestado, 2)
-                                              . ". ¡Podemos coordinar los detalles aquí!",
-                    'timestamp_envio'      => now(),
-                    'is_read'              => false,
+                    'cuerpo_mensaje' => "✅ *¡Propuesta aceptada!*\n\nHe aceptado tu cotización de $"
+                        . number_format($propuesta->monto_presupuestado, 2)
+                        . ". ¡Podemos coordinar los detalles aquí!",
+                    'timestamp_envio' => now(),
+                    'is_read' => false,
                 ]);
             }
 
@@ -296,11 +328,11 @@ class ProposalController extends Controller
             }
 
             LogMensajeria::create([
-                'id_canal'             => $canal->id_canal,
+                'id_canal' => $canal->id_canal,
                 'id_remitente_usuario' => Auth::id(),
-                'cuerpo_mensaje'       => $mensaje,
-                'timestamp_envio'      => now(),
-                'is_read'              => false,
+                'cuerpo_mensaje' => $mensaje,
+                'timestamp_envio' => now(),
+                'is_read' => false,
             ]);
         }
 
@@ -309,16 +341,29 @@ class ProposalController extends Controller
 
     public function acceptByChambeador($id)
     {
-        // ✅ Cambio a find() para evitar error 404 si el cliente ya la canceló
         $propuesta = PropuestaCotizacion::find($id);
 
-        if (!$propuesta || $propuesta->id_estatus_propuesta != 1) {
-            return redirect()->route('chambeador.mis-trabajos')->with('error', 'El cliente canceló la oferta directa.');
+        if (!$propuesta) {
+            return redirect()->route('chambeador.mis-trabajos')
+                ->with('error', 'La oferta directa ya no existe o fue retirada por el cliente.');
+        }
+
+        if ($propuesta->id_estatus_propuesta != 1) {
+            $msg = ($propuesta->id_estatus_propuesta == 2) ? 'Esta oferta ya había sido aceptada.' : 'Esta oferta ya no está disponible (fue rechazada o expiró).';
+            return redirect()->route('chambeador.mis-trabajos')->with('error', $msg);
         }
 
         $solicitud = $propuesta->solicitud;
         if (!$solicitud) {
-            return redirect()->route('chambeador.mis-trabajos')->with('error', 'La solicitud ya no está disponible.');
+            return redirect()->route('chambeador.mis-trabajos')
+                ->with('error', 'La solicitud de trabajo asociada ya no existe.');
+        }
+
+        // Verificar si la solicitud ya fue asignada a alguien más o cancelada
+        if (in_array($solicitud->id_estatus_solicitud, [3, 4, 5, 6, 9])) {
+            $motivo = ($solicitud->id_estatus_solicitud == 6) ? 'ha sido cancelada.' : 'ya fue asignada a otro profesional o ha finalizado.';
+            return redirect()->route('chambeador.mis-trabajos')
+                ->with('error', 'Esta solicitud ' . $motivo);
         }
 
         if ($propuesta->id_tecnico_usuario !== Auth::id()) {
@@ -333,7 +378,7 @@ class ProposalController extends Controller
         try {
             $propuesta->update(['id_estatus_propuesta' => 2]);
             $solicitud->update([
-                'id_tecnico_usuario'   => Auth::id(),
+                'id_tecnico_usuario' => Auth::id(),
                 'id_estatus_solicitud' => 2,
             ]);
 
@@ -350,11 +395,11 @@ class ProposalController extends Controller
 
             if ($canal) {
                 LogMensajeria::create([
-                    'id_canal'             => $canal->id_canal,
+                    'id_canal' => $canal->id_canal,
                     'id_remitente_usuario' => Auth::id(),
-                    'cuerpo_mensaje'       => "✅ *¡He aceptado tu oferta!*\n\nComenzaré a trabajar en tu solicitud pronto. ¡Hablemos por aquí para los detalles!",
-                    'timestamp_envio'      => now(),
-                    'is_read'              => false,
+                    'cuerpo_mensaje' => "✅ *¡He aceptado tu oferta!*\n\nComenzaré a trabajar en tu solicitud pronto. ¡Hablemos por aquí para los detalles!",
+                    'timestamp_envio' => now(),
+                    'is_read' => false,
                 ]);
             }
 
@@ -372,15 +417,26 @@ class ProposalController extends Controller
 
     public function rejectByChambeador($id)
     {
-        $propuesta = PropuestaCotizacion::findOrFail($id);
+        $propuesta = PropuestaCotizacion::find($id);
+
+        if (!$propuesta) {
+            return redirect()->route('chambeador.mis-trabajos')
+                ->with('error', 'La oferta que intentas rechazar ya no existe.');
+        }
+
+        if ($propuesta->id_estatus_propuesta != 1) {
+            return redirect()->route('chambeador.mis-trabajos')
+                ->with('error', 'Esta oferta ya no puede ser rechazada (puede que ya haya sido procesada).');
+        }
+
         $solicitud = $propuesta->solicitud;
 
         if ($propuesta->id_tecnico_usuario !== Auth::id()) {
             abort(403);
         }
 
-        if (!$propuesta->enviado_por_cliente || $propuesta->id_estatus_propuesta != 1) {
-            return redirect()->back()->with('error', 'Esta oferta no puede ser rechazada.');
+        if (!$propuesta->enviado_por_cliente) {
+            return redirect()->back()->with('error', 'Esta acción solo es para ofertas directas del cliente.');
         }
 
         DB::beginTransaction();
@@ -400,11 +456,11 @@ class ProposalController extends Controller
 
             if ($canal) {
                 LogMensajeria::create([
-                    'id_canal'             => $canal->id_canal,
+                    'id_canal' => $canal->id_canal,
                     'id_remitente_usuario' => Auth::id(),
-                    'cuerpo_mensaje'       => "❌ *He rechazado tu oferta*\n\nGracias por considerarme, pero no puedo aceptar este trabajo en este momento.",
-                    'timestamp_envio'      => now(),
-                    'is_read'              => false,
+                    'cuerpo_mensaje' => "❌ *He rechazado tu oferta*\n\nGracias por considerarme, pero no puedo aceptar este trabajo en este momento.",
+                    'timestamp_envio' => now(),
+                    'is_read' => false,
                 ]);
             }
 
@@ -443,7 +499,7 @@ class ProposalController extends Controller
             // ✅ Caso Especial: Si es una oferta directa DEL CLIENTE, cancelar desde aquí equivale a "Rechazar"
             if ($propuesta->enviado_por_cliente) {
                 $propuesta->update(['id_estatus_propuesta' => 3]); // Rechazada
-                
+
                 $solicitud = $propuesta->solicitud;
 
                 // Buscar o crear el canal unificado del par (cliente, técnico)
@@ -451,11 +507,11 @@ class ProposalController extends Controller
 
                 if ($canal) {
                     LogMensajeria::create([
-                        'id_canal'             => $canal->id_canal,
+                        'id_canal' => $canal->id_canal,
                         'id_remitente_usuario' => Auth::id(),
-                        'cuerpo_mensaje'       => "❌ *He rechazado tu oferta*\n\nGracias por considerarme, pero no puedo aceptar este trabajo en este momento (cancelado desde detalles).",
-                        'timestamp_envio'      => now(),
-                        'is_read'              => false,
+                        'cuerpo_mensaje' => "❌ *He rechazado tu oferta*\n\nGracias por considerarme, pero no puedo aceptar este trabajo en este momento (cancelado desde detalles).",
+                        'timestamp_envio' => now(),
+                        'is_read' => false,
                     ]);
                 } else {
                     \Illuminate\Support\Facades\Log::warning('No se pudo encontrar o crear canal para rechazo directo:', [
