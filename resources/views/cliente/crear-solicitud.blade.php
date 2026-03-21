@@ -424,6 +424,37 @@
                         
                         updateCharCount();
 
+                        // --- DOUBLE SUBMISSION PREVENTION ---
+                        form.addEventListener('submit', (e) => {
+                            if (submitBtn.disabled) {
+                                e.preventDefault();
+                                return;
+                            }
+                            
+                            // Check standard HTML5 validity if needed (though browser usually does this)
+                            if (!form.checkValidity()) {
+                                return;
+                            }
+
+                            // Normal submission continues, but we disable button
+                            submitBtn.disabled = true;
+                            submitBtn.classList.add('opacity-50', 'cursor-not-allowed', 'pointer-events-none');
+                            
+                            const submitText = document.getElementById('submit-text');
+                            if (submitText) {
+                                submitText.innerText = 'Procesando...';
+                            }
+                            
+                            const submitIcon = submitBtn.querySelector('i[data-lucide]');
+                            if (submitIcon) {
+                                submitIcon.setAttribute('data-lucide', 'loader-2');
+                                submitIcon.classList.add('animate-spin');
+                                if (window.lucide) {
+                                    window.lucide.createIcons();
+                                }
+                            }
+                        });
+
                         // Inicializar el estado si estamos en modo edición (deshabilitar el botón si los valores iniciales son idénticos)
                         if(isEditMode) {
                             checkFormChanges();

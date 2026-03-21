@@ -100,9 +100,9 @@
 
             <!-- Botones de Acción -->
             <div class="pt-4 space-y-4">
-                <button type="submit"
+                <button type="submit" id="submit-btn"
                     class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-xl shadow-lg shadow-blue-500/30 transition-all transform active:scale-95 text-lg flex justify-center items-center gap-2">
-                    <span>Enviar Oferta Directa</span>
+                    <span id="submit-text">Enviar Oferta Directa</span>
                     <i data-lucide="send" class="w-5 h-5"></i>
                 </button>
             </div>
@@ -157,6 +157,27 @@
                     if (hasError) {
                         e.preventDefault();
                         if (firstErrorField) firstErrorField.focus();
+                    } else {
+                        // --- DOUBLE SUBMISSION PREVENTION ---
+                        const submitBtn = document.getElementById('submit-btn');
+                        const submitText = document.getElementById('submit-text');
+                        
+                        submitBtn.disabled = true;
+                        submitBtn.classList.add('opacity-50', 'cursor-not-allowed', 'pointer-events-none');
+                        
+                        if (submitText) {
+                            submitText.innerText = 'Enviando...';
+                        }
+                        
+                        const submitIcon = submitBtn.querySelector('i[data-lucide]');
+                        if (submitIcon) {
+                            submitIcon.setAttribute('data-lucide', 'loader-2');
+                            submitIcon.classList.add('animate-spin');
+                            if (window.lucide) {
+                                window.lucide.createIcons();
+                            }
+                        }
+                        // Allow the form to submit naturally
                     }
                 });
 
