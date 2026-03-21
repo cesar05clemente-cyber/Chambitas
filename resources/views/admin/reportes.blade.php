@@ -203,10 +203,17 @@
             method: 'POST',
             body: formData,
             headers: {
-                'X-Requested-With': 'XMLHttpRequest'
+                'X-Requested-With': 'XMLHttpRequest',
+                'Accept': 'application/json'
             }
         })
-        .then(r => r.json())
+        .then(async r => {
+            const data = await r.json();
+            if(!r.ok) {
+                throw new Error(data.message || 'Error desconocido del servidor');
+            }
+            return data;
+        })
         .then(data => {
             if(data.success) {
                 Swal.fire({
@@ -218,7 +225,14 @@
                 }).then(() => location.reload());
             }
         })
-        .catch(err => console.error(err));
+        .catch(err => {
+            console.error(err);
+            Swal.fire({
+                icon: 'error',
+                title: 'Error al guardar',
+                text: err.message,
+            });
+        });
     });
 </script>
 @endpush
