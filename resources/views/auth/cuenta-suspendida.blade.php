@@ -79,11 +79,14 @@
     </div>
 </div>
 
+@endsection
+
+@push('scripts')
 <!-- Opcional si metiste validaciones / errores globales con JS -->
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script>
 document.addEventListener('submit', function(e) {
-    if(e.target.action.includes('apelar')) {
+    if(e.target.action && e.target.action.includes('apelacion')) {
         e.preventDefault();
         const form = e.target;
         Swal.fire({
@@ -112,9 +115,8 @@ document.addEventListener('submit', function(e) {
                         Swal.fire('¡Apelación Sometida!', 'En breve los administradores verán esta solicitud en su panel.', 'success')
                         .then(() => location.reload());
                     } else {
-                        Swal.fire('Error', data.message || 'Se produjo un error.', 'error');
-                        btn.disabled = false;
-                        btn.innerHTML = 'Someter Apelación Formal';
+                        Swal.fire('Atención', data.message || 'Se produjo un error.', 'info')
+                        .then(() => location.reload());
                     }
                 })
                 .catch(err => {
@@ -128,4 +130,4 @@ document.addEventListener('submit', function(e) {
     }
 });
 </script>
-@endsection
+@endpush
