@@ -31,7 +31,7 @@ class UserBlockedMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'User Blocked Mail',
+            subject: 'Tu cuenta en Chambitas ha sido suspendida',
         );
     }
 
@@ -41,7 +41,7 @@ class UserBlockedMail extends Mailable
     public function content(): Content
     {
         return new Content(
-            view: 'view.name',
+            view: 'emails.user_blocked',
         );
     }
 

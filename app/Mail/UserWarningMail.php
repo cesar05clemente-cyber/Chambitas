@@ -33,7 +33,7 @@ class UserWarningMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'User Warning Mail',
+            subject: 'Aviso Importante sobre tu cuenta en Chambitas',
         );
     }
 
@@ -43,7 +43,7 @@ class UserWarningMail extends Mailable
     public function content(): Content
     {
         return new Content(
-            view: 'view.name',
+            view: 'emails.user_warning',
         );
     }
 

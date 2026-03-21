@@ -29,7 +29,7 @@ class UserUnblockedMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'User Unblocked Mail',
+            subject: 'Buenas noticias: Tu cuenta en Chambitas ha sido restaurada',
         );
     }
 
@@ -39,7 +39,7 @@ class UserUnblockedMail extends Mailable
     public function content(): Content
     {
         return new Content(
-            view: 'view.name',
+            view: 'emails.user_unblocked',
         );
     }
 
