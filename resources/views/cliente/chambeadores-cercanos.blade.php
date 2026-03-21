@@ -69,6 +69,61 @@
                 </p>
 
                 <div class="space-y-8">
+                    @php
+                        $tradeColorMap = [
+                            'Plomeria'     => ['text' => '#0369a1', 'bg' => '#f0f9ff', 'border' => '#bae6fd'],
+                            'Electricidad' => ['text' => '#b45309', 'bg' => '#fffbeb', 'border' => '#fef3c7'],
+                            'Carpinteria'  => ['text' => '#92400e', 'bg' => '#fffaf0', 'border' => '#ffedd5'],
+                            'Albañileria'  => ['text' => '#374151', 'bg' => '#f9fafb', 'border' => '#f3f4f6'],
+                            'Pintura'      => ['text' => '#6d28d9', 'bg' => '#f5f3ff', 'border' => '#ddd6fe'],
+                            'Jardineria'   => ['text' => '#15803d', 'bg' => '#f0fdf4', 'border' => '#dcfce7'],
+                            'Limpieza'     => ['text' => '#be185d', 'bg' => '#fdf2f8', 'border' => '#fce7f3'],
+                            'Mecanica'     => ['text' => '#c2410c', 'bg' => '#fff7ed', 'border' => '#ffedd5'],
+                            'Tecnologia'   => ['text' => '#0f766e', 'bg' => '#f0fdfa', 'border' => '#ccfbf1'],
+                            'Herreria'     => ['text' => '#334155', 'bg' => '#f8fafc', 'border' => '#f1f5f9'],
+                            'Cerrajeria'   => ['text' => '#a16207', 'bg' => '#fefce8', 'border' => '#fef9c3'],
+                        ];
+                    @endphp
+
+                    <!-- Oficios -->
+                    @if($chambeador->categorias->count() > 0)
+                        <section>
+                            <h2 class="text-gray-600 font-bold text-lg mb-1">Oficios Disponibles</h2>
+                            <p class="text-[10px] text-orange-500 font-bold mb-4 italic uppercase tracking-wider">
+                                Presiona el oficio para ver a detalle las calificaciones
+                            </p>
+                            <div class="flex flex-wrap gap-2 mb-6">
+                                @foreach($chambeador->categorias->take(6) as $cat)
+                                    @php 
+                                        $colors = $tradeColorMap[$cat->nombre_servicio] ?? ['text' => '#4b5563', 'bg' => '#f3f4f6', 'border' => '#e5e7eb'];
+                                    @endphp
+                                    <button 
+                                        onclick="Swal.fire({
+                                            title: 'Reseñas',
+                                            text: 'FUNCIONALIDAD DE RESEÑA EN DESARROLLO',
+                                            icon: 'info',
+                                            confirmButtonText: 'Entendido',
+                                            confirmButtonColor: '#E69E2E',
+                                            customClass: {
+                                                popup: 'rounded-3xl shadow-xl border-t-4 border-[#E69E2E]'
+                                            }
+                                        })"
+                                        class="px-5 py-2.5 rounded-2xl text-sm font-bold border transition-all hover:scale-105 active:scale-95 shadow-sm flex flex-col items-center gap-0.5"
+                                        style="color: {{ $colors['text'] }}; background-color: {{ $colors['bg'] }}; border-color: {{ $colors['border'] }};"
+                                    >
+                                        <span>{{ $cat->nombre_servicio }}</span>
+                                        
+                                        {{-- ⭐️ SIMULACIÓN DE CALIFICACIÓN: Puedes reemplazar el '4.9' por una variable real como $cat->avg_rating --}}
+                                        <div class="flex items-center gap-1 opacity-70">
+                                            <i data-lucide="star" class="w-3 h-3 fill-current"></i>
+                                            <span class="text-[10px] font-black">4.9</span>
+                                        </div>
+                                    </button>
+                                @endforeach
+                            </div>
+                        </section>
+                    @endif
+
                     <!-- Descripción -->
                     <section>
                         <h2 class="text-gray-600 font-bold text-lg mb-2">Descripción Profesional</h2>
