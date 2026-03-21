@@ -88,9 +88,13 @@
                     </svg>
                 </a>
 
-                <div class="flex items-center gap-3">
-                    <div
-                        class="w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center text-white font-bold text-lg shadow-sm overflow-hidden border border-gray-100">
+                @php
+                    $perfilRoute = $esChambeador 
+                        ? route('chambeador.cliente.perfil', $otroUsuario->id_usuario) 
+                        : route('cliente.chambeador-perfil', $otroUsuario->id_usuario);
+                @endphp
+                <a href="{{ $perfilRoute }}" class="flex items-center gap-3 hover:opacity-80 transition-opacity">
+                    <div class="w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center text-white font-bold text-lg shadow-sm overflow-hidden border-2 border-white ring-2 ring-blue-100">
                         @if($otroUsuario && $otroUsuario->avatar)
                             <img src="{{ $otroUsuario->avatar }}" alt="Avatar" class="w-full h-full object-cover">
                         @else
@@ -102,12 +106,15 @@
                             {{ $otroUsuario->nombre_completo ?? 'Usuario' }}
                         </h2>
                         <div class="flex items-center gap-2">
-                            <span class="text-[10px] text-green-600 font-semibold uppercase tracking-wider">En línea</span>
-                            <span class="text-gray-300">|</span>
-                            <span class="text-[10px] text-gray-500 font-medium">{{ $otroUsuario->email ?? '' }}</span>
+                             <span class="text-[10px] text-green-600 font-semibold uppercase tracking-wider flex items-center gap-1">
+                                <span class="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse"></span>
+                                En línea
+                             </span>
+                             <span class="text-gray-300">|</span>
+                             <span class="text-[10px] text-gray-500 font-medium">{{ $otroUsuario->email ?? '' }}</span>
                         </div>
                     </div>
-                </div>
+                </a>
             </div>
             <div class="flex flex-col items-end">
                 @if(!$esChambeador && $otroUsuario?->oficio)
@@ -301,26 +308,18 @@
                     @if($soloDenunciar)
                         {{-- Opción: Denunciar (Solo esta opción aparece en estados finales o iniciales) --}}
                         <li>
-                            <button onclick="alert('Funcionalidad de denuncia en desarrollo')"
+                            <button onclick="openReportChatModal({{ $otroUsuario->id_usuario ?? 0 }}, '{{ addslashes($otroUsuario->nombre_completo ?? 'Usuario') }}')" 
                                 class="w-full flex items-center justify-between px-4 py-4 hover:bg-red-50 rounded-xl transition text-left group">
                                 <div class="flex items-center gap-3">
-                                    <div
-                                        class="w-9 h-9 bg-red-100 rounded-xl flex items-center justify-center group-hover:bg-red-200 transition">
-                                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-red-600" fill="none"
-                                            viewBox="0 0 24 24" stroke="currentColor">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                                        </svg>
+                                    <div class="w-9 h-9 bg-red-100 rounded-xl flex items-center justify-center">
+                                        <i data-lucide="flag" class="w-5 h-5 text-red-600"></i>
                                     </div>
                                     <div>
-                                        <p class="text-sm font-bold text-red-600">Denunciar</p>
-                                        <p class="text-xs text-red-400">Reportar comportamiento inapropiado</p>
+                                        <p class="text-sm font-bold text-red-600">Reportar Usuario</p>
+                                        <p class="text-xs text-gray-500">Denunciar comportamiento inapropiado</p>
                                     </div>
                                 </div>
-                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-red-300" fill="none" viewBox="0 0 24 24"
-                                    stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-                                </svg>
+                                <i data-lucide="chevron-right" class="w-4 h-4 text-gray-300"></i>
                             </button>
                         </li>
                     @else
@@ -383,26 +382,19 @@
                     @if($soloDenunciar)
                         {{-- Opción: Denunciar (Solo esta opción aparece en estados finales o iniciales) --}}
                         <li>
-                            <button onclick="alert('Funcionalidad de denuncia en desarrollo')"
+                            <button onclick="openReportChatModal({{ $otroUsuario->id_usuario ?? 0 }}, '{{ addslashes($otroUsuario->nombre_completo ?? 'Usuario') }}')" 
                                 class="w-full flex items-center justify-between px-4 py-4 hover:bg-red-50 rounded-xl transition text-left group">
                                 <div class="flex items-center gap-3">
-                                    <div
-                                        class="w-9 h-9 bg-red-100 rounded-xl flex items-center justify-center group-hover:bg-red-200 transition">
-                                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-red-600" fill="none"
-                                            viewBox="0 0 24 24" stroke="currentColor">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                                        </svg>
+                                    <div class="w-9 h-9 bg-red-100 rounded-xl flex items-center justify-center">
+                                        <i data-lucide="flag" class="w-5 h-5 text-red-600"></i>
                                     </div>
                                     <div>
-                                        <p class="text-sm font-bold text-red-600">Denunciar</p>
-                                        <p class="text-xs text-red-400">Reportar comportamiento inapropiado</p>
+                                        <p class="text-sm font-bold text-red-600">Reportar Usuario</p>
+                                        <p class="text-xs text-gray-500">Denunciar comportamiento inapropiado</p>
                                     </div>
                                 </div>
-                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-red-300" fill="none" viewBox="0 0 24 24"
-                                    stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-                                </svg>
+                                <i data-lucide="chevron-right" class="w-4 h-4 text-gray-300"></i>
+                            </button>
                             </button>
                         </li>
                         {{-- Opción: Hacer una propuesta directa --}}
@@ -993,4 +985,105 @@
             fetchNewMessages();
         </script>
     @endpush
+    {{-- ===== MODAL DENUNCIAR (desde el chat) ===== --}}
+    <div id="reportChatModal" class="hidden fixed inset-0 bg-gray-900 bg-opacity-60 z-[200] flex items-center justify-center p-4 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md border-t-4 border-red-500 overflow-hidden">
+            <div class="px-6 pt-5 pb-4">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-bold text-gray-900 flex items-center gap-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                        Denunciar a <span id="chatReportNombre" class="text-gray-500 ml-1 font-normal"></span>
+                    </h3>
+                    <button onclick="closeReportChatModal()" class="text-gray-400 hover:text-gray-600 transition">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+                <p class="text-sm text-gray-500 mb-4">Tu reporte es confidencial. Nuestro equipo lo revisará en las próximas 48 horas.</p>
+                <input type="hidden" id="chatReportUserId">
+                <div class="mb-4">
+                    <label class="block text-sm font-semibold text-gray-700 mb-1.5">Motivo *</label>
+                    <select id="chatReportCategoria" class="w-full border border-gray-300 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-red-400 focus:outline-none">
+                        <option value="">Selecciona un motivo...</option>
+                        @if($esChambeador)
+                        <option>Cliente no pagó</option>
+                        <option>Comportamiento grosero o abusivo</option>
+                        <option>Cancelación injustificada</option>
+                        <option>Solicitud fraudulenta</option>
+                        @else
+                        <option>Fraude</option>
+                        <option>Identidad Falsa</option>
+                        <option>Servicios de Mala Calidad</option>
+                        <option>Comportamiento Inapropiado</option>
+                        @endif
+                        <option>Acoso</option>
+                        <option>Otro</option>
+                    </select>
+                </div>
+                <div class="mb-5">
+                    <label class="block text-sm font-semibold text-gray-700 mb-1.5">Descripción <span class="text-gray-400 font-normal">(opcional)</span></label>
+                    <textarea id="chatReportDescripcion" rows="3" maxlength="500" placeholder="Cuéntanos qué pasó..."
+                        class="w-full border border-gray-300 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-red-400 focus:outline-none resize-none"></textarea>
+                </div>
+                <div id="chatReportError" class="hidden bg-red-50 border border-red-200 text-red-700 text-sm px-4 py-2.5 rounded-lg mb-4"></div>
+                <div id="chatReportSuccess" class="hidden bg-green-50 border border-green-200 text-green-700 text-sm px-4 py-2.5 rounded-lg mb-4"></div>
+                <div class="flex gap-3">
+                    <button onclick="closeReportChatModal()" class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold py-2.5 rounded-xl text-sm transition">Cancelar</button>
+                    <button id="chatReportSubmitBtn" onclick="submitReportChat()" class="flex-1 bg-red-500 hover:bg-red-600 text-white font-semibold py-2.5 rounded-xl text-sm transition">Enviar Reporte</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    function openReportChatModal(userId, userName) {
+        document.getElementById('chatReportUserId').value = userId;
+        document.getElementById('chatReportNombre').textContent = userName;
+        document.getElementById('chatReportCategoria').value = '';
+        document.getElementById('chatReportDescripcion').value = '';
+        document.getElementById('chatReportError').classList.add('hidden');
+        document.getElementById('chatReportSuccess').classList.add('hidden');
+        document.getElementById('reportChatModal').classList.remove('hidden');
+        closeHamburgerMenu();
+    }
+    function closeReportChatModal() {
+        document.getElementById('reportChatModal').classList.add('hidden');
+    }
+    function submitReportChat() {
+        const userId    = document.getElementById('chatReportUserId').value;
+        const categoria = document.getElementById('chatReportCategoria').value;
+        const desc      = document.getElementById('chatReportDescripcion').value;
+        const errBox    = document.getElementById('chatReportError');
+        const okBox     = document.getElementById('chatReportSuccess');
+        const btn       = document.getElementById('chatReportSubmitBtn');
+        errBox.classList.add('hidden'); okBox.classList.add('hidden');
+        if (!categoria) {
+            errBox.textContent = 'Por favor selecciona el motivo.';
+            errBox.classList.remove('hidden');
+            return;
+        }
+        btn.disabled = true; btn.textContent = 'Enviando...';
+        fetch('{{ route("usuario.reportar") }}', {
+            method: 'POST',
+            headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}', 'Accept': 'application/json', 'Content-Type': 'application/json' },
+            body: JSON.stringify({ 
+                id_reportado: userId, 
+                categoria, 
+                descripcion: desc,
+                id_solicitud: '{{ $solicitudActual->id_solicitud ?? "" }}'
+            })
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) {
+                okBox.textContent = data.message;
+                okBox.classList.remove('hidden');
+                setTimeout(closeReportChatModal, 2500);
+            } else {
+                errBox.textContent = data.message || 'Ocurrió un error.';
+                errBox.classList.remove('hidden');
+            }
+        })
+        .finally(() => { btn.disabled = false; btn.textContent = 'Enviar Reporte'; });
+    }
+    </script>
 @endsection

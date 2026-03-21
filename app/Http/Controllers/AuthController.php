@@ -183,9 +183,8 @@ class AuthController extends Controller
 
             if ($user) {
                 if ($user->is_blocked) {
-                    $motivo = $user->motivo_bloqueo;
-                    $motivoTexto = $motivo ? " Motivo: $motivo." : "";
-                    return redirect()->route($routeArgs)->withInput()->withErrors(['email' => "Tu cuenta ha sido bloqueada.$motivoTexto Por favor, contacta a soporte para más información."]);
+                    session(['blocked_user_id' => $user->id_usuario]);
+                    return redirect()->route('cuenta.suspendida');
                 }
 
                 // 2. Buscamos su contraseña en la tabla relacional
@@ -477,10 +476,8 @@ class AuthController extends Controller
 
             if ($user) {
                 if ($user->is_blocked) {
-                    $motivo = $user->motivo_bloqueo;
-                    $motivoTexto = $motivo ? " Motivo: $motivo." : "";
-                    $route = ($intentRole === 'chambeador') ? 'login.chambeador' : 'login.cliente';
-                    return redirect()->route($route)->withErrors(['email' => "Tu cuenta ha sido bloqueada.$motivoTexto Por favor, contacta a soporte para más información."]);
+                    session(['blocked_user_id' => $user->id_usuario]);
+                    return redirect()->route('cuenta.suspendida');
                 }
 
                 if (!$user->google_id) {

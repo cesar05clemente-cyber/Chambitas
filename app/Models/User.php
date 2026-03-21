@@ -142,4 +142,24 @@ class User extends Authenticatable implements MustVerifyEmail // ✅ MODIFICADO
                     ->orWhere('id_tecnico_usuario', $this->id_usuario);
             })->count();
     }
+
+    public function bloqueos()
+    {
+        return $this->hasMany(\App\Models\LogBloqueoUsuario::class, 'id_usuario', 'id_usuario');
+    }
+
+    public function latestBloqueo()
+    {
+        return $this->hasOne(\App\Models\LogBloqueoUsuario::class, 'id_usuario', 'id_usuario')->latestOfMany('created_at');
+    }
+
+    public function advertencias()
+    {
+        return $this->hasMany(\App\Models\LogAdvertenciaUsuario::class, 'id_usuario', 'id_usuario');
+    }
+
+    public function strikesCount()
+    {
+        return $this->advertencias()->count();
+    }
 }

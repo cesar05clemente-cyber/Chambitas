@@ -48,8 +48,8 @@
 
                             <div class="space-y-2">
                                 <div class="flex items-center gap-2 text-xs text-gray-600">
-                                    <i data-lucide="user" class="w-3.5 h-3.5"></i>
-                                    <span>Cliente: <strong>{{ $trabajo->cliente->nombre_completo }}</strong></span>
+                                    <i data-lucide="user" class="w-3.5 h-3.5 text-blue-500"></i>
+                                    <span>Cliente: <a href="{{ route('chambeador.cliente.perfil', $trabajo->cliente->id_usuario) }}" class="font-bold text-gray-900 hover:text-blue-600 transition-colors">{{ $trabajo->cliente->nombre_completo }}</a></span>
                                 </div>
                                 <div class="flex items-center gap-2 text-xs text-gray-600">
                                     <i data-lucide="tag" class="w-3.5 h-3.5"></i>
@@ -58,9 +58,14 @@
                             </div>
                         </div>
 
-                        <div class="p-4 bg-gray-50 border-t border-gray-100">
+                        <div class="p-4 bg-gray-50 border-t border-gray-100 flex flex-col gap-2">
                             @if(isset($trabajo->canal_unificado))
                                 <a href="{{ route('chambeador.chat.show', ['idCanal' => $trabajo->canal_unificado->id_canal, 'from' => 'mis-trabajos', 'scroll_to_sid' => $trabajo->id_solicitud]) }}" 
+                                   class="block w-full bg-blue-600 hover:bg-blue-700 text-white text-center py-2 rounded-xl text-xs font-bold transition">
+                                    Ir al Chat / Gestionar
+                                </a>
+                            @elseif(isset($canal))
+                                <a href="{{ route('chambeador.chat.show', $canal->id_canal) }}" 
                                    class="block w-full bg-blue-600 hover:bg-blue-700 text-white text-center py-2 rounded-xl text-xs font-bold transition">
                                     Ir al Chat / Gestionar
                                 </a>
@@ -68,6 +73,21 @@
                                 <button class="w-full bg-gray-300 text-white py-2 rounded-xl text-xs font-bold cursor-not-allowed" disabled>
                                     Chat no disponible
                                 </button>
+                            @endif
+                                   class="block w-full bg-blue-600 hover:bg-blue-700 text-white text-center py-2 rounded-xl text-xs font-bold transition">
+                                    Ir al Chat / Gestionar
+                                </a>
+                            @else
+                                <button class="w-full bg-gray-300 text-white py-2 rounded-xl text-xs font-bold cursor-not-allowed" disabled>
+                                    Chat no disponible
+                                </button>
+                            @endif
+                            @if($trabajo->cliente)
+                            <button onclick="openReportClienteModal({{ $trabajo->cliente->id_usuario }}, '{{ addslashes($trabajo->cliente->nombre_completo) }}')"
+                                class="w-full flex items-center justify-center gap-1.5 text-xs text-gray-400 hover:text-red-500 py-1 transition-colors">
+                                <i data-lucide="flag" class="w-3.5 h-3.5"></i>
+                                Reportar cliente
+                            </button>
                             @endif
                         </div>
                     </div>
@@ -112,8 +132,8 @@
 
                             <div class="space-y-2">
                                 <div class="flex items-center gap-2 text-xs text-gray-600">
-                                    <i data-lucide="user" class="w-3.5 h-3.5"></i>
-                                    <span>Cliente: <strong>{{ $propuesta->solicitud->cliente->nombre_completo ?? 'Desconocido' }}</strong></span>
+                                    <i data-lucide="user" class="w-3.5 h-3.5 text-blue-500"></i>
+                                    <span>Cliente: <a href="{{ isset($propuesta->solicitud->cliente) ? route('chambeador.cliente.perfil', $propuesta->solicitud->cliente->id_usuario) : '#' }}" class="font-bold text-gray-900 hover:text-blue-600 transition-colors">{{ $propuesta->solicitud->cliente->nombre_completo ?? 'Desconocido' }}</a></span>
                                 </div>
                                 <div class="flex items-center gap-2 text-xs text-gray-600">
                                     <i data-lucide="tag" class="w-3.5 h-3.5"></i>
@@ -179,7 +199,12 @@
                                             <p class="text-[10px] text-gray-500">{{ $item->categoria->nombre_servicio ?? 'General' }}</p>
                                         </td>
                                         <td class="px-6 py-4">
-                                            <span class="text-gray-700 font-medium">{{ $item->cliente->nombre_completo }}</span>
+                                            <a href="{{ route('chambeador.cliente.perfil', $item->cliente->id_usuario) }}" class="text-gray-900 font-bold hover:text-blue-600 flex items-center gap-2">
+                                                <div class="w-6 h-6 rounded-full bg-blue-100 flex items-center justify-center text-[10px] text-blue-600 font-black">
+                                                    {{ strtoupper(substr($item->cliente->nombre_completo, 0, 1)) }}
+                                                </div>
+                                                {{ $item->cliente->nombre_completo }}
+                                            </a>
                                         </td>
                                         <td class="px-6 py-4 text-center">
                                             <span class="status-badge-{{ $item->id_estatus_solicitud }} px-2.5 py-1 rounded-full text-[9px] font-black uppercase">
@@ -187,14 +212,34 @@
                                             </span>
                                         </td>
                                         <td class="px-6 py-4 text-right">
+                                            <div class="flex flex-col items-end gap-1.5">
                                             @if(isset($item->canal_unificado))
                                                 <a href="{{ route('chambeador.chat.show', ['idCanal' => $item->canal_unificado->id_canal, 'from' => 'mis-trabajos', 'scroll_to_sid' => $item->id_solicitud]) }}" 
+                                                   class="text-blue-600 hover:text-blue-800 font-bold text-xs inline-flex items-center gap-1">
+                                                    Ver Chat <i data-lucide="chevron-right" class="w-3 h-3"></i>
+                                                </a>
+                                            @elseif(isset($item->canal))
+                                                <a href="{{ route('chambeador.chat.show', $item->canal->id_canal) }}" 
                                                    class="text-blue-600 hover:text-blue-800 font-bold text-xs inline-flex items-center gap-1">
                                                     Ver Chat <i data-lucide="chevron-right" class="w-3 h-3"></i>
                                                 </a>
                                             @else
                                                 <span class="text-gray-300 text-xs">Sin chat</span>
                                             @endif
+                                                   class="text-blue-600 hover:text-blue-800 font-bold text-xs inline-flex items-center gap-1">
+                                                    Ver Chat <i data-lucide="chevron-right" class="w-3 h-3"></i>
+                                                </a>
+                                            @else
+                                                <span class="text-gray-300 text-xs">Sin chat</span>
+                                            @endif
+                                            @if($item->cliente)
+                                            <button onclick="openReportClienteModal({{ $item->cliente->id_usuario }}, '{{ addslashes($item->cliente->nombre_completo) }}')"
+                                                class="text-[10px] text-gray-400 hover:text-red-500 font-bold inline-flex items-center gap-1 transition-colors">
+                                                <i data-lucide="flag" class="w-3 h-3"></i>
+                                                Reportar mal comportamiento
+                                            </button>
+                                            @endif
+                                            </div>
                                         </td>
                                     </tr>
                                 @else
@@ -209,7 +254,16 @@
                                             <p class="text-[10px] text-gray-500">{{ $item->solicitud->categoria->nombre_servicio ?? 'General' }}</p>
                                         </td>
                                         <td class="px-6 py-4">
-                                            <span class="text-gray-700 font-medium opacity-75">{{ $item->solicitud->cliente->nombre_completo ?? 'Desconocido' }}</span>
+                                            @if(isset($item->solicitud->cliente))
+                                                <a href="{{ route('chambeador.cliente.perfil', $item->solicitud->cliente->id_usuario) }}" class="text-gray-900 font-bold hover:text-blue-600 flex items-center gap-2 opacity-75">
+                                                    <div class="w-6 h-6 rounded-full bg-blue-100 flex items-center justify-center text-[10px] text-blue-600 font-black">
+                                                        {{ strtoupper(substr($item->solicitud->cliente->nombre_completo, 0, 1)) }}
+                                                    </div>
+                                                    {{ $item->solicitud->cliente->nombre_completo }}
+                                                </a>
+                                            @else
+                                                <span class="text-gray-400 font-medium opacity-75 italic">Desconocido</span>
+                                            @endif
                                         </td>
                                         <td class="px-6 py-4 text-center">
                                             <span class="bg-red-100 text-red-700 px-2.5 py-1 rounded-full text-[9px] font-black uppercase">
@@ -217,14 +271,34 @@
                                             </span>
                                         </td>
                                         <td class="px-6 py-4 text-right">
+                                            <div class="flex flex-col items-end gap-1.5">
                                             @if(isset($item->canal_unificado))
                                                 <a href="{{ route('chambeador.chat.show', ['idCanal' => $item->canal_unificado->id_canal, 'from' => 'mis-trabajos', 'scroll_to_sid' => $item->id_solicitud]) }}" 
+                                                   class="text-blue-600 hover:text-blue-800 font-bold text-xs inline-flex items-center gap-1">
+                                                    Ver Chat <i data-lucide="chevron-right" class="w-3 h-3"></i>
+                                                </a>
+                                            @elseif(isset($canalRechazada))
+                                                <a href="{{ route('chambeador.chat.show', $canalRechazada->id_canal) }}" 
                                                    class="text-blue-600 hover:text-blue-800 font-bold text-xs inline-flex items-center gap-1">
                                                     Ver Chat <i data-lucide="chevron-right" class="w-3 h-3"></i>
                                                 </a>
                                             @else
                                                 <span class="text-gray-300 text-xs">Sin chat</span>
                                             @endif
+                                                   class="text-blue-600 hover:text-blue-800 font-bold text-xs inline-flex items-center gap-1">
+                                                    Ver Chat <i data-lucide="chevron-right" class="w-3 h-3"></i>
+                                                </a>
+                                            @else
+                                                <span class="text-gray-300 text-xs">Sin chat</span>
+                                            @endif
+                                            @if($item->solicitud && $item->solicitud->cliente)
+                                            <button onclick="openReportClienteModal({{ $item->solicitud->cliente->id_usuario }}, '{{ addslashes($item->solicitud->cliente->nombre_completo) }}')"
+                                                class="text-[10px] text-gray-400 hover:text-red-500 font-bold inline-flex items-center gap-1 transition-colors">
+                                                <i data-lucide="flag" class="w-3 h-3"></i>
+                                                Reportar
+                                            </button>
+                                            @endif
+                                            </div>
                                         </td>
                                     </tr>
                                 @endif
@@ -237,6 +311,96 @@
     </section>
 
 </div>
+
+{{-- ===== MODAL REPORTAR CLIENTE ===== --}}
+<div id="reportClienteModal" class="hidden fixed inset-0 bg-gray-900 bg-opacity-50 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md border-t-4 border-red-500 overflow-hidden">
+        <div class="px-6 pt-5 pb-4">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-bold text-gray-900 flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9"/></svg>
+                    Reportar a <span id="rcNombre" class="text-gray-500 ml-1 font-normal"></span>
+                </h3>
+                <button onclick="closeReportClienteModal()" class="text-gray-400 hover:text-gray-600 transition">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <p class="text-sm text-gray-500 mb-4">Tu reporte es confidencial. Nuestro equipo lo revisará en las próximas 48 horas.</p>
+            <input type="hidden" id="rcUserId">
+            <div class="mb-4">
+                <label class="block text-sm font-semibold text-gray-700 mb-1.5">Motivo del reporte *</label>
+                <select id="rcCategoria" class="w-full border border-gray-300 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-red-400 focus:outline-none">
+                    <option value="">Selecciona un motivo...</option>
+                    <option>Cliente no pagó</option>
+                    <option>Comportamiento grosero o abusivo</option>
+                    <option>Cancelación injustificada</option>
+                    <option>Solicitud fraudulenta</option>
+                    <option>Acoso</option>
+                    <option>Otro</option>
+                </select>
+            </div>
+            <div class="mb-5">
+                <label class="block text-sm font-semibold text-gray-700 mb-1.5">Descripción adicional <span class="text-gray-400 font-normal">(opcional)</span></label>
+                <textarea id="rcDescripcion" rows="3" maxlength="500" placeholder="Cuéntanos qué pasó con más detalle..."
+                    class="w-full border border-gray-300 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-red-400 focus:outline-none resize-none"></textarea>
+            </div>
+            <div id="rcError" class="hidden bg-red-50 border border-red-200 text-red-700 text-sm px-4 py-2.5 rounded-lg mb-4"></div>
+            <div id="rcSuccess" class="hidden bg-green-50 border border-green-200 text-green-700 text-sm px-4 py-2.5 rounded-lg mb-4"></div>
+            <div class="flex gap-3">
+                <button onclick="closeReportClienteModal()" class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold py-2.5 rounded-xl text-sm transition">Cancelar</button>
+                <button id="rcSubmitBtn" onclick="submitReporteCliente()" class="flex-1 bg-red-500 hover:bg-red-600 text-white font-semibold py-2.5 rounded-xl text-sm transition">Enviar Reporte</button>
+            </div>
+        </div>
+    </div>
+</div>
 @endsection
 
-
+@push('scripts')
+<script>
+function openReportClienteModal(userId, userName) {
+    document.getElementById('rcUserId').value = userId;
+    document.getElementById('rcNombre').textContent = userName;
+    document.getElementById('rcCategoria').value = '';
+    document.getElementById('rcDescripcion').value = '';
+    document.getElementById('rcError').classList.add('hidden');
+    document.getElementById('rcSuccess').classList.add('hidden');
+    document.getElementById('reportClienteModal').classList.remove('hidden');
+}
+function closeReportClienteModal() {
+    document.getElementById('reportClienteModal').classList.add('hidden');
+}
+function submitReporteCliente() {
+    const userId    = document.getElementById('rcUserId').value;
+    const categoria = document.getElementById('rcCategoria').value;
+    const desc      = document.getElementById('rcDescripcion').value;
+    const errBox    = document.getElementById('rcError');
+    const okBox     = document.getElementById('rcSuccess');
+    const btn       = document.getElementById('rcSubmitBtn');
+    errBox.classList.add('hidden');
+    okBox.classList.add('hidden');
+    if (!categoria) {
+        errBox.textContent = 'Por favor selecciona el motivo del reporte.';
+        errBox.classList.remove('hidden');
+        return;
+    }
+    btn.disabled = true; btn.textContent = 'Enviando...';
+    fetch('{{ route("usuario.reportar") }}', {
+        method: 'POST',
+        headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}', 'Accept': 'application/json', 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id_reportado: userId, categoria, descripcion: desc })
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) {
+            okBox.textContent = data.message;
+            okBox.classList.remove('hidden');
+            setTimeout(closeReportClienteModal, 2500);
+        } else {
+            errBox.textContent = data.message || 'Ocurrió un error.';
+            errBox.classList.remove('hidden');
+        }
+    })
+    .finally(() => { btn.disabled = false; btn.textContent = 'Enviar Reporte'; });
+}
+</script>
+@endpush

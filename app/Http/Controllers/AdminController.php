@@ -68,11 +68,36 @@ class AdminController extends Controller
         }
 
         // Alternar el estado de bloqueo
-        $user->is_blocked = !$user->is_blocked;
-        if ($user->is_blocked) {
+        $isBlockingNow = !$user->is_blocked;
+        $user->is_blocked = $isBlockingNow;
+        
+        if ($isBlockingNow) {
             $user->motivo_bloqueo = $request->input('motivo');
+
+            // Registrar en el Log avanzado de bloqueos
+            $logBloqueo = \App\Models\LogBloqueoUsuario::create([
+                'id_usuario' => $user->id_usuario,
+                'id_admin' => \Illuminate\Support\Facades\Auth::id(),
+                'categoria_bloqueo' => $request->input('categoria', 'Otro'),
+                'motivo_detallado' => $request->input('motivo', 'Sin motivo especificado'),
+                'estado_apelacion' => 'ninguna'
+            ]);
+
+            // Enviar email al usuario
+            try {
+                \Illuminate\Support\Facades\Mail::to($user->email)->send(new \App\Mail\UserBlockedMail($user, $logBloqueo));
+            } catch (\Exception $e) {
+                \Illuminate\Support\Facades\Log::error('No se pudo enviar notificacion de bloqueo: ' . $e->getMessage());
+            }
         } else {
             $user->motivo_bloqueo = null;
+            
+            // Enviar correo de Desbloqueo
+            try {
+                \Illuminate\Support\Facades\Mail::to($user->email)->send(new \App\Mail\UserUnblockedMail($user));
+            } catch (\Exception $e) {
+                \Illuminate\Support\Facades\Log::error('No se pudo enviar notificacion de desbloqueo: ' . $e->getMessage());
+            }
         }
 
         $user->save();
@@ -85,6 +110,69 @@ class AdminController extends Controller
             'message' => "Usuario $action correctamente."
         ]);
     }
+
+    public function sendUserWarning(Request $request, $id)
+    {
+        $user = \App\Models\User::find($id);
+
+        if (!$user) {
+            return response()->json(['success' => false, 'message' => 'Usuario no encontrado.'], 404);
+        }
+
+        // Registrar la advertencia
+        $advertencia = \App\Models\LogAdvertenciaUsuario::create([
+            'id_usuario'            => $user->id_usuario,
+            'id_admin'              => \Illuminate\Support\Facades\Auth::id(),
+            'categoria_advertencia' => $request->input('categoria', 'Otro'),
+            'motivo_detallado'      => $request->input('motivo', 'Sin motivo especificado'),
+        ]);
+
+        // Contar total de strikes del usuario
+        $strikesCount = $user->advertencias()->count();
+
+        // ✅ Auto-bloqueo al llegar a 3 strikes
+        if ($strikesCount >= 3) {
+            $user->is_blocked = true;
+            $user->motivo_bloqueo = 'Cuenta suspendida por acumulación de infracciones (3 Strikes).';
+            $user->save();
+
+            // Registrar el bloqueo automático en el log de bloqueos
+            $logBloqueo = \App\Models\LogBloqueoUsuario::create([
+                'id_usuario'      => $user->id_usuario,
+                'id_admin'        => \Illuminate\Support\Facades\Auth::id(),
+                'categoria_bloqueo'  => 'Acumulación de Infracciones',
+                'motivo_detallado'   => 'El usuario acumuló 3 advertencias y fue bloqueado automáticamente.',
+                'estado_apelacion'   => 'ninguna',
+            ]);
+
+            // Enviar email de BLOQUEO (no de advertencia)
+            try {
+                \Illuminate\Support\Facades\Mail::to($user->email)->send(new \App\Mail\UserBlockedMail($user, $logBloqueo));
+            } catch (\Exception $e) {
+                \Illuminate\Support\Facades\Log::error('No se pudo enviar el email de bloqueo automático: ' . $e->getMessage());
+            }
+
+            return response()->json([
+                'success'    => true,
+                'auto_blocked' => true,
+                'message'    => '⚠️ El usuario acumuló 3 strikes y ha sido bloqueado automáticamente.'
+            ]);
+        }
+
+        // Enviar email de advertencia
+        try {
+            \Illuminate\Support\Facades\Mail::to($user->email)->send(new \App\Mail\UserWarningMail($user, $advertencia, $strikesCount));
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error('No se pudo enviar notificacion de advertencia: ' . $e->getMessage());
+        }
+
+        return response()->json([
+            'success'      => true,
+            'strikes_count' => $strikesCount,
+            'message'      => "Advertencia enviada. El usuario tiene ahora {$strikesCount}/3 strikes."
+        ]);
+    }
+
 
     public function verifications()
     {
@@ -143,14 +231,115 @@ class AdminController extends Controller
         return redirect()->route('admin.verifications')->with('success', 'Chambeador rechazado.');
     }
 
-    public function jobs()
+    public function jobs(Request $request)
     {
-        return view('admin.jobs');
+        $query = \App\Modules\ServicesAndProposals\Models\SolicitudServicio::query()
+            ->with(['cliente', 'tecnico', 'categoria', 'estatus'])
+            ->orderBy('fecha_creacion', 'desc');
+
+        // Búsqueda por título
+        if ($request->filled('search')) {
+            $search = $request->input('search');
+            $query->where('titulo_problema', 'like', "%{$search}%");
+        }
+
+        // Filtro por categoría
+        if ($request->filled('category')) {
+            $query->where('id_categoria_servicio', $request->input('category'));
+        }
+
+        // Filtro por estado
+        if ($request->filled('status')) {
+            $query->where('id_estatus_solicitud', $request->input('status'));
+        }
+
+        $jobs = $query->paginate(10)->withQueryString();
+        
+        // Obtener categorías para el filtro
+        $categorias = \App\Modules\ServicesAndProposals\Models\CategoriaServicio::all();
+        
+        // Obtener estatus para el filtro
+        $estatus = \App\Modules\ServicesAndProposals\Models\EstatusSolicitud::all();
+
+        return view('admin.jobs', compact('jobs', 'categorias', 'estatus'));
+    }
+
+    public function showJob($id)
+    {
+        $job = \App\Modules\ServicesAndProposals\Models\SolicitudServicio::with([
+            'cliente', 
+            'tecnico', 
+            'categoria', 
+            'estatus', 
+            'propuestas.tecnico', 
+            'canal',
+        ])->findOrFail($id);
+
+        // Buscar reportes asociados a este trabajo
+        $reportes = \App\Models\ReporteUsuario::where('id_solicitud', $id)
+            ->with(['reportador', 'reportado'])
+            ->orderBy('created_at', 'desc')
+            ->get();
+        
+        return view('admin.job-detail', compact('job', 'reportes'));
     }
 
     public function settings()
     {
         return view('admin.settings');
+    }
+
+    public function deactivateJob($id)
+    {
+        $job = \App\Modules\ServicesAndProposals\Models\SolicitudServicio::findOrFail($id);
+        
+        // Cambiar estatus a Cancelada (5)
+        $job->update(['id_estatus_solicitud' => 5]);
+
+        return redirect()->route('admin.jobs')->with('success', 'La chambita ha sido dada de baja correctamente.');
+    }
+
+    public function appeals()
+    {
+        $appeals = \App\Models\LogBloqueoUsuario::with('usuario')
+            ->where('estado_apelacion', 'pendiente')
+            ->orderBy('created_at', 'desc')
+            ->paginate(10);
+            
+        return view('admin.appeals', compact('appeals'));
+    }
+
+    public function approveAppeal($id)
+    {
+        $log = \App\Models\LogBloqueoUsuario::findOrFail($id);
+        
+        $log->update(['estado_apelacion' => 'aprobada']);
+        
+        // Desbloquear al usuario
+        $user = \App\Models\User::find($log->id_usuario);
+        if ($user) {
+            $user->is_blocked = false;
+            $user->motivo_bloqueo = null;
+            $user->save();
+
+            // Enviar correo de Desbloqueo (Apelación aprobada)
+            try {
+                \Illuminate\Support\Facades\Mail::to($user->email)->send(new \App\Mail\UserUnblockedMail($user));
+            } catch (\Exception $e) {
+                \Illuminate\Support\Facades\Log::error('No se pudo enviar notificacion de desbloqueo: ' . $e->getMessage());
+            }
+        }
+
+        return back()->with('success', 'Apelación aprobada. El usuario ha sido desbloqueado y ya puede acceder.');
+    }
+
+    public function rejectAppeal(Request $request, $id)
+    {
+        $log = \App\Models\LogBloqueoUsuario::findOrFail($id);
+        
+        $log->update(['estado_apelacion' => 'rechazada']);
+
+        return back()->with('success', 'Apelación rechazada. El bloqueo del usuario se mantiene permanentemente.');
     }
 
     public function deleteUser($id)
@@ -218,5 +407,58 @@ class AdminController extends Controller
             DB::rollBack();
             return redirect()->route('admin.users')->with('error', 'Error al eliminar el usuario: ' . $e->getMessage());
         }
+    }
+
+    /**
+     * Listar todos los reportes de usuarios con perfil de riesgo.
+     */
+    public function reportes(Request $request)
+    {
+        $estado = $request->get('estado', 'pendiente');
+
+        $reportes = \App\Models\ReporteUsuario::with(['reportador', 'reportado', 'adminRevisor'])
+            ->when($estado !== 'todos', fn($q) => $q->where('estado', $estado))
+            ->orderBy('created_at', 'desc')
+            ->paginate(20);
+
+        // Una sola query para obtener el total de reportes por usuario reportado
+        $ids = $reportes->pluck('id_reportado')->unique()->filter();
+        $totalesPorUsuario = \App\Models\ReporteUsuario::selectRaw('id_reportado, COUNT(*) as total')
+            ->whereIn('id_reportado', $ids)
+            ->groupBy('id_reportado')
+            ->pluck('total', 'id_reportado');
+
+        // Asignar métricas sin queries adicionales
+        $reportes->each(function ($reporte) use ($totalesPorUsuario) {
+            if ($reporte->reportado) {
+                $reporte->reportado->total_reportes = $totalesPorUsuario[$reporte->id_reportado] ?? 0;
+                $reporte->reportado->total_strikes  = $reporte->reportado->strikesCount();
+            }
+        });
+
+        return view('admin.reportes', compact('reportes', 'estado'));
+    }
+
+    /**
+     * Resolver un reporte (desestimar, en revision, accion tomada).
+     */
+    public function resolveReport(Request $request, $id)
+    {
+        $request->validate([
+            'estado'      => 'required|in:en_revision,accion_tomada,desestimado',
+            'nota_admin'  => 'nullable|string|max:500',
+        ]);
+
+        /** @var \App\Models\User $admin */
+        $admin = \Illuminate\Support\Facades\Auth::user();
+
+        $reporte = \App\Models\ReporteUsuario::findOrFail($id);
+        $reporte->update([
+            'estado'           => $request->estado,
+            'nota_admin'       => $request->nota_admin,
+            'id_admin_revisor' => $admin->id_usuario,
+        ]);
+
+        return response()->json(['success' => true, 'message' => 'Reporte actualizado.']);
     }
 }

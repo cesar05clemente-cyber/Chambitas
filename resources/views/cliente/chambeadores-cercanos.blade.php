@@ -157,7 +157,7 @@
     </div>
 
     <!-- Botones de Acción Inferiores -->
-    <div class="max-w-5xl mx-auto flex justify-center gap-6 mt-12 pb-12 flex-wrap">
+    <div class="max-w-5xl mx-auto flex justify-center gap-4 mt-12 pb-12 flex-wrap items-center">
         <a href="{{ route('cliente.crear-propuesta', ['chambeadorId' => $chambeador->id_usuario]) }}"
             class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-10 rounded-xl shadow-md transition min-w-[180px] inline-block text-center">
             Hacer una oferta
@@ -166,5 +166,136 @@
             class="bg-[#3D3D3D] hover:bg-black text-white font-bold py-3 px-10 rounded-xl shadow-md transition min-w-[180px] inline-block text-center">
             Iniciar chat
         </a>
+        @auth
+        @if(auth()->id() !== $chambeador->id_usuario)
+        <button
+            onclick="openReportModal({{ $chambeador->id_usuario }}, '{{ addslashes($chambeador->nombre_completo) }}')"
+            class="flex items-center gap-2 text-sm text-gray-400 hover:text-red-500 border border-gray-200 hover:border-red-300 rounded-xl px-5 py-3 transition font-medium bg-white shadow-sm">
+            <i data-lucide="flag" class="w-4 h-4"></i>
+            Reportar cuenta
+        </button>
+        @endif
+        @endauth
+    </div>
+
+    {{-- ===== MODAL REPORTAR ===== --}}
+    <div id="reportarModal" class="hidden fixed inset-0 bg-gray-900 bg-opacity-50 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md border-t-4 border-red-500 overflow-hidden">
+            <div class="px-6 pt-5 pb-4">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-bold text-gray-900 flex items-center gap-2">
+                        <i data-lucide="flag" class="w-5 h-5 text-red-500"></i>
+                        Reportar a <span id="reportarNombre" class="text-gray-500 ml-1 font-normal"></span>
+                    </h3>
+                    <button onclick="closeReportModal()" class="text-gray-400 hover:text-gray-600 transition">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <p class="text-sm text-gray-500 mb-4">Tu reporte es confidencial. Nuestro equipo lo revisará en las próximas 48 horas.</p>
+
+                <input type="hidden" id="reportarUserId">
+
+                <div class="mb-4">
+                    <label class="block text-sm font-semibold text-gray-700 mb-1.5">Motivo del reporte *</label>
+                    <select id="reportarCategoria" class="w-full border border-gray-300 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-red-400 focus:outline-none">
+                        <option value="">Selecciona un motivo...</option>
+                        <option>Fraude</option>
+                        <option>Identidad Falsa</option>
+                        <option>Spam</option>
+                        <option>Comportamiento Inapropiado</option>
+                        <option>Acoso</option>
+                        <option>Servicios de Mala Calidad</option>
+                        <option>Otro</option>
+                    </select>
+                </div>
+
+                <div class="mb-5">
+                    <label class="block text-sm font-semibold text-gray-700 mb-1.5">Descripción adicional <span class="text-gray-400 font-normal">(opcional)</span></label>
+                    <textarea id="reportarDescripcion" rows="3" maxlength="500"
+                        placeholder="Cuéntanos qué pasó con más detalle..."
+                        class="w-full border border-gray-300 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-red-400 focus:outline-none resize-none"></textarea>
+                </div>
+
+                <div id="reportarError" class="hidden bg-red-50 border border-red-200 text-red-700 text-sm px-4 py-2.5 rounded-lg mb-4"></div>
+                <div id="reportarSuccess" class="hidden bg-green-50 border border-green-200 text-green-700 text-sm px-4 py-2.5 rounded-lg mb-4"></div>
+
+                <div class="flex gap-3">
+                    <button onclick="closeReportModal()"
+                        class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold py-2.5 rounded-xl text-sm transition">
+                        Cancelar
+                    </button>
+                    <button id="reportarSubmitBtn" onclick="submitReporte()"
+                        class="flex-1 bg-red-500 hover:bg-red-600 text-white font-semibold py-2.5 rounded-xl text-sm transition">
+                        Enviar Reporte
+                    </button>
+                </div>
+            </div>
+        </div>
     </div>
 @endsection
+
+@push('scripts')
+<script>
+function openReportModal(userId, userName) {
+    document.getElementById('reportarUserId').value = userId;
+    document.getElementById('reportarNombre').textContent = userName;
+    document.getElementById('reportarCategoria').value = '';
+    document.getElementById('reportarDescripcion').value = '';
+    document.getElementById('reportarError').classList.add('hidden');
+    document.getElementById('reportarSuccess').classList.add('hidden');
+    document.getElementById('reportarModal').classList.remove('hidden');
+    lucide.createIcons();
+}
+
+function closeReportModal() {
+    document.getElementById('reportarModal').classList.add('hidden');
+}
+
+function submitReporte() {
+    const userId    = document.getElementById('reportarUserId').value;
+    const categoria = document.getElementById('reportarCategoria').value;
+    const desc      = document.getElementById('reportarDescripcion').value;
+    const errBox    = document.getElementById('reportarError');
+    const okBox     = document.getElementById('reportarSuccess');
+    const btn       = document.getElementById('reportarSubmitBtn');
+
+    errBox.classList.add('hidden');
+    okBox.classList.add('hidden');
+
+    if (!categoria) {
+        errBox.textContent = 'Por favor selecciona el motivo del reporte.';
+        errBox.classList.remove('hidden');
+        return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'Enviando...';
+
+    fetch('{{ route("usuario.reportar") }}', {
+        method: 'POST',
+        headers: {
+            'X-CSRF-TOKEN': '{{ csrf_token() }}',
+            'Accept': 'application/json',
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ id_reportado: userId, categoria, descripcion: desc })
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) {
+            okBox.textContent = data.message;
+            okBox.classList.remove('hidden');
+            setTimeout(closeReportModal, 2500);
+        } else {
+            errBox.textContent = data.message || 'Ocurrió un error.';
+            errBox.classList.remove('hidden');
+        }
+    })
+    .finally(() => {
+        btn.disabled = false;
+        btn.textContent = 'Enviar Reporte';
+    });
+}
+</script>
+@endpush

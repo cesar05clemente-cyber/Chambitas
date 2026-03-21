@@ -9,9 +9,25 @@ use App\Http\Controllers\ChatController;
 use App\Http\Controllers\CalificacionController;
 use App\Modules\ServicesAndProposals\Controllers\ServiceRequestController;
 use App\Modules\ServicesAndProposals\Controllers\ProposalController;
+use App\Http\Controllers\AppealController;
+use App\Http\Controllers\ApelacionChatController;
+use App\Http\Controllers\ReporteController;
 
 /* |-------------------------------------------------------------------------- | Rutas Públicas & Autenticación |-------------------------------------------------------------------------- */
 Route::get('/', [AuthController::class, 'showWelcome'])->name('welcome');
+
+// Rutas para Cuenta Suspendida y Apelaciones
+Route::get('/cuenta-suspendida', [AppealController::class, 'showSuspended'])->name('cuenta.suspendida');
+Route::post('/cuenta-suspendida/apelacion', [AppealController::class, 'submitAppeal'])->name('cuenta.suspendida.apelar');
+
+// Chat de Apelación (Usuario - sin auth ya que el usuario usa session)
+Route::post('/cuenta-suspendida/chat/{id_bloqueo}/send', [ApelacionChatController::class, 'sendMessage'])->name('apelacion.chat.send');
+Route::get('/cuenta-suspendida/chat/{id_bloqueo}/messages', [ApelacionChatController::class, 'getMessages'])->name('apelacion.chat.messages');
+
+// Reportar usuario (requiere auth)
+Route::post('/usuario/reportar', [ReporteController::class, 'store'])->name('usuario.reportar')->middleware('auth');
+
+
 
 Route::get('/quiero-ser-chambeador', function () {
     if (\Illuminate\Support\Facades\Auth::check()) {
@@ -119,13 +135,26 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->cont
     Route::get('/dashboard', 'dashboard')->name('dashboard');
     Route::get('/users', 'users')->name('users');
     Route::post('/users/{id}/toggle-block', 'toggleUserBlock')->name('users.toggle-block');
+    Route::post('/users/{id}/send-warning', 'sendUserWarning')->name('users.send-warning');
     Route::get('/verifications', 'verifications')->name('verifications');
     Route::post('/verifications/{id}/approve', 'approveChambeador')->name('verifications.approve');
     Route::post('/verifications/{id}/reject', 'rejectChambeador')->name('verifications.reject');
     Route::get('/jobs', 'jobs')->name('jobs');
+    Route::get('/jobs/{id}', 'showJob')->name('jobs.show');
+    Route::post('/jobs/{id}/deactivate', 'deactivateJob')->name('jobs.deactivate');
+    Route::get('/appeals', 'appeals')->name('appeals');
+    Route::post('/appeals/{id}/approve', 'approveAppeal')->name('appeals.approve');
+    Route::post('/appeals/{id}/reject', 'rejectAppeal')->name('appeals.reject');
+    // Chat de Apelación (Admin)
+    Route::post('/appeals/{id_bloqueo}/chat/send', [ApelacionChatController::class, 'sendMessage'])->name('admin.apelacion.chat.send');
+    Route::get('/appeals/{id_bloqueo}/chat/messages', [ApelacionChatController::class, 'getMessages'])->name('admin.apelacion.chat.messages');
     Route::get('/settings', 'settings')->name('settings');
     Route::delete('/users/{id}', 'deleteUser')->name('users.delete');
+    // Reportes de Usuarios
+    Route::get('/reportes', 'reportes')->name('reportes');
+    Route::post('/reportes/{id}/resolve', 'resolveReport')->name('reportes.resolve');
 });
+
 
 
 /* |-------------------------------------------------------------------------- | Rutas Chambeador |-------------------------------------------------------------------------- */
@@ -153,6 +182,9 @@ Route::prefix('chambeador')->name('chambeador.')->middleware(['auth', 'role:cham
     Route::get('/miperfiledit', 'editarPerfil')->name('miperfiledit');
     Route::post('/miperfiledit', 'updatePerfil')->name('perfil.update');
     Route::get('/mensajes', fn() => redirect()->route('chambeador.chat.index'))->name('mensajes');
+
+    // Perfil público de un cliente (para que el chambeador lo vea)
+    Route::get('/cliente/{id}', 'verPerfilCliente')->name('cliente.perfil');
 
     // ✅ Calificación — el chambeador califica al cliente
     Route::get('/solicitud/{idSolicitud}/calificar', [CalificacionController::class, 'create'])->name('calificacion.create');

@@ -508,5 +508,36 @@ class ChambeadorController extends Controller
         return redirect()->route('chambeador.miperfil')
             ->with('success', '¡Perfil actualizado correctamente!');
     }
+
+    /**
+     * Muestra el perfil público de un cliente para que el chambeador pueda verlo.
+     */
+    public function verPerfilCliente(Request $request, $id)
+    {
+        $id_solicitud = $request->query('solicitud');
+        $cliente = \App\Models\User::where('id_usuario', $id)
+            ->where('id_rol', 3) // Solo clientes
+            ->firstOrFail();
+
+        // Trabajos completados con este chambeador
+        $totalTrabajos = \App\Modules\ServicesAndProposals\Models\SolicitudServicio
+            ::where('id_cliente_usuario', $id)
+            ->whereIn('id_estatus_solicitud', [4, 9])
+            ->count();
+
+        // Reseñas recibidas por este cliente (como evaluado por chambeadores)
+        $resenas = \App\Models\ResenaValoracion::where('id_cliente_evaluador', $id)
+            ->where('tipo_evaluador', 'chambeador')
+            ->with('tecnico')
+            ->orderBy('id_resena', 'desc')
+            ->take(5)
+            ->get();
+
+        $promedioCalificacion = \App\Models\ResenaValoracion::where('id_cliente_evaluador', $id)
+            ->where('tipo_evaluador', 'chambeador')
+            ->avg('puntuacion_estrellas');
+
+        return view('chambeador.perfil-cliente', compact('cliente', 'totalTrabajos', 'resenas', 'promedioCalificacion', 'id_solicitud'));
+    }
 }
 

@@ -17,19 +17,15 @@ class CheckIfBlocked
     {
         if (\Illuminate\Support\Facades\Auth::check() && \Illuminate\Support\Facades\Auth::user()->is_blocked) {
             $user = \Illuminate\Support\Facades\Auth::user();
-            $roleId = $user->id_rol;
-            $motivo = $user->motivo_bloqueo;
             
-            \Illuminate\Support\Facades\Auth::logout();
-            $request->session()->invalidate();
-            $request->session()->regenerateToken();
+            // Si ya estamos en la ruta de cuenta suspendida o sus derivadas, permitimos el paso
+            if ($request->routeIs('cuenta.suspendida*') || $request->routeIs('logout')) {
+                return $next($request);
+            }
 
-            $route = $roleId == 3 ? 'login.cliente' : 'login.chambeador';
-            $motivoTexto = $motivo ? " Motivo: $motivo." : "";
-
-            return redirect()->route($route)->withErrors([
-                'email' => "Tu cuenta ha sido bloqueada.$motivoTexto Por favor, contacta a soporte para más información."
-            ]);
+            // En lugar de cerrar sesión completamente, redirigimos a la vista de suspensión
+            session(['blocked_user_id' => $user->id_usuario]);
+            return redirect()->route('cuenta.suspendida');
         }
         
         return $next($request);

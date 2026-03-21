@@ -107,6 +107,27 @@
                     </a>
                 </li>
                 <li>
+                    <a href="{{ route('admin.appeals') }}"
+                        class="flex items-center px-6 py-3 {{ request()->routeIs('admin.appeals') ? 'bg-blue-600 text-white border-l-4 border-yellow-400' : 'text-slate-400 hover:bg-slate-800 hover:text-white transition-colors' }}">
+                        <i data-lucide="message-square-warning" class="w-5 h-5 mr-3"></i>
+                        <span class="font-medium">Apelaciones</span>
+                        @if(isset($pendingAppealsCount) && $pendingAppealsCount > 0)
+                            <span class="ml-auto bg-red-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">{{ $pendingAppealsCount }}</span>
+                        @endif
+                    </a>
+                </li>
+                <li>
+                    <a href="{{ route('admin.reportes') }}"
+                        class="flex items-center px-6 py-3 {{ request()->routeIs('admin.reportes') ? 'bg-blue-600 text-white border-l-4 border-yellow-400' : 'text-slate-400 hover:bg-slate-800 hover:text-white transition-colors' }}">
+                        <i data-lucide="flag" class="w-5 h-5 mr-3"></i>
+                        <span class="font-medium">Reportes</span>
+                        @php $pendingReportes = \App\Models\ReporteUsuario::where('estado', 'pendiente')->count(); @endphp
+                        @if($pendingReportes > 0 && !request()->routeIs('admin.reportes'))
+                            <span class="ml-auto bg-orange-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">{{ $pendingReportes }}</span>
+                        @endif
+                    </a>
+                </li>
+                <li>
                     <a href="{{ route('admin.settings') }}"
                         class="flex items-center px-6 py-3 {{ request()->routeIs('admin.settings') ? 'bg-blue-600 text-white border-l-4 border-yellow-400' : 'text-slate-400 hover:bg-slate-800 hover:text-white transition-colors' }}">
                         <i data-lucide="settings" class="w-5 h-5 mr-3"></i>
