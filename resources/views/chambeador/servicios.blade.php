@@ -166,6 +166,19 @@
                     ->whereIn('id_estatus_propuesta', [1, 2, 4, 5])
                     ->first();
                 $yaPropuso = !is_null($miPropuesta);
+
+                // Lógica de descripción y fecha (Movida aquí para que los data-attributes la tengan)
+                $descripcionPura = \Illuminate\Support\Str::before($solicitud->descripcion_detallada, "\n\nFecha requerida:");
+                $fechaReqRaw = \Illuminate\Support\Str::after($solicitud->descripcion_detallada, "\n\nFecha requerida: ");
+                $fechaReqMatch = $fechaReqRaw;
+                
+                if (!empty($fechaReqRaw) && $fechaReqRaw !== $solicitud->descripcion_detallada) {
+                    try {
+                        $fechaReqMatch = \Carbon\Carbon::parse($fechaReqRaw)->locale('es')->translatedFormat('l d \d\e F, h:i A');
+                    } catch (\Exception $e) {
+                        $fechaReqMatch = $fechaReqRaw;
+                    }
+                }
             @endphp
 
             <div class="job-card card-{{ $slug }} bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition-all flex flex-col h-full cursor-pointer"
@@ -205,19 +218,6 @@
                     </h3>
 
                     {{-- Descripción --}}
-                    @php
-                        $descripcionPura = Str::before($solicitud->descripcion_detallada, "\n\nFecha requerida:");
-                        $fechaReqRaw = Str::after($solicitud->descripcion_detallada, "\n\nFecha requerida: ");
-                        $fechaReqMatch = $fechaReqRaw;
-                        
-                        if (!empty($fechaReqRaw) && $fechaReqRaw !== $solicitud->descripcion_detallada) {
-                            try {
-                                $fechaReqMatch = \Carbon\Carbon::parse($fechaReqRaw)->locale('es')->translatedFormat('l d \d\e F, h:i A');
-                            } catch (\Exception $e) {
-                                $fechaReqMatch = $fechaReqRaw;
-                            }
-                        }
-                    @endphp
                     <p class="text-gray-500 text-sm mb-4 line-clamp-3">
                         {{ $descripcionPura }}
                     </p>
@@ -292,7 +292,7 @@
             <div id="modal-header" class="p-6 pb-4 flex justify-between items-start relative">
                 <div class="flex-1">
                     <span id="modal-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold mb-3">
-                        <i id="modal-icon" class="w-3 h-3"></i>
+                        <span id="modal-icon-container"></span>
                         <span id="modal-cat-name"></span>
                     </span>
                     <h2 id="modal-title" class="text-xl font-black text-gray-900 leading-tight"></h2>
@@ -345,7 +345,7 @@
                     <p id="modal-monto-text" class="text-xs font-bold"></p>
                 </div>
                 <a id="modal-action-btn" href="" class="w-full font-bold py-4 px-6 rounded-2xl text-center flex items-center justify-center gap-3 text-white transition-all transform hover:scale-[1.02] active:scale-95 shadow-lg">
-                    <i id="modal-action-icon" class="w-5 h-5"></i>
+                    <span id="modal-action-icon-container"></span>
                     <span id="modal-action-text"></span>
                 </a>
             </div>
@@ -562,18 +562,33 @@
             reqDate.textContent = data.fechaReq;
             dateContainer.classList.remove('hidden');
             dateContainer.className = `p-3 bg-${slug}-50 rounded-2xl border border-${slug}-100 flex items-center gap-3`;
-            dateContainer.querySelector('i').className = `w-5 h-5 loc-${slug}`;
+            
+            // Fix: Re-query icon inside container safely (might be i or svg)
+            const dateIcon = dateContainer.querySelector('i, svg');
+            if (dateIcon) {
+                dateIcon.setAttribute('class', `w-5 h-5 loc-${slug}`);
+            }
         } else {
             dateContainer.classList.add('hidden');
         }
 
-        // Colores dinámicos
+        // Colores y Iconos dinámicos
         badge.className = `badge-${slug} inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold mb-3`;
-        icon.setAttribute('data-lucide', data.icon);
+        
+        // Fix: Use containers to avoid losing IDs during Lucide replacement
+        const iconContainer = document.getElementById('modal-icon-container');
+        if (iconContainer) {
+            iconContainer.innerHTML = `<i data-lucide="${data.icon}" class="w-3 h-3"></i>`;
+        }
         
         actionBtn.href = data.actionUrl;
         actionBtn.className = `w-full font-bold py-4 px-6 rounded-2xl text-center flex items-center justify-center gap-3 text-white transition-all transform hover:scale-[1.02] active:scale-95 shadow-lg btn-cat-${slug}`;
-        actionIcon.setAttribute('data-lucide', data.actionIcon);
+        
+        const actionIconContainer = document.getElementById('modal-action-icon-container');
+        if (actionIconContainer) {
+            actionIconContainer.innerHTML = `<i data-lucide="${data.actionIcon}" class="w-5 h-5"></i>`;
+        }
+
         actionText.textContent = data.actionText;
 
         if (data.monto) {
