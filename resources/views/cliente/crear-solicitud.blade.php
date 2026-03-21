@@ -370,9 +370,14 @@
                 <input type="hidden" name="latitud" id="latitud" value="{{ old('latitud', $solicitud->coordenada_latitud ?? '') }}">
                 <input type="hidden" name="longitud" id="longitud" value="{{ old('longitud', $solicitud->coordenada_longitud ?? '') }}">
                 
-                <div class="bg-blue-50 text-blue-800 p-3 rounded-lg text-sm flex items-start gap-2" id="geo-status">
-                    <i data-lucide="map-pin" class="w-5 h-5 shrink-0"></i>
-                    <span>Obteniendo tu ubicación para mostrarte chambeadores cercanos...</span>
+                <div class="bg-blue-50 text-blue-800 p-3 rounded-xl text-sm flex items-center justify-between gap-2 border border-blue-200" id="geo-status">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="map-pin" class="w-5 h-5 shrink-0 text-blue-600"></i>
+                        <span id="geo-text">Obteniendo tu ubicación para mostrarte chambeadores cercanos...</span>
+                    </div>
+                    <button type="button" id="retry-geo-btn" class="hidden text-xs bg-blue-600 text-white px-3 py-1.5 rounded-lg hover:bg-blue-700 transition font-bold shrink-0 shadow-sm">
+                        Reintentar
+                    </button>
                 </div>
 
                 <!-- Submit Buttons -->
@@ -391,46 +396,59 @@
                         const latInput = document.getElementById('latitud');
                         const lonInput = document.getElementById('longitud');
                         const statusDiv = document.getElementById('geo-status');
+                        const geoText = document.getElementById('geo-text');
+                        const retryBtn = document.getElementById('retry-geo-btn');
                         const submitBtn = document.getElementById('submit-btn');
 
-                        // Función para habilitar submit con coordenadas
-                        const enableSubmit = (lat, lon, message, isError = false) => {
-                            latInput.value = lat;
-                            lonInput.value = lon;
+                        function updateGeoUI(type, message) {
+                            statusDiv.classList.remove('bg-blue-50', 'text-blue-800', 'bg-red-50', 'text-red-800', 'bg-green-50', 'text-green-800', 'bg-yellow-50', 'text-yellow-800', 'border-blue-200', 'border-green-200', 'border-red-200');
+                            retryBtn.classList.add('hidden');
                             
-                            statusDiv.classList.remove('bg-blue-50', 'text-blue-800', 'bg-red-50', 'text-red-800', 'bg-green-50', 'text-green-800');
-                            
-                            if (isError) {
-                                statusDiv.classList.add('bg-yellow-50', 'text-yellow-800');
-                                statusDiv.innerHTML = `<i data-lucide="map-pin" class="w-5 h-5 shrink-0"></i> <span>${message}</span>`;
+                            if (type === 'success') {
+                                statusDiv.classList.add('bg-green-50', 'text-green-800', 'border-green-200');
+                                geoText.textContent = message;
+                                submitBtn.disabled = false;
+                                submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                            } else if (type === 'error') {
+                                statusDiv.classList.add('bg-red-50', 'text-red-800', 'border-red-200');
+                                geoText.textContent = message;
+                                retryBtn.classList.remove('hidden');
+                                submitBtn.disabled = true;
+                                submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
                             } else {
-                                statusDiv.classList.add('bg-green-50', 'text-green-800');
-                                statusDiv.innerHTML = `<i data-lucide="check-circle" class="w-5 h-5 shrink-0"></i> <span>${message}</span>`;
+                                statusDiv.classList.add('bg-blue-50', 'text-blue-800', 'border-blue-200');
+                                geoText.textContent = message;
                             }
-                            lucide.createIcons();
-                            
-                            submitBtn.disabled = false;
-                            submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
-                        };
+                            if (window.lucide) window.lucide.createIcons();
+                        }
 
-                        if (navigator.geolocation) {
+                        function requestLocation() {
+                            if (!navigator.geolocation) {
+                                updateGeoUI('error', 'Tu navegador no soporta geolocalización.');
+                                return;
+                            }
+                            
+                            updateGeoUI('pending', 'Obteniendo ubicación...');
+                            
                             navigator.geolocation.getCurrentPosition(
                                 (position) => {
-                                    enableSubmit(position.coords.latitude, position.coords.longitude, 'Ubicación agregada correctamente.');
-                                    checkFormChanges(); // Re-check if valid for submit
+                                    latInput.value = position.coords.latitude;
+                                    lonInput.value = position.coords.longitude;
+                                    updateGeoUI('success', 'Ubicación agregada correctamente.');
+                                    checkFormChanges();
                                 },
                                 (error) => {
-                                    console.warn('Geolocation failed, using default CDMX coords:', error);
-                                    // Coordenadas por defecto (CDMX Zócalo)
-                                    enableSubmit(19.432608, -99.133209, 'Ubicación no disponible. Se usará una ubicación aproximada por defecto.', true);
-                                    checkFormChanges();
-                                }
+                                    console.warn('Geolocation failed:', error);
+                                    let msg = 'No se pudo obtener tu ubicación.';
+                                    if (error.code === 1) msg = 'Permiso de ubicación denegado. Actívalo para continuar.';
+                                    updateGeoUI('error', msg);
+                                },
+                                { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
                             );
-                        } else {
-                            // Fallback inmediato
-                             enableSubmit(19.432608, -99.133209, 'Tu navegador no soporta geolocalización. Usando ubicación por defecto.', true);
-                             checkFormChanges();
                         }
+
+                        retryBtn.addEventListener('click', requestLocation);
+                        requestLocation();
 
                         // --- EDIT MODE: Change Detection Logic ---
                         const isEditMode = {{ isset($solicitud) ? 'true' : 'false' }};

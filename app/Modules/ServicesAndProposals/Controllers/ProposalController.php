@@ -166,7 +166,7 @@ class ProposalController extends Controller
             LogMensajeria::create([
                 'id_canal' => $canal->id_canal,
                 'id_remitente_usuario' => $userId,
-                'cuerpo_mensaje' => $mensajeAuto,
+                'cuerpo_mensaje' => $mensajeAuto . "\n\n [SID:{$solicitudId}]",
                 'timestamp_envio' => now(),
                 'is_read' => false,
             ]);
@@ -259,7 +259,7 @@ class ProposalController extends Controller
                     'id_remitente_usuario' => Auth::id(),
                     'cuerpo_mensaje' => "✅ *¡Propuesta aceptada!*\n\nHe aceptado tu cotización de $"
                         . number_format($propuesta->monto_presupuestado, 2)
-                        . ". ¡Podemos coordinar los detalles aquí!",
+                        . ". ¡Podemos coordinar los detalles aquí!\n\n [SID:{$solicitud->id_solicitud}]",
                     'timestamp_envio' => now(),
                     'is_read' => false,
                 ]);
@@ -330,7 +330,7 @@ class ProposalController extends Controller
             LogMensajeria::create([
                 'id_canal' => $canal->id_canal,
                 'id_remitente_usuario' => Auth::id(),
-                'cuerpo_mensaje' => $mensaje,
+                'cuerpo_mensaje' => $mensaje . "\n\n [SID:{$solicitud->id_solicitud}]",
                 'timestamp_envio' => now(),
                 'is_read' => false,
             ]);
@@ -397,7 +397,7 @@ class ProposalController extends Controller
                 LogMensajeria::create([
                     'id_canal' => $canal->id_canal,
                     'id_remitente_usuario' => Auth::id(),
-                    'cuerpo_mensaje' => "✅ *¡He aceptado tu oferta!*\n\nComenzaré a trabajar en tu solicitud pronto. ¡Hablemos por aquí para los detalles!",
+                    'cuerpo_mensaje' => "✅ *¡He aceptado tu oferta!*\n\nComenzaré a trabajar en tu solicitud pronto. ¡Hablemos por aquí para los detalles!\n\n [SID:{$solicitud->id_solicitud}]",
                     'timestamp_envio' => now(),
                     'is_read' => false,
                 ]);
@@ -458,7 +458,7 @@ class ProposalController extends Controller
                 LogMensajeria::create([
                     'id_canal' => $canal->id_canal,
                     'id_remitente_usuario' => Auth::id(),
-                    'cuerpo_mensaje' => "❌ *He rechazado tu oferta*\n\nGracias por considerarme, pero no puedo aceptar este trabajo en este momento.",
+                    'cuerpo_mensaje' => "❌ *He rechazado tu oferta*\n\nGracias por considerarme, pero no puedo aceptar este trabajo en este momento.\n\n [SID:{$solicitud->id_solicitud}]",
                     'timestamp_envio' => now(),
                     'is_read' => false,
                 ]);
@@ -509,7 +509,7 @@ class ProposalController extends Controller
                     LogMensajeria::create([
                         'id_canal' => $canal->id_canal,
                         'id_remitente_usuario' => Auth::id(),
-                        'cuerpo_mensaje' => "❌ *He rechazado tu oferta*\n\nGracias por considerarme, pero no puedo aceptar este trabajo en este momento (cancelado desde detalles).",
+                        'cuerpo_mensaje' => "❌ *He rechazado tu oferta*\n\nGracias por considerarme, pero no puedo aceptar este trabajo en este momento (cancelado desde detalles).\n\n [SID:{$solicitud->id_solicitud}]",
                         'timestamp_envio' => now(),
                         'is_read' => false,
                     ]);

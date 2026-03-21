@@ -2,6 +2,14 @@
 
 @section('content')
     <div class="flex flex-col h-[75vh] bg-gray-100 rounded-2xl overflow-hidden shadow-lg border border-gray-200 relative">
+        {{-- Botón flotante para bajar al final (Simplificado y reposicionado) --}}
+        <button id="scroll-bottom-btn" 
+            class="hidden absolute bottom-20 right-6 z-50 bg-white/90 border border-gray-200 text-blue-600 rounded-full p-2 shadow-lg hover:bg-white transition-all transform active:scale-90">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+            </svg>
+        </button>
+
         <div class="bg-white shadow px-4 py-3 flex items-center justify-between z-10">
             <div class="flex items-center">
                 @php
@@ -66,7 +74,13 @@
                     // Lógica para mostrar solo "Denunciar"
                     $soloDenunciar = (!$solicitudActual || $estatusSolicitud == 9);
                 @endphp
-                <a href="{{ route($prefix . 'index') }}" class="mr-4 text-gray-500 hover:text-gray-700">
+                @php
+                    $backUrl = route($prefix . 'index');
+                    if (request()->query('from') === 'mis-trabajos' && $esChambeador) {
+                        $backUrl = route('chambeador.mis-trabajos');
+                    }
+                @endphp
+                <a href="{{ $backUrl }}" class="mr-4 text-gray-500 hover:text-gray-700">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
                         stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -803,7 +817,15 @@
 
                 const text = document.createElement('p');
                 text.className = 'whitespace-pre-wrap break-words';
-                text.textContent = msg.cuerpo_mensaje;
+                
+                // Limpiar el [SID:#ID] del texto visible pero guardarlo como data-attribute
+                let cuerpo = msg.cuerpo_mensaje;
+                const sidMatch = cuerpo.match(/\[SID:(\d+)\]/);
+                if (sidMatch) {
+                    div.setAttribute('data-sid', sidMatch[1]);
+                    cuerpo = cuerpo.replace(/\[SID:\d+\]/, '').trim();
+                }
+                text.textContent = cuerpo;
 
                 const infoDiv = document.createElement('div');
                 infoDiv.className = `flex justify-end items-center mt-1 gap-1 ${isMyMessage ? 'text-blue-100' : 'text-gray-400'}`;
@@ -835,9 +857,28 @@
                 const threshold = 150;
                 const isAtBottom = messagesContainer.scrollHeight - messagesContainer.scrollTop <= messagesContainer.clientHeight + threshold;
                 if (isAtBottom || force) {
-                    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+                    messagesContainer.scrollTo({
+                        top: messagesContainer.scrollHeight,
+                        behavior: force ? 'auto' : 'smooth'
+                    });
                 }
             }
+
+            // Lógica del botón flotante
+            const scrollBottomBtn = document.getElementById('scroll-bottom-btn');
+            messagesContainer.addEventListener('scroll', () => {
+                const threshold = 300;
+                const isNearBottom = messagesContainer.scrollHeight - messagesContainer.scrollTop <= messagesContainer.clientHeight + threshold;
+                if (isNearBottom) {
+                    scrollBottomBtn.classList.add('hidden');
+                } else {
+                    scrollBottomBtn.classList.remove('hidden');
+                }
+            });
+
+            scrollBottomBtn.addEventListener('click', () => {
+                scrollToBottom(true);
+            });
 
             async function fetchNewMessages() {
                 if (isFetching) return;
@@ -875,7 +916,27 @@
                         messagesContainer.innerHTML = `<div class="flex flex-col h-full items-center justify-center text-gray-400 opacity-60"><p class="text-sm">¡Di "Hola" para comenzar!</p></div>`;
                         isFirstLoad = false;
                     }
-                } catch (error) { console.error(error); } finally { isFetching = false; }
+                } catch (error) { console.error(error); } finally { 
+                    isFetching = false; 
+                    
+                    // Lógica para scroll_to_sid (solo en el primer load exitoso)
+                    const urlParams = new URLSearchParams(window.location.search);
+                    const scrollToSid = urlParams.get('scroll_to_sid');
+                    
+                    if (scrollToSid && !window.hasScrolledToSid) {
+                        const targetMsg = document.querySelector(`[data-sid="${scrollToSid}"]`);
+                        if (targetMsg) {
+                            setTimeout(() => {
+                                targetMsg.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                                targetMsg.classList.add('ring-4', 'ring-blue-400', 'ring-opacity-50', 'rounded-xl', 'transition-all', 'duration-1000');
+                                setTimeout(() => {
+                                    targetMsg.classList.remove('ring-4', 'ring-blue-400', 'ring-opacity-50');
+                                }, 3000);
+                                window.hasScrolledToSid = true;
+                            }, 500);
+                        }
+                    }
+                }
             }
 
             chatForm.addEventListener('submit', async (e) => {

@@ -295,6 +295,9 @@ class AuthController extends Controller
             'oficios' => 'required_if:role,chambeador|array|min:1',
             'oficios.*' => 'integer|exists:catalogo_servicios_oficio,id_categoria',
             'terms' => 'required|accepted',
+            'ubicacion_nombre' => 'required|string|max:255',
+            'coordenada_latitud' => 'required|numeric',
+            'coordenada_longitud' => 'required|numeric',
         ], [
             'nombre_completo.unique' => 'Ya existe una cuenta con ese nombre completo. ¿Ya tienes cuenta? Intenta iniciar sesión.',
             'email.unique' => 'Ya existe una cuenta con ese correo electrónico.',
@@ -306,6 +309,8 @@ class AuthController extends Controller
             'documento.max' => 'El archivo no debe pesar más de 5MB.',
             'oficios.required_if' => 'Debes seleccionar al menos un oficio.',
             'oficios.min' => 'Debes seleccionar al menos un oficio.',
+            'ubicacion_nombre.required' => 'La ubicación es obligatoria.',
+            'coordenada_latitud.required' => 'Las coordenadas son obligatorias.',
         ]);
 
         DB::beginTransaction();
@@ -324,6 +329,9 @@ class AuthController extends Controller
                 'telefono_movil'  => $validated['telefono'] ?? null,
                 'oficio'          => $primerOficioNombre,
                 'id_rol'          => $roleMap[$validated['role']],
+                'ubicacion_nombre' => $validated['ubicacion_nombre'],
+                'coordenada_latitud' => $validated['coordenada_latitud'],
+                'coordenada_longitud' => $validated['coordenada_longitud'],
                 'fecha_registro'  => now(),
             ]);
 
@@ -632,9 +640,14 @@ class AuthController extends Controller
             'documento' => 'required|file|mimes:jpg,jpeg,png|max:5120',
             'oficios' => 'required|array|min:1',
             'oficios.*' => 'integer|exists:catalogo_servicios_oficio,id_categoria',
+            'ubicacion_nombre' => 'required|string|max:255',
+            'coordenada_latitud' => 'required|numeric',
+            'coordenada_longitud' => 'required|numeric',
         ], [
             'oficios.required' => 'Debes seleccionar al menos un oficio.',
             'oficios.min'      => 'Debes seleccionar al menos un oficio.',
+            'ubicacion_nombre.required' => 'La ubicación es obligatoria.',
+            'coordenada_latitud.required' => 'Las coordenadas son obligatorias.',
         ]);
 
         DB::beginTransaction();
@@ -653,6 +666,9 @@ class AuthController extends Controller
                     'telefono_movil' => $validated['telefono'],
                     'oficio'         => $primerOficioNombre,
                     'id_rol'         => 2,
+                    'ubicacion_nombre' => $validated['ubicacion_nombre'],
+                    'coordenada_latitud' => $validated['coordenada_latitud'],
+                    'coordenada_longitud' => $validated['coordenada_longitud'],
                 ]);
             } else {
                 /** @var \App\Models\User $user */
@@ -664,6 +680,9 @@ class AuthController extends Controller
                     'avatar'           => $googleUser->avatar,
                     'oficio'           => $primerOficioNombre,
                     'id_rol'           => 2,
+                    'ubicacion_nombre' => $validated['ubicacion_nombre'],
+                    'coordenada_latitud' => $validated['coordenada_latitud'],
+                    'coordenada_longitud' => $validated['coordenada_longitud'],
                     'email_verified_at' => now(),
                     'fecha_registro'   => now(),
                 ]);

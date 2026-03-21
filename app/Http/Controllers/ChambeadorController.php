@@ -459,13 +459,15 @@ class ChambeadorController extends Controller
             'oficios.*'          => 'integer|exists:catalogo_servicios_oficio,id_categoria',
             'descripcion'        => 'nullable|string',
             'avatar'             => 'nullable|image|max:2048',
-            'ubicacion_nombre'   => 'nullable|string|max:255',
-            'coordenada_latitud' => 'nullable|numeric',
-            'coordenada_longitud' => 'nullable|numeric',
+            'ubicacion_nombre'   => 'required|string|max:255',
+            'coordenada_latitud' => 'required|numeric',
+            'coordenada_longitud' => 'required|numeric',
         ], [
-            'telefono_movil.regex' => 'El teléfono debe tener exactamente 10 dígitos numéricos.',
-            'oficios.required'     => 'Debes seleccionar al menos un oficio.',
-            'oficios.min'          => 'Debes seleccionar al menos un oficio.',
+            'telefono_movil.regex'   => 'El teléfono debe tener exactamente 10 dígitos numéricos.',
+            'oficios.required'       => 'Debes seleccionar al menos un oficio.',
+            'oficios.min'            => 'Debes seleccionar al menos un oficio.',
+            'ubicacion_nombre.required' => 'La ubicación es obligatoria.',
+            'coordenada_latitud.required' => 'Las coordenadas son obligatorias. Presiona "Obtener".',
         ]);
 
         if ($request->hasFile('avatar')) {

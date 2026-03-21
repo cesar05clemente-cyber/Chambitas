@@ -92,6 +92,44 @@
                     </script>
                 </div>
 
+                {{-- Ubicación --}}
+                <div class="space-y-3">
+                    <label class="block text-gray-700 font-bold mb-2 text-sm">Ubicación</label>
+
+                    <div class="space-y-1">
+                        <label class="block text-xs font-semibold text-gray-600">Nombre del lugar</label>
+                        <input type="text" name="ubicacion_nombre" id="ubicacion_nombre"
+                            value="{{ old('ubicacion_nombre') }}" placeholder="Presiona 'Obtener' para llenar"
+                            class="w-full px-4 py-3 bg-gray-100 border border-gray-200 rounded-xl focus:ring-2 focus:ring-yellow-400 outline-none transition-all text-gray-700 cursor-not-allowed"
+                            readonly required>
+                        @error('ubicacion_nombre') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+                    </div>
+
+                    {{-- Hidden coord inputs --}}
+                    <input type="hidden" name="coordenada_latitud" id="coordenada_latitud"
+                        value="{{ old('coordenada_latitud') }}">
+                    <input type="hidden" name="coordenada_longitud" id="coordenada_longitud"
+                        value="{{ old('coordenada_longitud') }}">
+                    @error('coordenada_latitud') <p class="text-red-500 text-xs mt-1">Coordenadas requeridas.</p> @enderror
+
+                    {{-- Geo Status --}}
+                    <div class="bg-blue-50 text-blue-800 p-3 rounded-lg text-sm flex items-start gap-2" id="geo-status">
+                        <i data-lucide="map-pin" class="w-5 h-5 shrink-0"></i>
+                        <span id="geo-text">Obtener mi ubicación actual automáticamente</span>
+                        <button type="button" id="geo-btn"
+                            class="ml-auto text-xs bg-yellow-500 text-white px-3 py-1 rounded-lg hover:bg-yellow-600 transition shrink-0 font-bold">
+                            Obtener
+                        </button>
+                    </div>
+
+                    {{-- Mapa preview --}}
+                    <div id="map-container"
+                        class="border-2 border-gray-300 rounded-2xl overflow-hidden w-full h-48 shadow-lg hidden">
+                        <iframe id="map-iframe" src="" width="100%" height="100%" style="border:0;" allowfullscreen=""
+                            loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                    </div>
+                </div>
+
                 <!-- Document Upload -->
                 <div>
                     <label class="block text-gray-700 font-bold mb-2 text-sm">Foto de Identificación (INE/DNI)</label>
@@ -155,4 +193,95 @@
             </form>
         </div>
     </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const geoBtn = document.getElementById('geo-btn');
+            const geoText = document.getElementById('geo-text');
+            const geoStatus = document.getElementById('geo-status');
+            const latInput = document.getElementById('coordenada_latitud');
+            const lonInput = document.getElementById('coordenada_longitud');
+            const mapContainer = document.getElementById('map-container');
+            const mapIframe = document.getElementById('map-iframe');
+            const ubicInput = document.getElementById('ubicacion_nombre');
+
+            // ─── Reverse geocoding con Nominatim (gratuito, mayor precisión) ─────
+            async function obtenerNombreLugar(lat, lon) {
+                try {
+                    const res = await fetch(
+                        `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}&zoom=18&addressdetails=1&accept-language=es`,
+                        { headers: { 'Accept-Language': 'es' } }
+                    );
+                    const data = await res.json();
+                    const addr = data.address || {};
+
+                    // Prioridad: colonia > barrio > pueblo > ciudad > municipio > estado
+                    const colonia = addr.suburb || addr.neighbourhood || addr.quarter || addr.village || addr.hamlet || '';
+                    const ciudad = addr.city || addr.town || addr.municipality || addr.county || '';
+                    const estado = addr.state || '';
+
+                    const partes = [colonia, ciudad, estado].filter(Boolean);
+                    return partes.length ? partes.join(', ') : (data.display_name?.split(',').slice(0, 4).join(',').trim() || '');
+                } catch (e) {
+                    return '';
+                }
+            }
+            // ─────────────────────────────────────────────────────────────────────
+
+            geoBtn.addEventListener('click', function () {
+                if (!navigator.geolocation) {
+                    geoText.textContent = 'Tu navegador no soporta geolocalización.';
+                    return;
+                }
+                geoText.textContent = 'Obteniendo ubicación...';
+                geoBtn.disabled = true;
+
+                navigator.geolocation.getCurrentPosition(
+                    async function (pos) {
+                        const lat = pos.coords.latitude;
+                        const lon = pos.coords.longitude;
+
+                        // 1. Guardar coordenadas
+                        latInput.value = lat;
+                        lonInput.value = lon;
+
+                        // 2. Obtener nombre del lugar con colonia incluida
+                        geoText.textContent = 'Obteniendo dirección...';
+                        const nombreLugar = await obtenerNombreLugar(lat, lon);
+                        if (nombreLugar) {
+                            ubicInput.value = nombreLugar;
+                            ubicInput.classList.add('ring-2', 'ring-green-400');
+                        }
+
+                        // 3. Actualizar mapa
+                        mapIframe.src = `https://maps.google.com/maps?q=${lat},${lon}&z=16&output=embed`;
+                        mapContainer.classList.remove('hidden');
+
+                        // 4. Actualizar estado visual (Verde)
+                        geoStatus.classList.remove('bg-blue-50', 'text-blue-800');
+                        geoStatus.classList.add('bg-green-50', 'text-green-800');
+                        geoText.textContent = nombreLugar ? `✓ ${nombreLugar}` : 'Ubicación obtenida correctamente';
+                        geoBtn.textContent = 'Actualizar';
+                        geoBtn.disabled = false;
+                        geoBtn.classList.remove('bg-yellow-500', 'hover:bg-yellow-600');
+                        geoBtn.classList.add('bg-green-600', 'hover:bg-green-700');
+                    },
+                    function (err) {
+                        geoStatus.classList.remove('bg-blue-50', 'text-blue-800');
+                        geoStatus.classList.add('bg-red-50', 'text-red-800');
+                        let msg = 'Error al obtener ubicación.';
+                        if (err.code === 1) msg = 'Permiso de ubicación denegado. Actívalo en tu navegador.';
+                        else if (err.code === 2) msg = 'Ubicación no disponible. Verifica tu conexión.';
+                        else if (err.code === 3) msg = 'Tiempo agotado. Intenta de nuevo.';
+                        geoText.textContent = msg;
+                        geoBtn.textContent = 'Reintentar';
+                        geoBtn.disabled = false;
+                        geoBtn.classList.remove('bg-yellow-500', 'hover:bg-yellow-600');
+                        geoBtn.classList.add('bg-red-600', 'hover:bg-red-700');
+                    },
+                    { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+                );
+            });
+        });
+    </script>
 @endsection

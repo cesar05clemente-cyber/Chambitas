@@ -152,6 +152,40 @@
                             <p class="text-red-500 text-xs mt-1 ml-1">{{ $message }}</p>
                         @enderror
                     </div>
+
+                    <!-- Ubicación -->
+                    <div class="md:col-span-2 bg-white/40 p-5 rounded-2xl border border-white/50 space-y-4">
+                        <label class="block text-yellow-900 font-bold ml-1 mb-1 text-sm uppercase tracking-wider">Ubicación</label>
+                        
+                        <div class="space-y-1">
+                            <label class="block text-xs font-semibold text-yellow-800 ml-1">Nombre del lugar (Automático)</label>
+                            <input type="text" name="ubicacion_nombre" id="ubicacion_nombre"
+                                value="{{ old('ubicacion_nombre') }}" placeholder="Presiona 'Obtener' para llenar"
+                                class="w-full px-4 py-3 bg-white/80 border-none rounded-xl focus:ring-2 focus:ring-blue-600 outline-none shadow-sm text-gray-900 cursor-not-allowed"
+                                readonly required>
+                            @error('ubicacion_nombre') <p class="text-red-600 text-xs mt-1 ml-1 font-semibold">{{ $message }}</p> @enderror
+                        </div>
+
+                        {{-- Hidden coord inputs --}}
+                        <input type="hidden" name="coordenada_latitud" id="coordenada_latitud" value="{{ old('coordenada_latitud') }}">
+                        <input type="hidden" name="coordenada_longitud" id="coordenada_longitud" value="{{ old('coordenada_longitud') }}">
+
+                        {{-- Geo Status & Button --}}
+                        <div class="bg-blue-50/80 text-blue-900 p-3 rounded-xl text-sm flex items-center gap-2 border border-blue-200" id="geo-status">
+                            <i data-lucide="map-pin" class="w-5 h-5 shrink-0 text-blue-600"></i>
+                            <span id="geo-text" class="font-medium">Obtener mi ubicación actual automáticamente</span>
+                            <button type="button" id="geo-btn"
+                                class="ml-auto text-xs bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition font-bold shrink-0 shadow-md">
+                                Obtener
+                            </button>
+                        </div>
+
+                        {{-- Mapa preview --}}
+                        <div id="map-container" class="border-2 border-white rounded-2xl overflow-hidden w-full h-48 shadow-inner hidden">
+                            <iframe id="map-iframe" src="" width="100%" height="100%" style="border:0;" allowfullscreen=""
+                                loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- Passwords -->
@@ -336,5 +370,81 @@
             }
         });
         // ──────────────────────────────────────────────────────────────────────
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const geoBtn = document.getElementById('geo-btn');
+            const geoText = document.getElementById('geo-text');
+            const geoStatus = document.getElementById('geo-status');
+            const latInput = document.getElementById('coordenada_latitud');
+            const lonInput = document.getElementById('coordenada_longitud');
+            const mapContainer = document.getElementById('map-container');
+            const mapIframe = document.getElementById('map-iframe');
+            const ubicInput = document.getElementById('ubicacion_nombre');
+
+            async function obtenerNombreLugar(lat, lon) {
+                try {
+                    const res = await fetch(
+                        `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}&zoom=18&addressdetails=1&accept-language=es`,
+                        { headers: { 'Accept-Language': 'es' } }
+                    );
+                    const data = await res.json();
+                    const addr = data.address || {};
+                    const colonia = addr.suburb || addr.neighbourhood || addr.quarter || addr.village || addr.hamlet || '';
+                    const ciudad = addr.city || addr.town || addr.municipality || addr.county || '';
+                    const estado = addr.state || '';
+                    const partes = [colonia, ciudad, estado].filter(Boolean);
+                    return partes.length ? partes.join(', ') : (data.display_name?.split(',').slice(0, 4).join(',').trim() || '');
+                } catch (e) {
+                    return '';
+                }
+            }
+
+            geoBtn.addEventListener('click', function () {
+                if (!navigator.geolocation) {
+                    geoText.textContent = 'Tu navegador no soporta geolocalización.';
+                    return;
+                }
+                geoText.textContent = 'Obteniendo ubicación...';
+                geoBtn.disabled = true;
+
+                navigator.geolocation.getCurrentPosition(
+                    async function (pos) {
+                        const lat = pos.coords.latitude;
+                        const lon = pos.coords.longitude;
+                        latInput.value = lat;
+                        lonInput.value = lon;
+                        geoText.textContent = 'Obteniendo dirección...';
+                        const nombreLugar = await obtenerNombreLugar(lat, lon);
+                        if (nombreLugar) {
+                            ubicInput.value = nombreLugar;
+                            ubicInput.classList.add('ring-2', 'ring-blue-600');
+                        }
+                        mapIframe.src = `https://maps.google.com/maps?q=${lat},${lon}&z=16&output=embed`;
+                        mapContainer.classList.remove('hidden');
+                        geoStatus.classList.remove('bg-blue-50/80', 'text-blue-900', 'border-blue-200');
+                        geoStatus.classList.add('bg-green-50/80', 'text-green-900', 'border-green-200');
+                        geoText.textContent = nombreLugar ? `✓ ${nombreLugar}` : 'Ubicación obtenida correctamente';
+                        geoBtn.textContent = 'Actualizar';
+                        geoBtn.disabled = false;
+                        geoBtn.classList.remove('bg-blue-600', 'hover:bg-blue-700');
+                        geoBtn.classList.add('bg-green-600', 'hover:bg-green-700');
+                    },
+                    function (err) {
+                        geoStatus.classList.remove('bg-blue-50/80', 'text-blue-900', 'border-blue-200');
+                        geoStatus.classList.add('bg-red-50/80', 'text-red-900', 'border-red-200');
+                        let msg = 'Error al obtener ubicación.';
+                        if (err.code === 1) msg = 'Permiso denegado. Actívalo en tu navegador.';
+                        else if (err.code === 2) msg = 'Ubicación no disponible.';
+                        else if (err.code === 3) msg = 'Tiempo agotado.';
+                        geoText.textContent = msg;
+                        geoBtn.textContent = 'Reintentar';
+                        geoBtn.disabled = false;
+                        geoBtn.classList.remove('bg-blue-600', 'hover:bg-blue-700');
+                        geoBtn.classList.add('bg-red-600', 'hover:bg-red-700');
+                    },
+                    { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+                );
+            });
+        });
     </script>
 @endsection

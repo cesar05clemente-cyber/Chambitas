@@ -250,7 +250,7 @@ class ClienteController extends Controller
             \App\Models\LogMensajeria::create([
                 'id_canal'             => $canal->id_canal,
                 'id_remitente_usuario' => $userId,
-                'cuerpo_mensaje'       => $mensajeAuto,
+                'cuerpo_mensaje'       => $mensajeAuto . "\n\n [SID:{$solicitud->id_solicitud}]",
                 'timestamp_envio'      => now(),
                 'is_read'              => false,
             ]);
@@ -306,11 +306,13 @@ class ClienteController extends Controller
             'telefono_movil' => ['required', 'regex:/^[0-9]{10}$/'],
             'descripcion' => 'nullable|string',
             'avatar' => 'nullable|image|max:2048',
-            'ubicacion_nombre' => 'nullable|string|max:255',
-            'coordenada_latitud' => 'nullable|numeric',
-            'coordenada_longitud' => 'nullable|numeric',
+            'ubicacion_nombre' => 'required|string|max:255',
+            'coordenada_latitud' => 'required|numeric',
+            'coordenada_longitud' => 'required|numeric',
         ], [
             'telefono_movil.regex' => 'El teléfono debe tener exactamente 10 dígitos numéricos.',
+            'ubicacion_nombre.required' => 'La ubicación es obligatoria.',
+            'coordenada_latitud.required' => 'Las coordenadas son obligatorias. Presiona "Obtener".',
         ]);
 
         if ($request->hasFile('avatar')) {

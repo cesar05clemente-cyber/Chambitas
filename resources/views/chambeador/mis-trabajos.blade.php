@@ -60,7 +60,7 @@
 
                         <div class="p-4 bg-gray-50 border-t border-gray-100">
                             @if(isset($trabajo->canal_unificado))
-                                <a href="{{ route('chambeador.chat.show', $trabajo->canal_unificado->id_canal) }}" 
+                                <a href="{{ route('chambeador.chat.show', ['idCanal' => $trabajo->canal_unificado->id_canal, 'from' => 'mis-trabajos', 'scroll_to_sid' => $trabajo->id_solicitud]) }}" 
                                    class="block w-full bg-blue-600 hover:bg-blue-700 text-white text-center py-2 rounded-xl text-xs font-bold transition">
                                     Ir al Chat / Gestionar
                                 </a>
@@ -129,7 +129,7 @@
                                     Detalles
                                 </a>
                                 @if(isset($propuesta->canal_unificado))
-                                    <a href="{{ route('chambeador.chat.show', $propuesta->canal_unificado->id_canal) }}" 
+                                    <a href="{{ route('chambeador.chat.show', ['idCanal' => $propuesta->canal_unificado->id_canal, 'from' => 'mis-trabajos', 'scroll_to_sid' => $propuesta->id_solicitud]) }}" 
                                        class="flex-1 bg-green-600 hover:bg-green-700 text-white text-center py-2 rounded-xl text-xs font-bold transition">
                                         Chat
                                     </a>
@@ -188,7 +188,7 @@
                                         </td>
                                         <td class="px-6 py-4 text-right">
                                             @if(isset($item->canal_unificado))
-                                                <a href="{{ route('chambeador.chat.show', $item->canal_unificado->id_canal) }}" 
+                                                <a href="{{ route('chambeador.chat.show', ['idCanal' => $item->canal_unificado->id_canal, 'from' => 'mis-trabajos', 'scroll_to_sid' => $item->id_solicitud]) }}" 
                                                    class="text-blue-600 hover:text-blue-800 font-bold text-xs inline-flex items-center gap-1">
                                                     Ver Chat <i data-lucide="chevron-right" class="w-3 h-3"></i>
                                                 </a>
@@ -218,7 +218,7 @@
                                         </td>
                                         <td class="px-6 py-4 text-right">
                                             @if(isset($item->canal_unificado))
-                                                <a href="{{ route('chambeador.chat.show', $item->canal_unificado->id_canal) }}" 
+                                                <a href="{{ route('chambeador.chat.show', ['idCanal' => $item->canal_unificado->id_canal, 'from' => 'mis-trabajos', 'scroll_to_sid' => $item->id_solicitud]) }}" 
                                                    class="text-blue-600 hover:text-blue-800 font-bold text-xs inline-flex items-center gap-1">
                                                     Ver Chat <i data-lucide="chevron-right" class="w-3 h-3"></i>
                                                 </a>

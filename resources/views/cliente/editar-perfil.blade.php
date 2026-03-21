@@ -303,6 +303,18 @@
                     { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
                 );
             });
+
+            // Prevent form submission if no coordinates
+            const profileForm = document.getElementById('perfil-form');
+            profileForm.addEventListener('submit', function (e) {
+                if (!latInput.value || !lonInput.value) {
+                    e.preventDefault();
+                    geoStatus.classList.remove('bg-blue-50', 'bg-green-50');
+                    geoStatus.classList.add('bg-red-50', 'border-red-500', 'ring-2', 'ring-red-200');
+                    geoText.textContent = '¡La ubicación es obligatoria! Presiona "Obtener".';
+                    geoBtn.focus();
+                }
+            });
         });
     </script>
 @endsection

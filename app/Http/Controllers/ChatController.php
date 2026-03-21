@@ -278,7 +278,7 @@ class ChatController extends Controller
         LogMensajeria::create([
             'id_canal'             => $canal->id_canal,
             'id_remitente_usuario' => $userId,
-            'cuerpo_mensaje'       => '🔧 *Trabajo iniciado*' . "\n\n" . 'El chambeador ha comenzado el trabajo.',
+            'cuerpo_mensaje'       => '🔧 *Trabajo iniciado*' . "\n\n" . 'El chambeador ha comenzado el trabajo.' . "\n\n [SID:{$solicitud->id_solicitud}]",
             'timestamp_envio'      => now(),
             'is_read'              => false,
         ]);
@@ -300,7 +300,7 @@ class ChatController extends Controller
         LogMensajeria::create([
             'id_canal'             => $canal->id_canal,
             'id_remitente_usuario' => $userId,
-            'cuerpo_mensaje'       => '✅ *Trabajo terminado*' . "\n\n" . 'El chambeador ha marcado el trabajo como terminado. Por favor confírmalo cuando estés listo.',
+            'cuerpo_mensaje'       => '✅ *Trabajo terminado*' . "\n\n" . 'El chambeador ha marcado el trabajo como terminado. Por favor confírmalo cuando estés listo.' . "\n\n [SID:{$solicitud->id_solicitud}]",
             'timestamp_envio'      => now(),
             'is_read'              => false,
         ]);
@@ -322,7 +322,7 @@ class ChatController extends Controller
         LogMensajeria::create([
             'id_canal'             => $canal->id_canal,
             'id_remitente_usuario' => $userId,
-            'cuerpo_mensaje'       => '🎉 *¡Chambita completada!*' . "\n\n" . 'El cliente ha confirmado que el trabajo fue completado satisfactoriamente. ¡Gracias por usar Chambitas!',
+            'cuerpo_mensaje'       => '🎉 *¡Chambita completada!*' . "\n\n" . 'El cliente ha confirmado que el trabajo fue completado satisfactoriamente. ¡Gracias por usar Chambitas!' . "\n\n [SID:{$solicitud->id_solicitud}]",
             'timestamp_envio'      => now(),
             'is_read'              => false,
         ]);
