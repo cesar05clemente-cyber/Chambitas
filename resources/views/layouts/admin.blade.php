@@ -117,6 +117,10 @@
                     </a>
                 </li>
                 <li>
+                    <a href="{{ route('admin.reportes') }}"
+                        class="flex items-center px-6 py-3 {{ request()->routeIs('admin.reportes') ? 'bg-blue-600 text-white border-l-4 border-yellow-400' : 'text-slate-400 hover:bg-slate-800 hover:text-white transition-colors' }}">
+                        <i data-lucide="flag" class="w-5 h-5 mr-3"></i>
+                        <span class="font-medium">Reportes</span>
                         @php
                             $pendingReportes = 0;
                             try {
