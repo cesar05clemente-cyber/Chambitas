@@ -525,6 +525,27 @@ class ProposalController extends Controller
             }
 
             // Caso Normal: Es una propuesta que el chambeador hizo (eliminarla)
+            $solicitud = $propuesta->solicitud;
+            
+            if ($solicitud) {
+                // Notificar al cliente via Chat
+                $canal = \App\Models\CanalChat::encontrarOCrear($solicitud->id_cliente_usuario, Auth::id());
+                
+                if ($canal) {
+                    $mensajeRetirada = "🚫 *Propuesta retirada*\n\n"
+                        . "El chambeador ha retirado su propuesta para el trabajo: *{$solicitud->titulo_problema}*.\n\n"
+                        . " [SID:{$solicitud->id_solicitud}]";
+
+                    \App\Models\LogMensajeria::create([
+                        'id_canal'             => $canal->id_canal,
+                        'id_remitente_usuario' => Auth::id(),
+                        'cuerpo_mensaje'       => $mensajeRetirada,
+                        'timestamp_envio'      => now(),
+                        'is_read'              => false,
+                    ]);
+                }
+            }
+
             $propuesta->delete();
             return redirect()->route('chambeador.mis-trabajos')->with('success', 'Propuesta cancelada y eliminada exitosamente.');
 
