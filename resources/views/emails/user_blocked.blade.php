@@ -16,7 +16,11 @@
             <p style="margin: 5px 0 0 0; font-size: 14px; color: #555;"><em>"{{ $logBloqueo->motivo_detallado }}"</em></p>
         </div>
         
-        <p>Mientras tu cuenta este suspendida, no podras enviar ofertas ni iniciar nuevos trabajos. Si crees que esto es un error, puedes intentar apelar visitando nuestra plataforma e iniciando sesion para ver las instrucciones de apelacion.</p>
+        <p>Mientras tu cuenta este suspendida, no podras enviar ofertas ni iniciar nuevos trabajos. Si crees que esto es un error, puedes apelar esta decision haciendo clic en el siguiente boton:</p>
+        
+        <div style="text-align: center; margin: 30px 0;">
+            <a href="{{ url('/cuenta-suspendida') }}" style="background-color: #ef4444; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: bold;">Meter una Apelacion</a>
+        </div>
         
         <p>Atentamente,<br>Equipo de Seguridad de Chambitas</p>
     </div>
