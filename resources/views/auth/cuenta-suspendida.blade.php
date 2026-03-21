@@ -83,7 +83,7 @@
 
                     <!-- Imput de texto -->
                     <div class="p-4 bg-white border-t border-gray-100 flex gap-2">
-                        <input type="text" id="chat-input" class="flex-1 bg-gray-100 text-sm border-none rounded-xl px-4 py-3 focus:ring-2 focus:ring-green-500 outline-none" placeholder="Escribe un mensaje de seguimiento...">
+                        <input type="text" id="chat-input" maxlength="500" class="flex-1 bg-gray-100 text-sm border-none rounded-xl px-4 py-3 focus:ring-2 focus:ring-green-500 outline-none" placeholder="Escribe un mensaje de seguimiento (máx 500 caract.)...">
                         <button id="chat-send" class="bg-green-600 hover:bg-green-700 text-white rounded-xl px-6 font-bold shadow-md transition-all active:scale-95 flex items-center justify-center">
                             <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"></path></svg>
                         </button>

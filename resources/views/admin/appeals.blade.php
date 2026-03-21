@@ -112,7 +112,7 @@
 
         <!-- Input de Texto -->
         <div class="p-4 bg-white border-t border-slate-200 flex gap-2">
-            <input type="text" id="admin-chat-input" class="flex-1 bg-slate-100 border-none rounded-xl px-4 py-3 focus:ring-2 focus:ring-slate-800 outline-none text-sm" placeholder="Escribe tu respuesta al usuario...">
+            <input type="text" id="admin-chat-input" maxlength="500" class="flex-1 bg-slate-100 border-none rounded-xl px-4 py-3 focus:ring-2 focus:ring-slate-800 outline-none text-sm" placeholder="Escribe tu respuesta al usuario (máx 500 caract.)...">
             <button id="admin-chat-send" class="bg-slate-800 hover:bg-slate-900 text-white rounded-xl px-6 font-bold shadow-md transition-all active:scale-95 flex items-center justify-center">
                 Enviar
             </button>

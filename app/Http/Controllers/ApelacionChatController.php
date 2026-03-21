@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Auth;
 
 class ApelacionChatController extends Controller
 {
-    private function validateAccess(Request $request, $id_bloqueo, &$userResponse)
+    private function validateAccess(Request $request, $id_bloqueo)
     {
         $bloqueo = LogBloqueoUsuario::find($id_bloqueo);
         if (!$bloqueo) {
@@ -21,8 +21,7 @@ class ApelacionChatController extends Controller
             if (!Auth::check() || Auth::user()->id_rol != 1) {
                 return response()->json(['success' => false, 'message' => 'No autorizado.'], 403);
             }
-            $userResponse = Auth::user();
-            return $bloqueo;
+            return [$bloqueo, Auth::user()];
         }
 
         // Si es ruta de usuario, validar sesion
@@ -30,18 +29,18 @@ class ApelacionChatController extends Controller
         if (!$blockedUserId || $bloqueo->id_usuario != $blockedUserId) {
             return response()->json(['success' => false, 'message' => 'No autorizado para ver esta apelación.'], 403);
         }
-        $userResponse = \App\Models\User::find($blockedUserId);
-        return $bloqueo;
+        return [$bloqueo, \App\Models\User::find($blockedUserId)];
     }
 
     public function getMessages(Request $request, $id_bloqueo)
     {
-        $user = null;
-        $bloqueo = $this->validateAccess($request, $id_bloqueo, $user);
+        $access = $this->validateAccess($request, $id_bloqueo);
         
-        if ($bloqueo instanceof \Illuminate\Http\JsonResponse) {
-            return $bloqueo;
+        if ($access instanceof \Illuminate\Http\JsonResponse) {
+            return $access;
         }
+        
+        [$bloqueo, $user] = $access;
 
         $messages = ApelacionMensaje::with('remitente:id_usuario,nombre_completo,avatar')
             ->where('id_bloqueo', $id_bloqueo)
@@ -58,19 +57,20 @@ class ApelacionChatController extends Controller
 
     public function sendMessage(Request $request, $id_bloqueo)
     {
-        $user = null;
-        $bloqueo = $this->validateAccess($request, $id_bloqueo, $user);
+        $access = $this->validateAccess($request, $id_bloqueo);
 
-        if ($bloqueo instanceof \Illuminate\Http\JsonResponse) {
-            return $bloqueo;
+        if ($access instanceof \Illuminate\Http\JsonResponse) {
+            return $access;
         }
+
+        [$bloqueo, $user] = $access;
 
         if ($bloqueo->estado_apelacion == 'aprobada' || $bloqueo->estado_apelacion == 'rechazada') {
             return response()->json(['success' => false, 'message' => 'Esta apelación ya fue resuelta y el chat está cerrado.'], 403);
         }
 
         $request->validate([
-            'cuerpo_mensaje' => 'required|string|max:2000'
+            'cuerpo_mensaje' => 'required|string|max:500'
         ]);
 
         $isAdmin = $request->is('admin/*');
