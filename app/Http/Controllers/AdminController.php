@@ -439,9 +439,6 @@ class AdminController extends Controller
         return view('admin.reportes', compact('reportes', 'estado'));
     }
 
-    /**
-     * Resolver un reporte (desestimar, en revision, accion tomada).
-     */
     public function resolveReport(Request $request, $id)
     {
         $request->validate([
@@ -453,12 +450,20 @@ class AdminController extends Controller
         $admin = \Illuminate\Support\Facades\Auth::user();
 
         $reporte = \App\Models\ReporteUsuario::findOrFail($id);
+
+        // Map frontend estado to Database ENUM ('pendiente', 'resuelto', 'desestimado')
+        $estadoDB = match($request->estado) {
+            'desestimado'   => 'desestimado',
+            'accion_tomada' => 'resuelto',
+            default         => 'pendiente', // 'en_revision' gets mapped back to 'pendiente'
+        };
+
         $reporte->update([
-            'estado'           => $request->estado,
-            'nota_admin'       => $request->nota_admin,
+            'estado'           => $estadoDB,
+            'resolucion'       => $request->nota_admin, // The DB column is 'resolucion', not 'nota_admin'
             'id_admin_revisor' => $admin->id_usuario,
         ]);
 
-        return response()->json(['success' => true, 'message' => 'Reporte actualizado.']);
+        return response()->json(['success' => true, 'message' => 'Reporte resuelto y actualizado correctamente.']);
     }
 }

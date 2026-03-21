@@ -19,7 +19,8 @@ class ReporteUsuario extends Model
         'categoria',
         'descripcion',
         'estado',
-        'resolucion'
+        'resolucion',
+        'id_admin_revisor'
     ];
 
     public function reportador()
