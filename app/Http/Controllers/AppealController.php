@@ -62,9 +62,13 @@ class AppealController extends Controller
 
         $logBloqueo->update([
             'estado_apelacion' => 'pendiente',
-            // Si la base de datos no tiene una columna motivo_apelacion pero tenian chat o algo
-            // Guardamos el motivo inicial. Asumiremos que el frontend o la bd tienen donde meter esto
-            // O podemos iniciar el chat de apelacion automaticamente si la BD no tenia motivo
+        ]);
+
+        \App\Models\ApelacionMensaje::create([
+            'id_bloqueo' => $logBloqueo->id,
+            'id_remitente' => $blockedUserId,
+            'cuerpo_mensaje' => $request->motivo_apelacion,
+            'is_admin' => false
         ]);
 
         return response()->json([

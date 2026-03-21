@@ -63,7 +63,7 @@
                                 </button>
                             </form>
                             <!-- Abrir chat de la apelación -->
-                            <button onclick="alert('Esta es una vista previa simulada. El chat de apelación puede ser integrado aquí en el futuro usando un modal para el ID de bloqueo: {{ $appeal->id }}.')" class="bg-blue-100 text-blue-700 hover:bg-blue-200 p-2 rounded-lg transition-colors flex items-center justify-center" title="Ver conversacion de apelación">
+                            <button onclick="openAppealChat({{ $appeal->id }}, '{{ addslashes($appeal->usuario->nombre_completo ?? 'Usuario') }}', '{{ $appeal->estado_apelacion }}')" class="bg-blue-100 text-blue-700 hover:bg-blue-200 p-2 rounded-lg transition-colors flex items-center justify-center" title="Ver conversacion de apelación">
                                 <i data-lucide="message-square" class="w-5 h-5"></i>
                             </button>
                         </div>
@@ -88,4 +88,138 @@
     </div>
     @endif
 </div>
+
+<!-- Modal Chat de Apelación -->
+<div id="appeal-chat-modal" class="fixed inset-0 z-50 bg-black/50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl flex flex-col overflow-hidden max-h-[90vh]">
+        <!-- Header del Modal -->
+        <div class="bg-slate-800 p-4 flex justify-between items-center text-white">
+            <div>
+                <h3 class="font-bold text-lg" id="chat-modal-title">Chat de Apelación</h3>
+                <p class="text-xs text-slate-300" id="chat-modal-subtitle">Cargando...</p>
+            </div>
+            <button onclick="closeAppealChat()" class="text-slate-300 hover:text-white transition">
+                <i data-lucide="x" class="w-6 h-6"></i>
+            </button>
+        </div>
+        
+        <!-- Área de Mensajes -->
+        <div id="admin-chat-messages" class="flex-1 overflow-y-auto p-4 bg-slate-50 flex flex-col gap-3 min-h-[300px] relative">
+            <div class="absolute inset-0 flex items-center justify-center bg-slate-50/80 z-10" id="admin-chat-loader">
+                <svg class="animate-spin h-8 w-8 text-slate-800" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+            </div>
+        </div>
+
+        <!-- Input de Texto -->
+        <div class="p-4 bg-white border-t border-slate-200 flex gap-2">
+            <input type="text" id="admin-chat-input" class="flex-1 bg-slate-100 border-none rounded-xl px-4 py-3 focus:ring-2 focus:ring-slate-800 outline-none text-sm" placeholder="Escribe tu respuesta al usuario...">
+            <button id="admin-chat-send" class="bg-slate-800 hover:bg-slate-900 text-white rounded-xl px-6 font-bold shadow-md transition-all active:scale-95 flex items-center justify-center">
+                Enviar
+            </button>
+        </div>
+    </div>
+</div>
+
 @endsection
+
+@push('scripts')
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+    let currentAppealId = null;
+    let chatInterval = null;
+    const csrfToken = '{{ csrf_token() }}';
+
+    function openAppealChat(id, userName, status) {
+        currentAppealId = id;
+        document.getElementById('appeal-chat-modal').classList.remove('hidden');
+        document.getElementById('chat-modal-title').textContent = 'Apelación: ' + userName;
+        document.getElementById('chat-modal-subtitle').textContent = 'Estado: ' + status.toUpperCase();
+        
+        document.getElementById('admin-chat-loader').style.display = 'flex';
+        loadAdminMessages();
+        
+        // Polling cada 5 segundos
+        if(chatInterval) clearInterval(chatInterval);
+        chatInterval = setInterval(loadAdminMessages, 5000);
+    }
+
+    function closeAppealChat() {
+        document.getElementById('appeal-chat-modal').classList.add('hidden');
+        currentAppealId = null;
+        if(chatInterval) clearInterval(chatInterval);
+    }
+
+    function renderAdminMessage(msg, currentUserId) {
+        const isMine = (msg.is_admin);
+        const alignmentClass = isMine ? 'justify-end' : 'justify-start';
+        const bubbleColor = isMine ? 'bg-slate-800 text-white rounded-br-none' : 'bg-white text-gray-800 border border-gray-200 rounded-bl-none shadow-sm';
+        const name = isMine ? 'Staff (Tú)' : 'Usuario Bloqueado';
+        
+        return `
+        <div class="flex w-full ${alignmentClass} mb-2">
+            <div class="max-w-[75%] flex flex-col ${isMine ? 'items-end' : 'items-start'}">
+                <span class="text-[10px] text-gray-400 font-bold uppercase mb-1 px-1">${name}</span>
+                <div class="p-3 rounded-2xl ${bubbleColor} text-sm">
+                    ${msg.cuerpo_mensaje}
+                </div>
+            </div>
+        </div>`;
+    }
+
+    function loadAdminMessages() {
+        if(!currentAppealId) return;
+        fetch(`/admin/appeals/${currentAppealId}/chat/messages`)
+            .then(r => r.json())
+            .then(data => {
+                const loader = document.getElementById('admin-chat-loader');
+                if (loader) loader.style.display = 'none';
+
+                if (data.success) {
+                    const container = document.getElementById('admin-chat-messages');
+                    const wasAtBottom = container.scrollHeight - container.scrollTop === container.clientHeight;
+                    
+                    container.innerHTML = data.messages.map(m => renderAdminMessage(m, data.current_user_id)).join('');
+                    
+                    // Solo escrollear hacia abajo si estábamos en el fondo o si es la primera carga
+                    if(wasAtBottom || loader) {
+                        container.scrollTop = container.scrollHeight;
+                    }
+                }
+            })
+            .catch(console.error);
+    }
+
+    document.getElementById('admin-chat-send').addEventListener('click', () => {
+        const input = document.getElementById('admin-chat-input');
+        const text = input.value.trim();
+        if (!text || !currentAppealId) return;
+        
+        input.value = '';
+        input.disabled = true;
+
+        const formData = new FormData();
+        formData.append('_token', csrfToken);
+        formData.append('cuerpo_mensaje', text);
+
+        fetch(`/admin/appeals/${currentAppealId}/chat/send`, {
+            method: 'POST',
+            body: formData,
+            headers: { 'Accept': 'application/json' }
+        })
+        .then(r => r.json())
+        .then(data => {
+            input.disabled = false;
+            input.focus();
+            if (data.success) {
+                loadAdminMessages();
+            } else {
+                Swal.fire('Error', data.message || 'No se pudo enviar el mensaje', 'error');
+            }
+        });
+    });
+
+    document.getElementById('admin-chat-input').addEventListener('keypress', (e) => {
+        if(e.key === 'Enter') document.getElementById('admin-chat-send').click();
+    });
+</script>
+@endpush

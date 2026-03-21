@@ -29,4 +29,9 @@ class LogBloqueoUsuario extends Model
     {
         return $this->belongsTo(\App\Models\User::class, 'id_admin', 'id_usuario');
     }
+
+    public function mensajes()
+    {
+        return $this->hasMany(ApelacionMensaje::class, 'id_bloqueo');
+    }
 }
