@@ -7,10 +7,72 @@
 @push('styles')
     <!-- Flatpickr CSS -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/plugins/confirmDate/confirmDate.css">
     <link rel="stylesheet" type="text/css" href="https://npmcdn.com/flatpickr/dist/themes/material_blue.css">
     <style>
         .flatpickr-input {
             background-color: #f9fafb !important;
+        }
+        /* OK button styling */
+        .flatpickr-confirm {
+            background: #2563eb !important; /* blue-600 */
+            color: white !important;
+            padding: 10px !important;
+            text-transform: uppercase;
+            font-weight: bold;
+            font-size: 12px;
+            border-top: 1px solid #e5e7eb;
+        }
+        .flatpickr-confirm svg {
+            display: none !important;
+        }
+        /* Time inputs styling */
+        .flatpickr-time .flatpickr-hour, 
+        .flatpickr-time .flatpickr-minute,
+        .flatpickr-time .flatpickr-am-pm {
+            background-color: transparent !important;
+            color: #3f3f46 !important;
+            border-radius: 4px;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+        .flatpickr-time .flatpickr-hour:focus, 
+        .flatpickr-time .flatpickr-minute:focus,
+        .flatpickr-time .flatpickr-am-pm:focus {
+            background-color: #2563eb !important;
+            color: white !important;
+        }
+        .flatpickr-time .numInputWrapper:hover, 
+        .flatpickr-time .flatpickr-am-pm:hover {
+            background-color: #f3f4f6 !important;
+        }
+        .flatpickr-time .arrowUp, .flatpickr-time .arrowDown {
+            color: #9ca3af !important;
+        }
+        /* Close button styling */
+        .flatpickr-close-btn {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            cursor: pointer;
+            font-size: 20px;
+            font-weight: bold;
+            color: #ef4444; /* red-500 */
+            line-height: 1;
+            z-index: 100;
+            padding: 5px;
+            background: rgba(255,255,255,0.8);
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .flatpickr-close-btn:hover {
+            background: white;
+            color: #dc2626;
         }
     </style>
 @endpush
@@ -169,6 +231,7 @@
     <!-- Flatpickr JS -->
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <script src="https://npmcdn.com/flatpickr/dist/l10n/es.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/plugins/confirmDate/confirmDate.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             // Extraer fecha requerida de la descripción (si existe)
@@ -201,7 +264,24 @@
                 defaultDate: {!! $defaultDate !!},
                 time_24hr: false,
                 minuteIncrement: 15,
-                disableMobile: "true"
+                disableMobile: "true",
+                plugins: [
+                    new confirmDatePlugin({
+                        confirmText: "OK",
+                        showAlways: true,
+                        theme: "material_blue"
+                    })
+                ],
+                onReady: function(selectedDates, dateStr, instance) {
+                    const closeBtn = document.createElement("div");
+                    closeBtn.innerHTML = "&times;";
+                    closeBtn.className = "flatpickr-close-btn";
+                    closeBtn.title = "Cerrar";
+                    closeBtn.onclick = function() {
+                        instance.close();
+                    };
+                    instance.calendarContainer.appendChild(closeBtn);
+                }
             });
 
             // Restricción para el campo de precio (evitar e, +, -, .)
