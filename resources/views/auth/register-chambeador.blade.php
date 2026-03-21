@@ -154,28 +154,26 @@
                     </div>
 
                     <!-- Ubicación -->
-                    <div class="md:col-span-2 bg-white/40 p-5 rounded-2xl border border-white/50 space-y-4">
-                        <label class="block text-yellow-900 font-bold ml-1 mb-1 text-sm uppercase tracking-wider">Ubicación</label>
-                        
-                        <div class="space-y-1">
-                            <label class="block text-xs font-semibold text-yellow-800 ml-1">Nombre del lugar (Automático)</label>
+                    <div class="md:col-span-2 space-y-4">
+                        <div>
+                            <label class="block text-yellow-900 font-bold ml-1 mb-1 text-sm">Ubicación</label>
                             <input type="text" name="ubicacion_nombre" id="ubicacion_nombre"
                                 value="{{ old('ubicacion_nombre') }}" placeholder="Presiona 'Obtener' para llenar"
-                                class="w-full px-4 py-3 bg-white/80 border-none rounded-xl focus:ring-2 focus:ring-blue-600 outline-none shadow-sm text-gray-900 cursor-not-allowed"
+                                class="w-full px-4 py-3 bg-white rounded-xl border-none focus:ring-2 focus:ring-blue-600 outline-none shadow-sm text-gray-900 cursor-not-allowed"
                                 readonly required>
-                            @error('ubicacion_nombre') <p class="text-red-600 text-xs mt-1 ml-1 font-semibold">{{ $message }}</p> @enderror
+                            @error('ubicacion_nombre') <p class="text-red-500 text-xs mt-1 ml-1 font-semibold">{{ $message }}</p> @enderror
                         </div>
-
+                        
                         {{-- Hidden coord inputs --}}
                         <input type="hidden" name="coordenada_latitud" id="coordenada_latitud" value="{{ old('coordenada_latitud') }}">
                         <input type="hidden" name="coordenada_longitud" id="coordenada_longitud" value="{{ old('coordenada_longitud') }}">
 
                         {{-- Geo Status & Button --}}
-                        <div class="bg-blue-50/80 text-blue-900 p-3 rounded-xl text-sm flex items-center gap-2 border border-blue-200" id="geo-status">
-                            <i data-lucide="map-pin" class="w-5 h-5 shrink-0 text-blue-600"></i>
+                        <div class="bg-blue-50/80 text-blue-900 p-3 rounded-xl text-xs flex items-center gap-2 border border-blue-200" id="geo-status">
+                            <i data-lucide="map-pin" class="w-4 h-4 shrink-0 text-blue-600"></i>
                             <span id="geo-text" class="font-medium">Obtener mi ubicación actual automáticamente</span>
                             <button type="button" id="geo-btn"
-                                class="ml-auto text-xs bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition font-bold shrink-0 shadow-md">
+                                class="ml-auto text-[10px] bg-blue-600 text-white px-3 py-1.5 rounded-lg hover:bg-blue-700 transition font-bold shrink-0 shadow-md uppercase tracking-wider">
                                 Obtener
                             </button>
                         </div>
