@@ -92,32 +92,74 @@
                             class="w-full text-2xl font-bold text-gray-500 uppercase tracking-tight bg-gray-100 border-b-2 border-gray-300 outline-none pb-1 transition cursor-not-allowed"
                             placeholder="Nombre completo" readonly>
                     </div>
-                    <div class="flex flex-col">
-                        <label class="block text-[10px] font-bold text-gray-500 uppercase mb-1">Oficio</label>
-                        <div class="flex items-center">
-                            <div class="h-8 w-1.5 bg-yellow-500 mr-2"></div>
-                            <select name="oficio"
-                                class="text-lg font-bold text-black uppercase tracking-wider bg-transparent border-b-2 border-gray-300 focus:border-yellow-500 outline-none pb-1 transition w-48 cursor-pointer">
-                                <option value="" disabled {{ !$user->oficio ? 'selected' : '' }}>Selecciona...</option>
-                                <option value="Plomeria" {{ old('oficio', $user->oficio) == 'Plomeria' ? 'selected' : '' }}>Plomería</option>
-                                <option value="Electricidad" {{ old('oficio', $user->oficio) == 'Electricidad' ? 'selected' : '' }}>Electricidad</option>
-                                <option value="Carpinteria" {{ old('oficio', $user->oficio) == 'Carpinteria' ? 'selected' : '' }}>Carpintería</option>
-                                <option value="Albañileria" {{ old('oficio', $user->oficio) == 'Albañileria' ? 'selected' : '' }}>Albañilería</option>
-                                <option value="Pintura" {{ old('oficio', $user->oficio) == 'Pintura' ? 'selected' : '' }}>Pintura</option>
-                                <option value="Jardineria" {{ old('oficio', $user->oficio) == 'Jardineria' ? 'selected' : '' }}>Jardinería</option>
-                                <option value="Limpieza" {{ old('oficio', $user->oficio) == 'Limpieza' ? 'selected' : '' }}>Limpieza</option>
-                                <option value="Mecanica" {{ old('oficio', $user->oficio) == 'Mecanica' ? 'selected' : '' }}>Mecánica</option>
-                                <option value="Tecnologia" {{ old('oficio', $user->oficio) == 'Tecnologia' ? 'selected' : '' }}>Tecnología</option>
-                                <option value="Herreria" {{ old('oficio', $user->oficio) == 'Herreria' ? 'selected' : '' }}>Herrería</option>
-                                <option value="Cerrajeria" {{ old('oficio', $user->oficio) == 'Cerrajeria' ? 'selected' : '' }}>Cerrajería</option>
-                            </select>
-                        </div>
-                    </div>
                 </div>
-                <p class="text-xs text-orange-600 font-bold mb-8 italic">
+                @error('oficios')
+                    <p class="text-red-500 text-xs mb-2">{{ $message }}</p>
+                @enderror
+                <p class="text-xs text-orange-600 font-bold mb-4 italic">
                     Miembro desde
                     {{ $user->fecha_registro ? \Carbon\Carbon::parse($user->fecha_registro)->diffForHumans() : 'recién' }}
                 </p>
+
+                {{-- OFICIO(S) SECTION --}}
+                <section class="mb-6">
+                    <h2 class="text-gray-600 font-semibold mb-3 uppercase text-xs tracking-wider flex items-center gap-2">
+                        <span>Mis Oficios</span>
+                        <span class="text-[10px] font-normal text-gray-400 normal-case">(Selecciona uno o más)</span>
+                    </h2>
+                    @php
+                        $iconMap = [
+                            'Plomeria'    => ['icon'=>'droplets',   'color'=>'#0284C7','bg'=>'#e0f2fe'],
+                            'Electricidad'=> ['icon'=>'zap',        'color'=>'#D97706','bg'=>'#fef3c7'],
+                            'Carpinteria' => ['icon'=>'hammer',     'color'=>'#92400E','bg'=>'#fef4e4'],
+                            'Albañileria' => ['icon'=>'layers',     'color'=>'#475569','bg'=>'#f1f5f9'],
+                            'Pintura'     => ['icon'=>'paintbrush', 'color'=>'#7C3AED','bg'=>'#ede9fe'],
+                            'Jardineria'  => ['icon'=>'leaf',       'color'=>'#16A34A','bg'=>'#dcfce7'],
+                            'Limpieza'    => ['icon'=>'sparkles',   'color'=>'#EC4899','bg'=>'#fce7f3'],
+                            'Mecanica'    => ['icon'=>'wrench',     'color'=>'#EA580C','bg'=>'#fff0e6'],
+                            'Tecnologia'  => ['icon'=>'monitor',    'color'=>'#0D9488','bg'=>'#ccfbf1'],
+                            'Herreria'    => ['icon'=>'settings',   'color'=>'#64748B','bg'=>'#f8fafc'],
+                            'Cerrajeria'  => ['icon'=>'key-round',  'color'=>'#B45309','bg'=>'#fef9c3'],
+                        ];
+                        $oldOficios = old('oficios', $selectedIds ?? []);
+                    @endphp
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                        @foreach($categorias as $cat)
+                            @php
+                                $cfg  = $iconMap[$cat->nombre_servicio] ?? ['icon'=>'briefcase','color'=>'#6B7280','bg'=>'#F3F4F6'];
+                                $checked = in_array($cat->id_categoria, array_map('intval', (array)$oldOficios));
+                            @endphp
+                            <label for="oficio_{{ $cat->id_categoria }}"
+                                class="oficio-card cursor-pointer rounded-2xl border-2 p-3 flex flex-col items-center gap-2 transition-all select-none
+                                       {{ $checked ? 'border-blue-500 ring-2 ring-blue-300 bg-blue-50' : 'border-gray-200 bg-white hover:border-blue-300' }}">
+                                <input type="checkbox"
+                                    id="oficio_{{ $cat->id_categoria }}"
+                                    name="oficios[]"
+                                    value="{{ $cat->id_categoria }}"
+                                    class="sr-only oficio-checkbox"
+                                    {{ $checked ? 'checked' : '' }}>
+                                <div class="w-10 h-10 rounded-full flex items-center justify-center" style="background:{{ $cfg['bg'] }}">
+                                    <i data-lucide="{{ $cfg['icon'] }}" class="w-5 h-5" style="color:{{ $cfg['color'] }}"></i>
+                                </div>
+                                <span class="text-xs font-semibold text-center text-gray-700">{{ $cat->nombre_servicio }}</span>
+                            </label>
+                        @endforeach
+                    </div>
+                    <script>
+                        document.querySelectorAll('.oficio-checkbox').forEach(function(cb) {
+                            cb.addEventListener('change', function() {
+                                var card = this.closest('.oficio-card');
+                                if (this.checked) {
+                                    card.classList.add('border-blue-500','ring-2','ring-blue-300','bg-blue-50');
+                                    card.classList.remove('border-gray-200','bg-white');
+                                } else {
+                                    card.classList.remove('border-blue-500','ring-2','ring-blue-300','bg-blue-50');
+                                    card.classList.add('border-gray-200','bg-white');
+                                }
+                            });
+                        });
+                    </script>
+                </section>
 
                 <div class="space-y-6">
                     <section>

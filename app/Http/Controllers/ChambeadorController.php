@@ -7,8 +7,10 @@ use Illuminate\Support\Facades\Auth;
 // Importamos los modelos necesarios para que las consultas funcionen
 use App\Modules\ServicesAndProposals\Models\SolicitudServicio;
 use App\Modules\ServicesAndProposals\Models\PropuestaCotizacion;
+use App\Modules\ServicesAndProposals\Models\CategoriaServicio;
 use App\Models\LogMensajeria;
 use App\Models\CanalChat;
+use App\Models\TecnicoOficio;
 use App\Services\FirebaseService;
 
 class ChambeadorController extends Controller
@@ -311,7 +313,11 @@ class ChambeadorController extends Controller
     public function editarPerfil()
     {
         $user = Auth::user();
-        return view('chambeador.miperfiledit', compact('user'));
+        $categorias = CategoriaServicio::all();
+        $selectedIds = TecnicoOficio::where('id_usuario', $user->id_usuario)
+            ->pluck('id_categoria')
+            ->toArray();
+        return view('chambeador.miperfiledit', compact('user', 'categorias', 'selectedIds'));
     }
 
     /**
@@ -376,30 +382,45 @@ class ChambeadorController extends Controller
                 ->with('error', 'Este trabajo ya ha sido asignado a otro profesional o ya ha finalizado.');
         }
 
-        $categoriaAOficio = [
-            'Plomeria' => ['Plomeria', 'Plomero'],
-            'Plomería' => ['Plomeria', 'Plomero'],
-            'Electricidad' => ['Electricidad', 'Electricista'],
-            'Carpinteria' => ['Carpinteria', 'Carpintero'],
-            'Carpintería' => ['Carpinteria', 'Carpintero'],
-            'Albañileria' => ['Albañileria', 'Albañil'],
-            'Albañilería' => ['Albañileria', 'Albañil'],
-            'Pintura' => ['Pintura', 'Pintor'],
-            'Jardineria' => ['Jardineria', 'Jardinero'],
-            'Jardinería' => ['Jardineria', 'Jardinero'],
-            'Limpieza' => ['Limpieza', 'Limpiador', 'Limpiadora'],
-            'Mecanica' => ['Mecanica', 'Mecanico', 'Mecánica', 'Mecánico'],
-            'Tecnologia' => ['Tecnologia', 'Tecnología', 'Tecnico', 'Técnico'],
-            'Herreria' => ['Herreria', 'Herrería', 'Herrero'],
-            'Cerrajeria' => ['Cerrajeria', 'Cerrajería', 'Cerrajero'],
-        ];
+        // Verificar si tiene oficios múltiples en el pivot
+        $userOficioIds = TecnicoOficio::where('id_usuario', $user->id_usuario)
+            ->pluck('id_categoria')
+            ->toArray();
 
-        $oficiosValidos = $categoriaAOficio[$solicitudReal->categoria->nombre_servicio ?? ''] ?? null;
+        // Fallback a campo oficio si el pivot está vacío
+        if (empty($userOficioIds) && !empty($user->oficio)) {
+            $categoriaAOficio = [
+                'Plomeria'    => ['Plomeria', 'Plomero'],
+                'Plomería'    => ['Plomeria', 'Plomero'],
+                'Electricidad' => ['Electricidad', 'Electricista'],
+                'Carpinteria' => ['Carpinteria', 'Carpintero'],
+                'Carpintería' => ['Carpinteria', 'Carpintero'],
+                'Albañileria' => ['Albañileria', 'Albañil'],
+                'Albañilería' => ['Albañileria', 'Albañil'],
+                'Pintura'     => ['Pintura', 'Pintor'],
+                'Jardineria'  => ['Jardineria', 'Jardinero'],
+                'Jardinería'  => ['Jardineria', 'Jardinero'],
+                'Limpieza'    => ['Limpieza', 'Limpiador', 'Limpiadora'],
+                'Mecanica'    => ['Mecanica', 'Mecanico', 'Mecánica', 'Mecánico'],
+                'Tecnologia'  => ['Tecnologia', 'Tecnología', 'Tecnico', 'Técnico'],
+                'Herreria'    => ['Herreria', 'Herrería', 'Herrero'],
+                'Cerrajeria'  => ['Cerrajeria', 'Cerrajería', 'Cerrajero'],
+            ];
 
-        if ($oficiosValidos && !in_array($user->oficio, (array) $oficiosValidos)) {
-            $primerOficio = is_array($oficiosValidos) ? $oficiosValidos[0] : $oficiosValidos;
-            return redirect()->route('chambeador.servicios', ['cat' => $request->query('cat')])
-                ->with('error', 'Tu oficio actual (' . $user->oficio . ') no coincide con el requerido para este trabajo (' . $primerOficio . ').');
+            $oficiosValidos = $categoriaAOficio[$solicitudReal->categoria->nombre_servicio ?? ''] ?? null;
+            if ($oficiosValidos && !in_array($user->oficio, (array) $oficiosValidos)) {
+                $primerOficio = is_array($oficiosValidos) ? $oficiosValidos[0] : $oficiosValidos;
+                return redirect()->route('chambeador.servicios', ['cat' => $request->query('cat')])
+                    ->with('error', 'Tu oficio actual (' . $user->oficio . ') no coincide con el requerido para este trabajo (' . $primerOficio . ').');
+            }
+        } elseif (!empty($userOficioIds)) {
+            // Multi-oficio: check if the job's category is one of the user's oficios
+            $catReq = $solicitudReal->id_categoria_servicio;
+            if (!in_array($catReq, $userOficioIds)) {
+                $nombreCat = $solicitudReal->categoria->nombre_servicio ?? 'desconocida';
+                return redirect()->route('chambeador.servicios', ['cat' => $request->query('cat')])
+                    ->with('error', 'No tienes el oficio requerido para este trabajo (' . $nombreCat . '). Actualiza tu perfil para agregarlo.');
+            }
         }
 
         $solicitud = [
@@ -433,16 +454,18 @@ class ChambeadorController extends Controller
     public function updatePerfil(Request $request)
     {
         $validated = $request->validate([
-            'telefono_movil' => ['required', 'regex:/^[0-9]{10}$/'],
-            'oficio' => 'required|string|in:Plomeria,Electricidad,Carpinteria,Albañileria,Pintura,Jardineria,Limpieza,Mecanica,Tecnologia,Herreria,Cerrajeria',
-            'descripcion' => 'nullable|string',
-            'avatar' => 'nullable|image|max:2048',
-            'ubicacion_nombre' => 'nullable|string|max:255',
+            'telefono_movil'     => ['required', 'regex:/^[0-9]{10}$/'],
+            'oficios'            => 'required|array|min:1',
+            'oficios.*'          => 'integer|exists:catalogo_servicios_oficio,id_categoria',
+            'descripcion'        => 'nullable|string',
+            'avatar'             => 'nullable|image|max:2048',
+            'ubicacion_nombre'   => 'nullable|string|max:255',
             'coordenada_latitud' => 'nullable|numeric',
             'coordenada_longitud' => 'nullable|numeric',
         ], [
             'telefono_movil.regex' => 'El teléfono debe tener exactamente 10 dígitos numéricos.',
-            'oficio.in' => 'El oficio seleccionado no es válido.',
+            'oficios.required'     => 'Debes seleccionar al menos un oficio.',
+            'oficios.min'          => 'Debes seleccionar al menos un oficio.',
         ]);
 
         if ($request->hasFile('avatar')) {
@@ -454,7 +477,31 @@ class ChambeadorController extends Controller
         // Evitar que el usuario cambie su nombre_completo si ya existe
         unset($validated['nombre_completo']);
 
-        Auth::user()->update($validated);
+        /** @var \App\Models\User $user */
+        $user = Auth::user();
+
+        // Determine primary oficio for the backward-compat column
+        $primerCat = CategoriaServicio::find($validated['oficios'][0]);
+        $primerOficioNombre = $primerCat?->nombre_servicio;
+
+        // Update main user record
+        $user->update([
+            'telefono_movil'     => $validated['telefono_movil'],
+            'oficio'             => $primerOficioNombre,
+            'descripcion'        => $validated['descripcion'] ?? $user->descripcion,
+            'ubicacion_nombre'   => $validated['ubicacion_nombre'] ?? $user->ubicacion_nombre,
+            'coordenada_latitud' => $validated['coordenada_latitud'] ?? $user->coordenada_latitud,
+            'coordenada_longitud' => $validated['coordenada_longitud'] ?? $user->coordenada_longitud,
+        ] + (isset($validated['avatar']) ? ['avatar' => $validated['avatar']] : []));
+
+        // Sync pivot table: wipe old rows, insert new
+        TecnicoOficio::where('id_usuario', $user->id_usuario)->delete();
+        foreach ($validated['oficios'] as $catId) {
+            TecnicoOficio::create([
+                'id_usuario'   => $user->id_usuario,
+                'id_categoria' => $catId,
+            ]);
+        }
 
         return redirect()->route('chambeador.miperfil')
             ->with('success', '¡Perfil actualizado correctamente!');

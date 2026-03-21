@@ -80,27 +80,64 @@
                         @enderror
                     </div>
 
-                    <!-- Category/Profession (New Field for differentiation) -->
-                    <div>
-                        <label class="block text-yellow-900 font-bold ml-1 mb-1 text-sm">Oficio Principal</label>
-                        <select name="oficio" id="oficio" required
-                            class="w-full px-4 py-3 bg-white rounded-xl border-none focus:ring-2 focus:ring-blue-600 outline-none shadow-sm text-gray-900 appearance-none @error('oficio') ring-2 ring-red-500 @enderror">
-                            <option value="">Selecciona tu oficio...</option>
-                            <option value="Plomeria" {{ old('oficio') == 'Plomeria' ? 'selected' : '' }}>Plomería</option>
-                            <option value="Electricidad" {{ old('oficio') == 'Electricidad' ? 'selected' : '' }}>Electricidad</option>
-                            <option value="Carpinteria" {{ old('oficio') == 'Carpinteria' ? 'selected' : '' }}>Carpintería</option>
-                            <option value="Albañileria" {{ old('oficio') == 'Albañileria' ? 'selected' : '' }}>Albañilería</option>
-                            <option value="Pintura" {{ old('oficio') == 'Pintura' ? 'selected' : '' }}>Pintura</option>
-                            <option value="Jardineria" {{ old('oficio') == 'Jardineria' ? 'selected' : '' }}>Jardinería</option>
-                            <option value="Limpieza" {{ old('oficio') == 'Limpieza' ? 'selected' : '' }}>Limpieza</option>
-                            <option value="Mecanica" {{ old('oficio') == 'Mecanica' ? 'selected' : '' }}>Mecánica</option>
-                            <option value="Tecnologia" {{ old('oficio') == 'Tecnologia' ? 'selected' : '' }}>Tecnología</option>
-                            <option value="Herreria" {{ old('oficio') == 'Herreria' ? 'selected' : '' }}>Herrería</option>
-                            <option value="Cerrajeria" {{ old('oficio') == 'Cerrajeria' ? 'selected' : '' }}>Cerrajería</option>
-                        </select>
-                        @error('oficio')
-                            <p class="text-red-500 text-xs mt-1 ml-1">{{ $message }}</p>
+                    <!-- Oficios (Multi-Select Checkbox Grid) -->
+                    <div class="md:col-span-2">
+                        <label class="block text-yellow-900 font-bold ml-1 mb-2 text-sm">Oficios (selecciona los que dominas)</label>
+                        @error('oficios')
+                            <p class="text-red-600 text-xs mb-2 ml-1 font-semibold">{{ $message }}</p>
                         @enderror
+                        @php
+                            $iconMap = [
+                                'Plomeria'    => ['icon'=>'droplets',   'color'=>'#0284C7','bg'=>'#e0f2fe'],
+                                'Electricidad'=> ['icon'=>'zap',        'color'=>'#D97706','bg'=>'#fef3c7'],
+                                'Carpinteria' => ['icon'=>'hammer',     'color'=>'#92400E','bg'=>'#fef4e4'],
+                                'Albañileria' => ['icon'=>'layers',     'color'=>'#475569','bg'=>'#f1f5f9'],
+                                'Pintura'     => ['icon'=>'paintbrush', 'color'=>'#7C3AED','bg'=>'#ede9fe'],
+                                'Jardineria'  => ['icon'=>'leaf',       'color'=>'#16A34A','bg'=>'#dcfce7'],
+                                'Limpieza'    => ['icon'=>'sparkles',   'color'=>'#EC4899','bg'=>'#fce7f3'],
+                                'Mecanica'    => ['icon'=>'wrench',     'color'=>'#EA580C','bg'=>'#fff0e6'],
+                                'Tecnologia'  => ['icon'=>'monitor',    'color'=>'#0D9488','bg'=>'#ccfbf1'],
+                                'Herreria'    => ['icon'=>'settings',   'color'=>'#64748B','bg'=>'#f8fafc'],
+                                'Cerrajeria'  => ['icon'=>'key-round',  'color'=>'#B45309','bg'=>'#fef9c3'],
+                            ];
+                            $oldOficios = old('oficios', []);
+                        @endphp
+                        <div class="grid grid-cols-3 sm:grid-cols-4 gap-2">
+                            @foreach($categorias as $cat)
+                                @php
+                                    $cfg = $iconMap[$cat->nombre_servicio] ?? ['icon'=>'briefcase','color'=>'#6B7280','bg'=>'#F3F4F6'];
+                                    $isChecked = in_array($cat->id_categoria, array_map('intval', (array)$oldOficios));
+                                @endphp
+                                <label for="reg_oficio_{{ $cat->id_categoria }}"
+                                    class="reg-oficio-card cursor-pointer rounded-xl border-2 p-2.5 flex flex-col items-center gap-1.5 transition-all select-none
+                                           {{ $isChecked ? 'border-blue-500 ring-2 ring-blue-300 bg-white' : 'border-white/50 bg-white/60 hover:bg-white hover:border-blue-300' }}">
+                                    <input type="checkbox"
+                                        id="reg_oficio_{{ $cat->id_categoria }}"
+                                        name="oficios[]"
+                                        value="{{ $cat->id_categoria }}"
+                                        class="sr-only reg-oficio-checkbox"
+                                        {{ $isChecked ? 'checked' : '' }}>
+                                    <div class="w-9 h-9 rounded-full flex items-center justify-center" style="background:{{ $cfg['bg'] }}">
+                                        <i data-lucide="{{ $cfg['icon'] }}" class="w-4 h-4" style="color:{{ $cfg['color'] }}"></i>
+                                    </div>
+                                    <span class="text-[10px] font-semibold text-center text-gray-700 leading-tight">{{ $cat->nombre_servicio }}</span>
+                                </label>
+                            @endforeach
+                        </div>
+                        <script>
+                            document.querySelectorAll('.reg-oficio-checkbox').forEach(function(cb) {
+                                cb.addEventListener('change', function() {
+                                    var card = this.closest('.reg-oficio-card');
+                                    if (this.checked) {
+                                        card.classList.add('border-blue-500','ring-2','ring-blue-300','bg-white');
+                                        card.classList.remove('border-white/50','bg-white/60');
+                                    } else {
+                                        card.classList.remove('border-blue-500','ring-2','ring-blue-300');
+                                        card.classList.add('border-white/50','bg-white/60');
+                                    }
+                                });
+                            });
+                        </script>
                     </div>
 
                     <!-- Document Upload (New) -->

@@ -99,6 +99,29 @@ class User extends Authenticatable implements MustVerifyEmail // ✅ MODIFICADO
         return $this->hasOne(\App\Models\ExpedienteTecnico::class, 'id_usuario', 'id_usuario');
     }
 
+    /**
+     * Todos los técnico_oficios del chambeador (pivot id_usuario → id_categoria).
+     */
+    public function oficios()
+    {
+        return $this->hasMany(\App\Models\TecnicoOficio::class, 'id_usuario', 'id_usuario');
+    }
+
+    /**
+     * Categorías de servicio del chambeador (a través de tecnico_oficios).
+     */
+    public function categorias()
+    {
+        return $this->hasManyThrough(
+            \App\Modules\ServicesAndProposals\Models\CategoriaServicio::class,
+            \App\Models\TecnicoOficio::class,
+            'id_usuario',       // FK en tecnico_oficios → usuarios_sistema
+            'id_categoria',     // FK en catalogo_servicios_oficio → tecnico_oficios
+            'id_usuario',       // PK en usuarios_sistema
+            'id_categoria'      // FK local en tecnico_oficios → catalogo_servicios_oficio
+        );
+    }
+
     protected function casts(): array
     {
         return [

@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\User;
 use App\Models\CredencialesAcceso;
+use App\Models\TecnicoOficio;
+use App\Modules\ServicesAndProposals\Models\CategoriaServicio;
 use Laravel\Socialite\Facades\Socialite;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -62,7 +64,8 @@ class AuthController extends Controller
     {
         if (Auth::check())
             return $this->redirectBasedOnRole(Auth::user());
-        return view('auth.register-chambeador');
+        $categorias = CategoriaServicio::all();
+        return view('auth.register-chambeador', compact('categorias'));
     }
 
     public function showRegister()
@@ -289,7 +292,8 @@ class AuthController extends Controller
             'role' => 'required|in:cliente,chambeador',
             'telefono' => 'required_if:role,chambeador|digits:10',
             'documento' => 'required_if:role,chambeador|file|mimes:jpg,jpeg,png|max:5120',
-            'oficio' => 'required_if:role,chambeador|string|max:100',
+            'oficios' => 'required_if:role,chambeador|array|min:1',
+            'oficios.*' => 'integer|exists:catalogo_servicios_oficio,id_categoria',
             'terms' => 'required|accepted',
         ], [
             'nombre_completo.unique' => 'Ya existe una cuenta con ese nombre completo. ¿Ya tienes cuenta? Intenta iniciar sesión.',
@@ -300,25 +304,43 @@ class AuthController extends Controller
             'documento.required_if' => 'Debes subir tu documento de identidad.',
             'documento.mimes' => 'El documento debe ser un archivo de tipo: jpg, jpeg, png.',
             'documento.max' => 'El archivo no debe pesar más de 5MB.',
-            'oficio.required_if' => 'Debes seleccionar un oficio.',
+            'oficios.required_if' => 'Debes seleccionar al menos un oficio.',
+            'oficios.min' => 'Debes seleccionar al menos un oficio.',
         ]);
 
         DB::beginTransaction();
         try {
+            // Determine primary oficio name (for backward-compat column)
+            $primerOficioNombre = null;
+            if ($validated['role'] === 'chambeador' && !empty($validated['oficios'])) {
+                $cat = CategoriaServicio::find($validated['oficios'][0]);
+                $primerOficioNombre = $cat?->nombre_servicio;
+            }
+
             /** @var \App\Models\User $user */
             $user = User::query()->create([
                 'nombre_completo' => $validated['nombre_completo'],
-                'email' => $validated['email'],
-                'telefono_movil' => $validated['telefono'] ?? null,
-                'oficio' => $validated['oficio'] ?? null,
-                'id_rol' => $roleMap[$validated['role']],
-                'fecha_registro' => now(),
+                'email'           => $validated['email'],
+                'telefono_movil'  => $validated['telefono'] ?? null,
+                'oficio'          => $primerOficioNombre,
+                'id_rol'          => $roleMap[$validated['role']],
+                'fecha_registro'  => now(),
             ]);
 
             CredencialesAcceso::query()->create([
-                'id_usuario' => $user->id_usuario,
+                'id_usuario'    => $user->id_usuario,
                 'password_hash' => Hash::make($validated['password']),
             ]);
+
+            // Insert all selected oficios into the pivot table
+            if ($validated['role'] === 'chambeador' && !empty($validated['oficios'])) {
+                foreach ($validated['oficios'] as $catId) {
+                    TecnicoOficio::create([
+                        'id_usuario'  => $user->id_usuario,
+                        'id_categoria' => $catId,
+                    ]);
+                }
+            }
 
             if ($validated['role'] === 'chambeador' && $request->hasFile('documento')) {
                 $url = $this->firebaseService->uploadFile($request->file('documento'), 'documentos_identidad');
@@ -596,7 +618,8 @@ class AuthController extends Controller
         if (!session()->has('google_auth_user'))
             return redirect()->route('login');
         $googleUser = (object) session('google_auth_user');
-        return view('auth.complete-register', ['googleUser' => $googleUser]);
+        $categorias = CategoriaServicio::all();
+        return view('auth.complete-register', ['googleUser' => $googleUser, 'categorias' => $categorias]);
     }
 
     public function completeChambeadorRegister(Request $request)
@@ -607,29 +630,51 @@ class AuthController extends Controller
         $validated = $request->validate([
             'telefono' => 'required|digits:10',
             'documento' => 'required|file|mimes:jpg,jpeg,png|max:5120',
-            'oficio' => 'required|string',
+            'oficios' => 'required|array|min:1',
+            'oficios.*' => 'integer|exists:catalogo_servicios_oficio,id_categoria',
+        ], [
+            'oficios.required' => 'Debes seleccionar al menos un oficio.',
+            'oficios.min'      => 'Debes seleccionar al menos un oficio.',
         ]);
 
         DB::beginTransaction();
         try {
+            // Determine primary oficio name for backward compat
+            $primerCat = CategoriaServicio::find($validated['oficios'][0] ?? null);
+            $primerOficioNombre = $primerCat?->nombre_servicio;
+
             /** @var \App\Models\User|null $user */
             $user = session()->has('google_auth_existing_user_id')
                 ? User::query()->lockForUpdate()->find(session('google_auth_existing_user_id'))
                 : null;
 
             if ($user) {
-                $user->update(['telefono_movil' => $validated['telefono'], 'id_rol' => 2]);
+                $user->update([
+                    'telefono_movil' => $validated['telefono'],
+                    'oficio'         => $primerOficioNombre,
+                    'id_rol'         => 2,
+                ]);
             } else {
                 /** @var \App\Models\User $user */
                 $user = User::query()->create([
-                    'nombre_completo' => $googleUser->name,
-                    'email' => $googleUser->email,
-                    'telefono_movil' => $validated['telefono'],
-                    'google_id' => $googleUser->id,
-                    'avatar' => $googleUser->avatar,
-                    'id_rol' => 2,
+                    'nombre_completo'  => $googleUser->name,
+                    'email'            => $googleUser->email,
+                    'telefono_movil'   => $validated['telefono'],
+                    'google_id'        => $googleUser->id,
+                    'avatar'           => $googleUser->avatar,
+                    'oficio'           => $primerOficioNombre,
+                    'id_rol'           => 2,
                     'email_verified_at' => now(),
-                    'fecha_registro' => now(),
+                    'fecha_registro'   => now(),
+                ]);
+            }
+
+            // Sync oficios pivot: delete old, insert new
+            TecnicoOficio::where('id_usuario', $user->id_usuario)->delete();
+            foreach ($validated['oficios'] as $catId) {
+                TecnicoOficio::create([
+                    'id_usuario'  => $user->id_usuario,
+                    'id_categoria' => $catId,
                 ]);
             }
 

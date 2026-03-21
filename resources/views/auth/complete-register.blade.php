@@ -32,25 +32,64 @@
                      @error('telefono') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
                 </div>
 
-                <!-- Oficio -->
-                 <div>
-                    <label class="block text-gray-700 font-bold mb-2 text-sm">Oficio Principal</label>
-                    <select name="oficio" required
-                        class="w-full px-4 py-3 bg-gray-50 rounded-xl border border-gray-200 focus:ring-2 focus:ring-yellow-400 outline-none transition-all appearance-none">
-                        <option value="">Selecciona tu oficio...</option>
-                        <option value="Plomeria">Plomería</option>
-                        <option value="Electricidad">Electricidad</option>
-                        <option value="Carpinteria">Carpintería</option>
-                        <option value="Albañileria">Albañilería</option>
-                        <option value="Pintura">Pintura</option>
-                        <option value="Jardineria">Jardinería</option>
-                        <option value="Limpieza">Limpieza</option>
-                        <option value="Mecanica">Mecánica</option>
-                        <option value="Tecnologia">Tecnología</option>
-                        <option value="Herreria">Herrería</option>
-                        <option value="Cerrajeria">Cerrajería</option>
-                    </select>
-                    @error('oficio') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
+                <!-- Oficios (Multi-Select Checkbox Grid) -->
+                <div>
+                    <label class="block text-gray-700 font-bold mb-2 text-sm">Oficios (selecciona los que dominas)</label>
+                    @error('oficios')
+                        <p class="text-red-500 text-xs mb-2 font-semibold">{{ $message }}</p>
+                    @enderror
+                    @php
+                        $iconMap = [
+                            'Plomeria'    => ['icon'=>'droplets',   'color'=>'#0284C7','bg'=>'#e0f2fe'],
+                            'Electricidad'=> ['icon'=>'zap',        'color'=>'#D97706','bg'=>'#fef3c7'],
+                            'Carpinteria' => ['icon'=>'hammer',     'color'=>'#92400E','bg'=>'#fef4e4'],
+                            'Albañileria' => ['icon'=>'layers',     'color'=>'#475569','bg'=>'#f1f5f9'],
+                            'Pintura'     => ['icon'=>'paintbrush', 'color'=>'#7C3AED','bg'=>'#ede9fe'],
+                            'Jardineria'  => ['icon'=>'leaf',       'color'=>'#16A34A','bg'=>'#dcfce7'],
+                            'Limpieza'    => ['icon'=>'sparkles',   'color'=>'#EC4899','bg'=>'#fce7f3'],
+                            'Mecanica'    => ['icon'=>'wrench',     'color'=>'#EA580C','bg'=>'#fff0e6'],
+                            'Tecnologia'  => ['icon'=>'monitor',    'color'=>'#0D9488','bg'=>'#ccfbf1'],
+                            'Herreria'    => ['icon'=>'settings',   'color'=>'#64748B','bg'=>'#f8fafc'],
+                            'Cerrajeria'  => ['icon'=>'key-round',  'color'=>'#B45309','bg'=>'#fef9c3'],
+                        ];
+                        $oldOficios = old('oficios', []);
+                    @endphp
+                    <div class="grid grid-cols-3 gap-2.5">
+                        @foreach($categorias as $cat)
+                            @php
+                                $cfg = $iconMap[$cat->nombre_servicio] ?? ['icon'=>'briefcase','color'=>'#6B7280','bg'=>'#F3F4F6'];
+                                $isChecked = in_array($cat->id_categoria, array_map('intval', (array)$oldOficios));
+                            @endphp
+                            <label for="cof_{{ $cat->id_categoria }}"
+                                class="cof-card cursor-pointer rounded-xl border-2 p-2.5 flex flex-col items-center gap-1.5 transition-all select-none bg-gray-50
+                                       {{ $isChecked ? 'border-yellow-400 ring-2 ring-yellow-300 bg-yellow-50' : 'border-gray-200 hover:border-yellow-300' }}">
+                                <input type="checkbox"
+                                    id="cof_{{ $cat->id_categoria }}"
+                                    name="oficios[]"
+                                    value="{{ $cat->id_categoria }}"
+                                    class="sr-only cof-checkbox"
+                                    {{ $isChecked ? 'checked' : '' }}>
+                                <div class="w-9 h-9 rounded-full flex items-center justify-center" style="background:{{ $cfg['bg'] }}">
+                                    <i data-lucide="{{ $cfg['icon'] }}" class="w-4 h-4" style="color:{{ $cfg['color'] }}"></i>
+                                </div>
+                                <span class="text-[10px] font-semibold text-center text-gray-700 leading-tight">{{ $cat->nombre_servicio }}</span>
+                            </label>
+                        @endforeach
+                    </div>
+                    <script>
+                        document.querySelectorAll('.cof-checkbox').forEach(function(cb) {
+                            cb.addEventListener('change', function() {
+                                var card = this.closest('.cof-card');
+                                if (this.checked) {
+                                    card.classList.add('border-yellow-400','ring-2','ring-yellow-300','bg-yellow-50');
+                                    card.classList.remove('border-gray-200');
+                                } else {
+                                    card.classList.remove('border-yellow-400','ring-2','ring-yellow-300','bg-yellow-50');
+                                    card.classList.add('border-gray-200');
+                                }
+                            });
+                        });
+                    </script>
                 </div>
 
                 <!-- Document Upload -->
