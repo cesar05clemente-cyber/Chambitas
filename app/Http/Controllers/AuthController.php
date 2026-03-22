@@ -399,7 +399,14 @@ class AuthController extends Controller
         $role = $request->input('role', 'cliente');
         $action = $request->input('action', 'login');
         $isCapacitor = $request->input('capacitor') == '1';
-        
+
+        // Guardamos el rol e intención en sesión como respaldo confiable
+        // (el parámetro 'state' de OAuth puede llegar alterado o vacío)
+        session([
+            'google_intent_role'   => $role,
+            'google_intent_action' => $action,
+        ]);
+
         // --- NUEVO: Usar el state de OAuth en lugar de cookies de sesión ---
         // Codificamos la intención en base64 para que sobreviva el ida y vuelta de Chrome Custom Tabs
         $statePayload = base64_encode(json_encode([
@@ -424,17 +431,22 @@ class AuthController extends Controller
     public function handleGoogleCallback(Request $request)
     {
         try {
-            // --- NUEVO: Extraer la metadata del parametro 'state' ---
+            // --- Extraer la metadata del parametro 'state' ---
             $stateParam = $request->input('state');
             $metadata = $stateParam ? json_decode(base64_decode($stateParam), true) : [];
-            
-            $intentRole = $metadata['role'] ?? 'cliente';
-            $authAction = $metadata['action'] ?? 'login';
+
+            // Si el state no se pudo decodificar correctamente, usamos la sesión como respaldo
+            // Esto evita que el rol quede como 'cliente' por defecto cuando se registra un chambeador
+            $intentRole = $metadata['role'] ?? session('google_intent_role', 'cliente');
+            $authAction = $metadata['action'] ?? session('google_intent_action', 'login');
             $isCapacitor = !empty($metadata['capacitor']);
 
+            // Limpiamos los valores de respaldo de la sesión una vez leídos
+            session()->forget(['google_intent_role', 'google_intent_action']);
+
             Log::info('Google Auth Callback Received', [
-                'has_state' => !empty($stateParam),
-                'role_intent' => $intentRole,
+                'has_state'    => !empty($stateParam),
+                'role_intent'  => $intentRole,
                 'action_intent' => $authAction,
                 'is_capacitor' => $isCapacitor
             ]);
