@@ -74,14 +74,6 @@
                                     Chat no disponible
                                 </button>
                             @endif
-                                   class="block w-full bg-blue-600 hover:bg-blue-700 text-white text-center py-2 rounded-xl text-xs font-bold transition">
-                                    Ir al Chat / Gestionar
-                                </a>
-                            @else
-                                <button class="w-full bg-gray-300 text-white py-2 rounded-xl text-xs font-bold cursor-not-allowed" disabled>
-                                    Chat no disponible
-                                </button>
-                            @endif
                             @if($trabajo->cliente)
                             <button onclick="openReportClienteModal({{ $trabajo->cliente->id_usuario }}, '{{ addslashes($trabajo->cliente->nombre_completo) }}')"
                                 class="w-full flex items-center justify-center gap-1.5 text-xs text-gray-400 hover:text-red-500 py-1 transition-colors">
@@ -226,12 +218,6 @@
                                             @else
                                                 <span class="text-gray-300 text-xs">Sin chat</span>
                                             @endif
-                                                   class="text-blue-600 hover:text-blue-800 font-bold text-xs inline-flex items-center gap-1">
-                                                    Ver Chat <i data-lucide="chevron-right" class="w-3 h-3"></i>
-                                                </a>
-                                            @else
-                                                <span class="text-gray-300 text-xs">Sin chat</span>
-                                            @endif
                                             @if($item->cliente)
                                             <button onclick="openReportClienteModal({{ $item->cliente->id_usuario }}, '{{ addslashes($item->cliente->nombre_completo) }}')"
                                                 class="text-[10px] text-gray-400 hover:text-red-500 font-bold inline-flex items-center gap-1 transition-colors">
@@ -279,12 +265,6 @@
                                                 </a>
                                             @elseif(isset($canalRechazada))
                                                 <a href="{{ route('chambeador.chat.show', $canalRechazada->id_canal) }}" 
-                                                   class="text-blue-600 hover:text-blue-800 font-bold text-xs inline-flex items-center gap-1">
-                                                    Ver Chat <i data-lucide="chevron-right" class="w-3 h-3"></i>
-                                                </a>
-                                            @else
-                                                <span class="text-gray-300 text-xs">Sin chat</span>
-                                            @endif
                                                    class="text-blue-600 hover:text-blue-800 font-bold text-xs inline-flex items-center gap-1">
                                                     Ver Chat <i data-lucide="chevron-right" class="w-3 h-3"></i>
                                                 </a>
