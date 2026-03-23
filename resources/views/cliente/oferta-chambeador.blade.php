@@ -42,7 +42,18 @@
                                 {{ strtoupper(substr($propuesta->tecnico->nombre_completo ?? 'C', 0, 1)) }}
                             </div>
                             <div class="flex-1">
-                                <p class="font-bold text-gray-900">{{ $propuesta->tecnico->nombre_completo ?? 'Chambeador' }}</p>
+                                {{-- ✅ Nombre + botón Ver perfil --}}
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <p class="font-bold text-gray-900">{{ $propuesta->tecnico->nombre_completo ?? 'Chambeador' }}</p>
+                                    @if($propuesta->tecnico)
+                                        <a href="{{ route('cliente.chambeador-perfil', $propuesta->tecnico->id_usuario) }}"
+                                            class="text-[10px] font-bold text-blue-600 bg-blue-50 hover:bg-blue-100 border border-blue-200 px-2 py-0.5 rounded-full transition flex items-center gap-1"
+                                            title="Ver perfil y reseñas">
+                                            <i data-lucide="user" class="w-3 h-3"></i>
+                                            Ver perfil
+                                        </a>
+                                    @endif
+                                </div>
                                 @if($propuesta->id_estatus_propuesta == 2)
                                     <span class="text-xs font-bold text-green-600 bg-green-100 px-2 py-0.5 rounded-full">✅ Aceptada</span>
                                 @else
@@ -130,6 +141,7 @@
         @endif
 
     </div>
+
     {{-- ===== MODAL REPORTAR ===== --}}
     <div id="reportarModal" class="hidden fixed inset-0 bg-gray-900 bg-opacity-50 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
         <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md border-t-4 border-red-500 overflow-hidden">

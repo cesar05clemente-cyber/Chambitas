@@ -8,17 +8,13 @@
         <!-- Tarjeta de Perfil (Izquierda) -->
         <div class="w-full md:w-80 flex flex-col items-center">
             <div class="relative z-10 -mb-24">
-                <!-- Círculo de Foto -->
-                <div
-                    class="w-56 h-56 bg-white rounded-full border-4 border-[#E69E2E] shadow-xl flex items-center justify-center overflow-hidden">
+                <div class="w-56 h-56 bg-white rounded-full border-4 border-[#E69E2E] shadow-xl flex items-center justify-center overflow-hidden">
                     @if($chambeador->avatar)
-                        <img src="{{ $chambeador->avatar }}" alt="{{ $chambeador->nombre_completo }}"
-                            class="w-full h-full object-cover">
+                        <img src="{{ $chambeador->avatar }}" alt="{{ $chambeador->nombre_completo }}" class="w-full h-full object-cover">
                     @else
                         <div class="flex flex-col items-center justify-center">
                             <i data-lucide="user" class="w-20 h-20 text-gray-300"></i>
-                            <span
-                                class="text-gray-400 font-bold">{{ strtoupper(substr($chambeador->nombre_completo, 0, 1)) }}</span>
+                            <span class="text-gray-400 font-bold">{{ strtoupper(substr($chambeador->nombre_completo, 0, 1)) }}</span>
                         </div>
                     @endif
                 </div>
@@ -27,16 +23,20 @@
             <div class="bg-[#E69E2E] w-full pt-28 pb-8 px-8 rounded-2xl shadow-xl text-black">
                 <div class="text-center mb-6">
                     <h2 class="text-xl font-black mb-1 leading-tight">{{ $chambeador->nombre_completo }}</h2>
-                    <h3 class="text-4xl font-bold">
-                        {{ number_format($chambeador->expediente->promedio_estrellas ?? 5.0, 1) }}
-                    </h3>
+
+                    {{-- ✅ Promedio general REAL --}}
+                    @php $promedioMostrar = $promedioGeneral > 0 ? $promedioGeneral : 0; @endphp
+                    <h3 class="text-4xl font-bold">{{ number_format($promedioMostrar, 1) }}</h3>
                     <div class="flex justify-center gap-1 mt-1">
-                        @php $rating = round($chambeador->expediente->promedio_estrellas ?? 5.0); @endphp
+                        @php $ratingRedondo = round($promedioMostrar); @endphp
                         @for($i = 1; $i <= 5; $i++)
                             <i data-lucide="star"
-                                class="{{ $i <= $rating ? 'fill-current text-white' : 'text-gray-800' }} w-6 h-6"></i>
+                                class="{{ $i <= $ratingRedondo ? 'fill-current text-white' : 'text-gray-800' }} w-6 h-6"></i>
                         @endfor
                     </div>
+                    <p class="text-xs mt-1 text-black/60 font-bold">
+                        {{ $resenas->count() }} {{ $resenas->count() == 1 ? 'reseña' : 'reseñas' }}
+                    </p>
                 </div>
 
                 <!-- Info de contacto -->
@@ -44,8 +44,7 @@
                     <p class="text-sm font-bold text-center border-t border-black/10 pt-4">Información de Ubicación</p>
                     <div class="flex items-center gap-3">
                         <i data-lucide="map-pin" class="w-5 h-5 shrink-0"></i>
-                        <span
-                            class="text-xs font-bold">{{ $chambeador->ubicacion_nombre ?? 'Ubicación no especificada' }}</span>
+                        <span class="text-xs font-bold">{{ $chambeador->ubicacion_nombre ?? 'Ubicación no especificada' }}</span>
                     </div>
                     @if($chambeador->telefono_movil)
                         <div class="flex items-center gap-3">
@@ -85,38 +84,32 @@
                         ];
                     @endphp
 
-                    <!-- Oficios -->
+                    <!-- Oficios con promedio real por categoría -->
                     @if($chambeador->categorias->count() > 0)
                         <section>
                             <h2 class="text-gray-600 font-bold text-lg mb-1">Oficios Disponibles</h2>
                             <p class="text-[10px] text-orange-500 font-bold mb-4 italic uppercase tracking-wider">
-                                Presiona el oficio para ver a detalle las calificaciones
+                                Presiona el oficio para ver sus reseñas
                             </p>
                             <div class="flex flex-wrap gap-2 mb-6">
                                 @foreach($chambeador->categorias->take(6) as $cat)
-                                    @php 
-                                        $colors = $tradeColorMap[$cat->nombre_servicio] ?? ['text' => '#4b5563', 'bg' => '#f3f4f6', 'border' => '#e5e7eb'];
+                                    @php
+                                        $colors      = $tradeColorMap[$cat->nombre_servicio] ?? ['text' => '#4b5563', 'bg' => '#f3f4f6', 'border' => '#e5e7eb'];
+                                        $dataCat     = $resenasPorCategoria[$cat->nombre_servicio] ?? null;
+                                        $promCat     = $dataCat ? $dataCat['promedio'] : null;
+                                        $totalCat    = $dataCat ? $dataCat['total'] : 0;
                                     @endphp
-                                    <button 
-                                        onclick="Swal.fire({
-                                            title: 'Reseñas',
-                                            text: 'FUNCIONALIDAD DE RESEÑA EN DESARROLLO',
-                                            icon: 'info',
-                                            confirmButtonText: 'Entendido',
-                                            confirmButtonColor: '#E69E2E',
-                                            customClass: {
-                                                popup: 'rounded-3xl shadow-xl border-t-4 border-[#E69E2E]'
-                                            }
-                                        })"
+                                    <button
+                                        onclick="abrirModalCategoria('{{ $cat->nombre_servicio }}')"
                                         class="px-5 py-2.5 rounded-2xl text-sm font-bold border transition-all hover:scale-105 active:scale-95 shadow-sm flex flex-col items-center gap-0.5"
-                                        style="color: {{ $colors['text'] }}; background-color: {{ $colors['bg'] }}; border-color: {{ $colors['border'] }};"
-                                    >
+                                        style="color: {{ $colors['text'] }}; background-color: {{ $colors['bg'] }}; border-color: {{ $colors['border'] }};">
                                         <span>{{ $cat->nombre_servicio }}</span>
-                                        
-                                        {{-- ⭐️ SIMULACIÓN DE CALIFICACIÓN: Puedes reemplazar el '4.9' por una variable real como $cat->avg_rating --}}
                                         <div class="flex items-center gap-1 opacity-70">
                                             <i data-lucide="star" class="w-3 h-3 fill-current"></i>
-                                            <span class="text-[10px] font-black">4.9</span>
+                                            {{-- ✅ Promedio real por categoría --}}
+                                            <span class="text-[10px] font-black">
+                                                {{ $promCat ? number_format($promCat, 1) : 'Sin reseñas' }}
+                                            </span>
                                         </div>
                                     </button>
                                 @endforeach
@@ -132,7 +125,89 @@
                         </div>
                     </section>
 
-                    <!-- Ubicación Ampliada -->
+                    <!-- ✅ Sección de Reseñas Generales -->
+                    <section>
+                        <h2 class="text-gray-600 font-bold text-lg mb-4">
+                            Reseñas
+                            @if($resenas->count() > 0)
+                                <span class="text-sm font-normal text-gray-400 ml-2">({{ $resenas->count() }})</span>
+                            @endif
+                        </h2>
+
+                        @if($resenas->count() === 0)
+                            <div class="bg-gray-50 border border-gray-100 rounded-xl p-6 text-center">
+                                <i data-lucide="message-square" class="w-8 h-8 mx-auto text-gray-300 mb-2"></i>
+                                <p class="text-sm text-gray-400 italic">Este chambeador aún no tiene reseñas.</p>
+                            </div>
+                        @else
+                            <div class="space-y-4">
+                                @foreach($resenas->take(5) as $resena)
+                                    @php
+                                        $catNombre = $resena->solicitud?->categoria?->nombre_servicio ?? 'General';
+                                        $catColors = $tradeColorMap[$catNombre] ?? ['text' => '#4b5563', 'bg' => '#f3f4f6', 'border' => '#e5e7eb'];
+                                    @endphp
+                                    <div class="bg-white border border-gray-100 rounded-xl p-4 shadow-sm">
+                                        <div class="flex items-start justify-between gap-3">
+                                            <!-- Avatar + Nombre -->
+                                            <div class="flex items-center gap-3">
+                                                <div class="w-9 h-9 rounded-full bg-gray-200 overflow-hidden flex items-center justify-center shrink-0">
+                                                    @if($resena->cliente?->avatar)
+                                                        <img src="{{ $resena->cliente->avatar }}" class="w-full h-full object-cover">
+                                                    @else
+                                                        <span class="text-xs font-black text-gray-500">
+                                                            {{ strtoupper(substr($resena->cliente?->nombre_completo ?? '?', 0, 1)) }}
+                                                        </span>
+                                                    @endif
+                                                </div>
+                                                <div>
+                                                    <p class="text-sm font-bold text-gray-800">
+                                                        {{ $resena->cliente?->nombre_completo ?? 'Cliente' }}
+                                                    </p>
+                                                    <p class="text-[10px] text-gray-400">
+                                                        {{ \Carbon\Carbon::parse($resena->fecha_publicacion)->diffForHumans() }}
+                                                    </p>
+                                                </div>
+                                            </div>
+
+                                            <!-- Chip de categoría -->
+                                            <span class="text-[10px] font-bold px-2 py-1 rounded-full border shrink-0"
+                                                style="color: {{ $catColors['text'] }}; background-color: {{ $catColors['bg'] }}; border-color: {{ $catColors['border'] }};">
+                                                {{ $catNombre }}
+                                            </span>
+                                        </div>
+
+                                        <!-- Estrellas -->
+                                        <div class="flex items-center gap-1 mt-3">
+                                            @for($i = 1; $i <= 5; $i++)
+                                                <svg class="w-4 h-4 {{ $i <= $resena->puntuacion_estrellas ? 'text-yellow-400' : 'text-gray-200' }}"
+                                                    fill="currentColor" viewBox="0 0 20 20">
+                                                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                                                </svg>
+                                            @endfor
+                                            <span class="text-xs text-gray-500 ml-1 font-bold">{{ $resena->puntuacion_estrellas }}/5</span>
+                                        </div>
+
+                                        <!-- Comentario -->
+                                        @if($resena->comentario_feedback)
+                                            <p class="text-sm text-gray-600 mt-2 leading-relaxed">
+                                                "{{ $resena->comentario_feedback }}"
+                                            </p>
+                                        @endif
+                                    </div>
+                                @endforeach
+
+                                {{-- Si hay más de 5, mostrar botón para ver todas --}}
+                                @if($resenas->count() > 5)
+                                    <button onclick="abrirModalTodas()"
+                                        class="w-full text-center text-sm text-orange-500 font-bold hover:underline py-2">
+                                        Ver las {{ $resenas->count() - 5 }} reseñas restantes →
+                                    </button>
+                                @endif
+                            </div>
+                        @endif
+                    </section>
+
+                    <!-- Ubicación -->
                     <section>
                         <h2 class="text-gray-600 font-bold text-lg mb-4">Ubicación</h2>
                         <div class="border-2 border-gray-300 rounded-lg overflow-hidden w-full h-80 shadow-md">
@@ -143,8 +218,7 @@
                                     referrerpolicy="no-referrer-when-downgrade">
                                 </iframe>
                             @else
-                                <div
-                                    class="w-full h-full bg-gray-100 flex flex-col items-center justify-center text-gray-400 p-8 text-center">
+                                <div class="w-full h-full bg-gray-100 flex flex-col items-center justify-center text-gray-400 p-8 text-center">
                                     <i data-lucide="map-slash" class="w-12 h-12 mb-2"></i>
                                     <p class="text-sm italic">Mapa no disponible para esta ubicación</p>
                                 </div>
@@ -156,7 +230,7 @@
         </div>
     </div>
 
-    <!-- Botones de Acción Inferiores -->
+    <!-- Botones de Acción -->
     <div class="max-w-5xl mx-auto flex justify-center gap-4 mt-12 pb-12 flex-wrap items-center">
         <a href="{{ route('cliente.crear-propuesta', ['chambeadorId' => $chambeador->id_usuario]) }}"
             class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-10 rounded-xl shadow-md transition min-w-[180px] inline-block text-center">
@@ -176,6 +250,39 @@
         </button>
         @endif
         @endauth
+    </div>
+
+    {{-- ===== MODAL RESEÑAS POR CATEGORÍA ===== --}}
+    <div id="modalCategoria" class="hidden fixed inset-0 bg-gray-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[80vh] flex flex-col overflow-hidden">
+            <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+                <div>
+                    <h3 id="modalCategoriaTitulo" class="text-lg font-black text-gray-900"></h3>
+                    <p id="modalCategoriaSubtitulo" class="text-xs text-gray-400 mt-0.5"></p>
+                </div>
+                <button onclick="cerrarModalCategoria()" class="text-gray-400 hover:text-gray-600">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div id="modalCategoriaBody" class="overflow-y-auto px-6 py-4 space-y-4 flex-1">
+                {{-- Se llena con JS --}}
+            </div>
+        </div>
+    </div>
+
+    {{-- ===== MODAL TODAS LAS RESEÑAS ===== --}}
+    <div id="modalTodas" class="hidden fixed inset-0 bg-gray-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[80vh] flex flex-col overflow-hidden">
+            <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+                <h3 class="text-lg font-black text-gray-900">Todas las reseñas</h3>
+                <button onclick="cerrarModalTodas()" class="text-gray-400 hover:text-gray-600">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div id="modalTodasBody" class="overflow-y-auto px-6 py-4 space-y-4 flex-1">
+                {{-- Se llena con JS --}}
+            </div>
+        </div>
     </div>
 
     {{-- ===== MODAL REPORTAR ===== --}}
@@ -233,69 +340,176 @@
             </div>
         </div>
     </div>
+
 @endsection
 
 @push('scripts')
 <script>
-function openReportModal(userId, userName) {
-    document.getElementById('reportarUserId').value = userId;
-    document.getElementById('reportarNombre').textContent = userName;
-    document.getElementById('reportarCategoria').value = '';
-    document.getElementById('reportarDescripcion').value = '';
-    document.getElementById('reportarError').classList.add('hidden');
-    document.getElementById('reportarSuccess').classList.add('hidden');
-    document.getElementById('reportarModal').classList.remove('hidden');
-    lucide.createIcons();
-}
+    // ✅ Datos de reseñas pasados desde PHP a JS
+    const resenasPorCategoria = @json($resenasPorCategoria);
+    const todasLasResenas     = @json($resenas->load('cliente', 'solicitud.categoria'));
 
-function closeReportModal() {
-    document.getElementById('reportarModal').classList.add('hidden');
-}
+    const tradeColorMap = {
+        'Plomeria':     { text: '#0369a1', bg: '#f0f9ff', border: '#bae6fd' },
+        'Electricidad': { text: '#b45309', bg: '#fffbeb', border: '#fef3c7' },
+        'Carpinteria':  { text: '#92400e', bg: '#fffaf0', border: '#ffedd5' },
+        'Albañileria':  { text: '#374151', bg: '#f9fafb', border: '#f3f4f6' },
+        'Pintura':      { text: '#6d28d9', bg: '#f5f3ff', border: '#ddd6fe' },
+        'Jardineria':   { text: '#15803d', bg: '#f0fdf4', border: '#dcfce7' },
+        'Limpieza':     { text: '#be185d', bg: '#fdf2f8', border: '#fce7f3' },
+        'Mecanica':     { text: '#c2410c', bg: '#fff7ed', border: '#ffedd5' },
+        'Tecnologia':   { text: '#0f766e', bg: '#f0fdfa', border: '#ccfbf1' },
+        'Herreria':     { text: '#334155', bg: '#f8fafc', border: '#f1f5f9' },
+        'Cerrajeria':   { text: '#a16207', bg: '#fefce8', border: '#fef9c3' },
+    };
 
-function submitReporte() {
-    const userId    = document.getElementById('reportarUserId').value;
-    const categoria = document.getElementById('reportarCategoria').value;
-    const desc      = document.getElementById('reportarDescripcion').value;
-    const errBox    = document.getElementById('reportarError');
-    const okBox     = document.getElementById('reportarSuccess');
-    const btn       = document.getElementById('reportarSubmitBtn');
-
-    errBox.classList.add('hidden');
-    okBox.classList.add('hidden');
-
-    if (!categoria) {
-        errBox.textContent = 'Por favor selecciona el motivo del reporte.';
-        errBox.classList.remove('hidden');
-        return;
+    function renderEstrellas(puntuacion) {
+        let html = '<div class="flex gap-0.5">';
+        for (let i = 1; i <= 5; i++) {
+            html += `<svg class="w-3.5 h-3.5 ${i <= puntuacion ? 'text-yellow-400' : 'text-gray-200'}" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+            </svg>`;
+        }
+        html += '</div>';
+        return html;
     }
 
-    btn.disabled = true;
-    btn.textContent = 'Enviando...';
+    function renderTarjetaResena(r) {
+        const catNombre = r.solicitud?.categoria?.nombre_servicio ?? 'General';
+        const colors    = tradeColorMap[catNombre] ?? { text: '#4b5563', bg: '#f3f4f6', border: '#e5e7eb' };
+        const inicial   = (r.cliente?.nombre_completo ?? '?').charAt(0).toUpperCase();
+        const nombre    = r.cliente?.nombre_completo ?? 'Cliente';
+        const comentario = r.comentario_feedback ? `<p class="text-sm text-gray-600 mt-2 leading-relaxed">"${r.comentario_feedback}"</p>` : '';
 
-    fetch('{{ route("usuario.reportar") }}', {
-        method: 'POST',
-        headers: {
-            'X-CSRF-TOKEN': '{{ csrf_token() }}',
-            'Accept': 'application/json',
-            'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ id_reportado: userId, categoria, descripcion: desc })
-    })
-    .then(r => r.json())
-    .then(data => {
-        if (data.success) {
-            okBox.textContent = data.message;
-            okBox.classList.remove('hidden');
-            setTimeout(closeReportModal, 2500);
+        return `
+        <div class="bg-white border border-gray-100 rounded-xl p-4 shadow-sm">
+            <div class="flex items-start justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-full bg-gray-200 flex items-center justify-center shrink-0">
+                        ${r.cliente?.avatar
+                            ? `<img src="${r.cliente.avatar}" class="w-full h-full object-cover rounded-full">`
+                            : `<span class="text-xs font-black text-gray-500">${inicial}</span>`}
+                    </div>
+                    <div>
+                        <p class="text-sm font-bold text-gray-800">${nombre}</p>
+                    </div>
+                </div>
+                <span class="text-[10px] font-bold px-2 py-1 rounded-full border shrink-0"
+                    style="color:${colors.text};background-color:${colors.bg};border-color:${colors.border}">
+                    ${catNombre}
+                </span>
+            </div>
+            <div class="mt-3">${renderEstrellas(r.puntuacion_estrellas)}</div>
+            ${comentario}
+        </div>`;
+    }
+
+    // Modal por categoría
+    function abrirModalCategoria(categoria) {
+        const data = resenasPorCategoria[categoria];
+        const titulo = document.getElementById('modalCategoriaTitulo');
+        const subtitulo = document.getElementById('modalCategoriaSubtitulo');
+        const body = document.getElementById('modalCategoriaBody');
+
+        titulo.textContent = `Reseñas de ${categoria}`;
+
+        if (!data || data.total === 0) {
+            subtitulo.textContent = 'Sin reseñas aún';
+            body.innerHTML = `<div class="text-center py-8 text-gray-400 text-sm italic">No hay reseñas para esta categoría todavía.</div>`;
         } else {
-            errBox.textContent = data.message || 'Ocurrió un error.';
-            errBox.classList.remove('hidden');
+            subtitulo.textContent = `${data.total} ${data.total === 1 ? 'reseña' : 'reseñas'} · Promedio: ${data.promedio} ⭐`;
+            body.innerHTML = data.resenas.map(r => renderTarjetaResena(r)).join('');
         }
-    })
-    .finally(() => {
-        btn.disabled = false;
-        btn.textContent = 'Enviar Reporte';
+
+        document.getElementById('modalCategoria').classList.remove('hidden');
+        lucide.createIcons();
+    }
+
+    function cerrarModalCategoria() {
+        document.getElementById('modalCategoria').classList.add('hidden');
+    }
+
+    // Modal todas las reseñas
+    function abrirModalTodas() {
+        const body = document.getElementById('modalTodasBody');
+        body.innerHTML = todasLasResenas.map(r => renderTarjetaResena(r)).join('');
+        document.getElementById('modalTodas').classList.remove('hidden');
+        lucide.createIcons();
+    }
+
+    function cerrarModalTodas() {
+        document.getElementById('modalTodas').classList.add('hidden');
+    }
+
+    // Cerrar modales con Escape
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+            cerrarModalCategoria();
+            cerrarModalTodas();
+            closeReportModal();
+        }
     });
-}
+
+    // Modal reportar (igual que antes)
+    function openReportModal(userId, userName) {
+        document.getElementById('reportarUserId').value = userId;
+        document.getElementById('reportarNombre').textContent = userName;
+        document.getElementById('reportarCategoria').value = '';
+        document.getElementById('reportarDescripcion').value = '';
+        document.getElementById('reportarError').classList.add('hidden');
+        document.getElementById('reportarSuccess').classList.add('hidden');
+        document.getElementById('reportarModal').classList.remove('hidden');
+        lucide.createIcons();
+    }
+
+    function closeReportModal() {
+        document.getElementById('reportarModal').classList.add('hidden');
+    }
+
+    function submitReporte() {
+        const userId    = document.getElementById('reportarUserId').value;
+        const categoria = document.getElementById('reportarCategoria').value;
+        const desc      = document.getElementById('reportarDescripcion').value;
+        const errBox    = document.getElementById('reportarError');
+        const okBox     = document.getElementById('reportarSuccess');
+        const btn       = document.getElementById('reportarSubmitBtn');
+
+        errBox.classList.add('hidden');
+        okBox.classList.add('hidden');
+
+        if (!categoria) {
+            errBox.textContent = 'Por favor selecciona el motivo del reporte.';
+            errBox.classList.remove('hidden');
+            return;
+        }
+
+        btn.disabled = true;
+        btn.textContent = 'Enviando...';
+
+        fetch('{{ route("usuario.reportar") }}', {
+            method: 'POST',
+            headers: {
+                'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                'Accept': 'application/json',
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ id_reportado: userId, categoria, descripcion: desc })
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) {
+                okBox.textContent = data.message;
+                okBox.classList.remove('hidden');
+                setTimeout(closeReportModal, 2500);
+            } else {
+                errBox.textContent = data.message || 'Ocurrió un error.';
+                errBox.classList.remove('hidden');
+            }
+        })
+        .finally(() => {
+            btn.disabled = false;
+            btn.textContent = 'Enviar Reporte';
+        });
+    }
 </script>
 @endpush
