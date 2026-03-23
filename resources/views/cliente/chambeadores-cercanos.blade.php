@@ -93,7 +93,7 @@
                                 Presiona el oficio para ver a detalle las calificaciones
                             </p>
                             <div class="flex flex-wrap gap-2 mb-6">
-                                @foreach($chambeador->categorias->take(6) as $cat)
+                                @foreach($chambeador->categorias as $cat)
                                     @php 
                                         $colors = $tradeColorMap[$cat->nombre_servicio] ?? ['text' => '#4b5563', 'bg' => '#f3f4f6', 'border' => '#e5e7eb'];
                                     @endphp
