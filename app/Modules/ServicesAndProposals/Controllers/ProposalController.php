@@ -10,6 +10,7 @@ use App\Models\CanalChat;
 use App\Models\LogMensajeria;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use App\Models\TecnicoOficio;
 
 class ProposalController extends Controller
 {
@@ -58,30 +59,46 @@ class ProposalController extends Controller
                 ->with('error', 'Debes configurar un oficio válido en tu perfil antes de poder enviar propuestas.');
         }
 
-        $categoriaAOficio = [
-            'Plomeria' => ['Plomeria', 'Plomero'],
-            'Plomería' => ['Plomeria', 'Plomero'],
-            'Electricidad' => ['Electricidad', 'Electricista'],
-            'Carpinteria' => ['Carpinteria', 'Carpintero'],
-            'Carpintería' => ['Carpinteria', 'Carpintero'],
-            'Albañileria' => ['Albañileria', 'Albañil'],
-            'Albañilería' => ['Albañileria', 'Albañil'],
-            'Pintura' => ['Pintura', 'Pintor'],
-            'Jardineria' => ['Jardineria', 'Jardinero'],
-            'Jardinería' => ['Jardineria', 'Jardinero'],
-            'Limpieza' => ['Limpieza', 'Limpiador', 'Limpiadora'],
-            'Mecanica' => ['Mecanica', 'Mecanico', 'Mecánica', 'Mecánico'],
-            'Tecnologia' => ['Tecnologia', 'Tecnología', 'Tecnico', 'Técnico'],
-            'Herreria' => ['Herreria', 'Herrería', 'Herrero'],
-            'Cerrajeria' => ['Cerrajeria', 'Cerrajería', 'Cerrajero'],
-        ];
+        // Verificar si tiene oficios múltiples en el pivot
+        $userOficioIds = TecnicoOficio::where('id_usuario', $userId)
+            ->pluck('id_categoria')
+            ->toArray();
 
-        $oficiosValidos = $categoriaAOficio[$solicitud->categoria->nombre_servicio ?? ''] ?? null;
+        // Fallback a campo oficio si el pivot está vacío
+        if (empty($userOficioIds) && !empty($user->oficio)) {
+            $categoriaAOficio = [
+                'Plomeria' => ['Plomeria', 'Plomero'],
+                'Plomería' => ['Plomeria', 'Plomero'],
+                'Electricidad' => ['Electricidad', 'Electricista'],
+                'Carpinteria' => ['Carpinteria', 'Carpintero'],
+                'Carpintería' => ['Carpinteria', 'Carpintero'],
+                'Albañileria' => ['Albañileria', 'Albañil'],
+                'Albañilería' => ['Albañileria', 'Albañil'],
+                'Pintura' => ['Pintura', 'Pintor'],
+                'Jardineria' => ['Jardineria', 'Jardinero'],
+                'Jardinería' => ['Jardineria', 'Jardinero'],
+                'Limpieza' => ['Limpieza', 'Limpiador', 'Limpiadora'],
+                'Mecanica' => ['Mecanica', 'Mecanico', 'Mecánica', 'Mecánico'],
+                'Tecnologia' => ['Tecnologia', 'Tecnología', 'Tecnico', 'Técnico'],
+                'Herreria' => ['Herreria', 'Herrería', 'Herrero'],
+                'Cerrajeria' => ['Cerrajeria', 'Cerrajería', 'Cerrajero'],
+            ];
 
-        if ($oficiosValidos && !in_array($user->oficio, (array) $oficiosValidos)) {
-            $primerOficio = is_array($oficiosValidos) ? $oficiosValidos[0] : $oficiosValidos;
-            return redirect()->back()
-                ->with('error', 'Tu oficio actual (' . $user->oficio . ') no coincide con el requerido para este trabajo (' . $primerOficio . ').');
+            $oficiosValidos = $categoriaAOficio[$solicitud->categoria->nombre_servicio ?? ''] ?? null;
+
+            if ($oficiosValidos && !in_array($user->oficio, (array) $oficiosValidos)) {
+                $primerOficio = is_array($oficiosValidos) ? $oficiosValidos[0] : $oficiosValidos;
+                return redirect()->back()
+                    ->with('error', 'Tu oficio actual (' . $user->oficio . ') no coincide con el requerido para este trabajo (' . $primerOficio . ').');
+            }
+        } elseif (!empty($userOficioIds)) {
+            // Multi-oficio: check if the job's category is one of the user's oficios
+            $catReq = $solicitud->id_categoria_servicio;
+            if (!in_array($catReq, $userOficioIds)) {
+                $nombreCat = $solicitud->categoria->nombre_servicio ?? 'desconocida';
+                return redirect()->back()
+                    ->with('error', 'No tienes el oficio requerido para este trabajo (' . $nombreCat . '). Actualiza tu perfil para agregarlo.');
+            }
         }
 
         // Evitar que el cliente envíe propuesta a su propia solicitud
