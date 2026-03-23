@@ -34,13 +34,16 @@
             <div class="p-6 md:p-8">
 
                 <!-- Client Info -->
-                <div class="flex items-center gap-4 mb-8 pb-8 border-b border-gray-100">
-                    <div
-                        class="w-14 h-14 bg-gray-200 rounded-full flex items-center justify-center text-xl font-bold text-gray-500">
-                        {{ substr($solicitud->cliente->nombre_completo ?? 'C', 0, 1) }}
-                    </div>
-                    <div>
-                        <h3 class="font-bold text-lg text-gray-900">{{ $solicitud->cliente->nombre_completo }}</h3>
+                <a href="{{ route('chambeador.cliente.perfil', ['id' => $solicitud->cliente->id_usuario ?? 0, 'solicitud' => $solicitud->id_solicitud]) }}" class="flex items-center gap-4 mb-8 pb-8 border-b border-gray-100 group hover:bg-gray-50 p-4 -ml-4 rounded-xl transition-colors cursor-pointer">
+                    @if($solicitud->cliente->avatar ?? false)
+                        <img src="{{ $solicitud->cliente->avatar }}" alt="Avatar" class="w-14 h-14 rounded-full object-cover">
+                    @else
+                        <div class="w-14 h-14 bg-gray-200 rounded-full flex items-center justify-center text-xl font-bold text-gray-500">
+                            {{ substr($solicitud->cliente->nombre_completo ?? 'C', 0, 1) }}
+                        </div>
+                    @endif
+                    <div class="flex-1">
+                        <h3 class="font-bold text-lg text-gray-900 group-hover:text-blue-600 transition-colors">{{ $solicitud->cliente->nombre_completo ?? 'Cliente Anónimo' }}</h3>
                         <div class="flex items-center text-sm text-gray-500">
                             <i data-lucide="map-pin" class="w-4 h-4 mr-1"></i>
                             <span>{{ $solicitud->cliente->ubicacion_nombre ?? 'Ubicación proporcionada' }}</span>
@@ -49,12 +52,14 @@
                         </div>
                     </div>
                     @if(!$tienePropuesta)
-                    <div class="ml-auto text-right">
+                    <div class="ml-auto text-right flex-shrink-0">
                         <p class="text-sm text-gray-500">Presupuesto</p>
                         <p class="text-2xl font-black text-green-600">${{ number_format($solicitud->presupuesto_estimado, 2) }}</p>
                     </div>
+                    @else
+                        <i data-lucide="chevron-right" class="w-6 h-6 text-gray-300 group-hover:text-blue-500 transition-colors ml-auto mr-4"></i>
                     @endif
-                </div>
+                </a>
 
                 <!-- Job Description -->
                 @php

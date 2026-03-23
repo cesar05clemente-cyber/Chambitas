@@ -194,6 +194,7 @@
                  data-ubicacion="{{ $solicitud->cliente->ubicacion_nombre ?? 'Ubicación proporcionada' }}"
                  data-cliente-nombre="{{ $solicitud->cliente->nombre_completo ?? 'Usuario' }}"
                  data-cliente-avatar="{{ $solicitud->cliente->avatar ?? 'https://ui-avatars.com/api/?name=' . urlencode($solicitud->cliente->nombre_completo ?? 'U') . '&color=7F9CF5&background=EBF4FF' }}"
+                 data-cliente-url="{{ route('chambeador.cliente.perfil', ['id' => $solicitud->cliente->id_usuario ?? 0, 'solicitud' => $solicitud->id_solicitud]) }}"
                  data-action-url="{{ $yaPropuso ? route('chambeador.chat.iniciar', $solicitud->id_solicitud) : route('chambeador.generarpropuesta', $solicitud->id_solicitud) }}"
                  data-action-text="{{ $yaPropuso ? 'Ver Chat / Cotización' : 'Enviar Propuesta' }}"
                  data-action-icon="{{ $yaPropuso ? 'message-circle' : 'send' }}"
@@ -305,14 +306,17 @@
             {{-- Contenido Scrollable --}}
             <div class="p-6 pt-0 overflow-y-auto custom-scrollbar flex-1">
                 {{-- Info del Cliente --}}
-                <div class="flex items-center gap-3 mb-6 p-4 bg-gray-50 rounded-2xl border border-gray-100">
-                    <img id="modal-client-avatar" src="" alt="" class="w-12 h-12 rounded-xl object-cover shadow-sm bg-white">
-                    <div>
-                        <p class="text-[10px] uppercase font-black text-gray-400 tracking-wider leading-none mb-1">Publicado por</p>
-                        <p id="modal-client-name" class="text-sm font-bold text-gray-800"></p>
-                        <p id="modal-post-date" class="text-[10px] text-gray-500"></p>
+                <a id="modal-client-link" href="#" class="flex items-center justify-between mb-6 p-4 bg-gray-50 rounded-2xl border border-gray-100 hover:bg-gray-100 transition-colors cursor-pointer group">
+                    <div class="flex items-center gap-3">
+                        <img id="modal-client-avatar" src="" alt="" class="w-12 h-12 rounded-xl object-cover shadow-sm bg-white">
+                        <div>
+                            <p class="text-[10px] uppercase font-black text-gray-400 tracking-wider leading-none mb-1">Publicado por</p>
+                            <p id="modal-client-name" class="text-sm font-bold text-gray-800 group-hover:text-blue-600 transition-colors"></p>
+                            <p id="modal-post-date" class="text-[10px] text-gray-500"></p>
+                        </div>
                     </div>
-                </div>
+                    <i data-lucide="chevron-right" class="w-5 h-5 text-gray-400 group-hover:text-blue-500 transition-colors"></i>
+                </a>
 
                 {{-- Descripción Completa --}}
                 <div class="mb-6">
@@ -580,6 +584,8 @@
         if (iconContainer) {
             iconContainer.innerHTML = `<i data-lucide="${data.icon}" class="w-3 h-3"></i>`;
         }
+        
+        document.getElementById('modal-client-link').href = data.clienteUrl;
         
         actionBtn.href = data.actionUrl;
         actionBtn.className = `w-full font-bold py-4 px-6 rounded-2xl text-center flex items-center justify-center gap-3 text-white transition-all transform hover:scale-[1.02] active:scale-95 shadow-lg btn-cat-${slug}`;
