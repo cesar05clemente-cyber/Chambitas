@@ -516,7 +516,6 @@ class ChambeadorController extends Controller
     {
         $id_solicitud = $request->query('solicitud');
         $cliente = \App\Models\User::where('id_usuario', $id)
-            ->where('id_rol', 3) // Solo clientes
             ->firstOrFail();
 
         // Trabajos completados con este chambeador
