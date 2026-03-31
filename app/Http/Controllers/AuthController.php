@@ -28,8 +28,6 @@ class AuthController extends Controller
         $this->firebaseService = $firebaseService;
     }
 
-    // --- VISTAS DE AUTENTICACIÓN ---
-
     public function showWelcome()
     {
         if (Auth::check())
@@ -75,9 +73,6 @@ class AuthController extends Controller
         return view('auth.register');
     }
 
-    // --- LÓGICA DE RECUPERACIÓN DE CONTRASEÑA ---
-
-    // ✅ Recibe el rol para que la vista sepa a qué login regresar
     public function showLinkRequestForm(Request $request)
     {
         $role = $request->query('role', 'chambeador');
@@ -96,7 +91,6 @@ class AuthController extends Controller
 
         $status = Password::sendResetLink($request->only('email'));
 
-        // ✅ Pasa el rol a la vista para que el botón "Volver" sepa a qué login ir
         $role = $request->input('role', 'chambeador');
         return $status === Password::RESET_LINK_SENT
             ? back()->with(['status' => __($status), 'role' => $role])
@@ -165,8 +159,6 @@ class AuthController extends Controller
         return back()->withErrors(['email' => [__($status)]]);
     }
 
-    // --- AUTENTICACIÓN TRADICIONAL CORREGIDA ---
-
     public function login(Request $request)
     {
         $request->validate([
@@ -227,7 +219,6 @@ class AuthController extends Controller
         }
     }
 
-    // --- VACIAR REGISTROS DE PERFIL PARA RE-LLENADO ---
     public function resetProfile()
     {
         $user = Auth::user();
@@ -363,7 +354,6 @@ class AuthController extends Controller
             DB::commit();
             Auth::login($user, true); // Logueo con "remember me"
 
-            // ✅ MODIFICADO: Si es cliente, mandar correo de verificación
             // Si es chambeador, flujo normal (tiene su propio sistema KYC)
             if ($validated['role'] === 'cliente') {
                 $user->sendEmailVerificationNotification();
@@ -389,8 +379,6 @@ class AuthController extends Controller
         return redirect()->route('login');
     }
 
-    // --- GOOGLE AUTH CORREGIDO ---
-
     public function redirectToGoogle(Request $request)
     {
         // Limpiamos sesiones residuales (por si las hay, aunque ya no dependeremos de ellas)
@@ -407,7 +395,6 @@ class AuthController extends Controller
             'google_intent_action' => $action,
         ]);
 
-        // --- NUEVO: Usar el state de OAuth en lugar de cookies de sesión ---
         // Codificamos la intención en base64 para que sobreviva el ida y vuelta de Chrome Custom Tabs
         $statePayload = base64_encode(json_encode([
             'role' => $role, 
@@ -431,7 +418,7 @@ class AuthController extends Controller
     public function handleGoogleCallback(Request $request)
     {
         try {
-            // --- Extraer la metadata del parametro 'state' ---
+
             $stateParam = $request->input('state');
             $metadata = $stateParam ? json_decode(base64_decode($stateParam), true) : [];
 
