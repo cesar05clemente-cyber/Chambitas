@@ -289,14 +289,30 @@ class AdminController extends Controller
         return view('admin.settings');
     }
 
-    public function deactivateJob($id)
+    public function deactivateJob($id, Request $request)
     {
+        $request->validate([
+            'categoria' => 'required|string',
+            'motivo' => 'required|string'
+        ]);
+
         $job = \App\Modules\ServicesAndProposals\Models\SolicitudServicio::findOrFail($id);
         
         // Cambiar estatus a Cancelada (5)
         $job->update(['id_estatus_solicitud' => 5]);
 
-        return redirect()->route('admin.jobs')->with('success', 'La chambita ha sido dada de baja correctamente.');
+        try {
+            \Illuminate\Support\Facades\Mail::to($job->cliente->email)->send(new \App\Mail\JobTakedownMail(
+                $job->cliente,
+                $job,
+                $request->categoria,
+                $request->motivo
+            ));
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error('Error enviando correo de baja de trabajo: ' . $e->getMessage());
+        }
+
+        return redirect()->route('admin.jobs')->with('success', 'La publicación ha sido dada de baja y el usuario notificado.');
     }
 
     public function appeals()

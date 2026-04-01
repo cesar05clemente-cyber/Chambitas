@@ -14,6 +14,9 @@
         <div style="background-color: #fee2e2; border-left: 4px solid #ef4444; padding: 15px; margin: 20px 0;">
             <p style="margin: 0; font-size: 14px;"><strong>Motivo del bloqueo:</strong> {{ $logBloqueo->categoria_bloqueo }}</p>
             <p style="margin: 5px 0 0 0; font-size: 14px; color: #555;"><em>"{{ $logBloqueo->motivo_detallado }}"</em></p>
+            @if(str_contains($logBloqueo->categoria_bloqueo, 'Cláusula'))
+            <p style="margin: 10px 0 0 0; font-size: 12px; color: #b91c1c;">Esta acción fue tomada de manera irrevocable bajo nuestros <a href="{{ $user->id_rol == 3 ? route('legal.terminos-cliente') : route('legal.terminos-chambeador') }}" style="color: #b91c1c; text-decoration: underline;">Términos y Condiciones</a>, debido a la violación directa de la cláusula y lineamiento especificado.</p>
+            @endif
         </div>
         
         <p>Mientras tu cuenta este suspendida, no podras enviar ofertas ni iniciar nuevos trabajos. Si crees que esto es un error, puedes apelar esta decision haciendo clic en el siguiente boton:</p>

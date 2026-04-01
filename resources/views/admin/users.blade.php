@@ -60,12 +60,23 @@
                     <label for="blockCategory" class="block text-sm font-medium text-gray-700 mb-1">Motivo Principal</label>
                     <select id="blockCategory" name="category" required class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-red-500 focus:border-red-500">
                         <option value="">Selecciona un motivo...</option>
-                        <option value="Spam o Fraude">Spam o Fraude</option>
-                        <option value="Comportamiento Inapropiado">Comportamiento Inapropiado</option>
-                        <option value="Incumplimiento de Términos">Incumplimiento de Términos</option>
-                        <option value="Suplantación de Identidad">Suplantación de Identidad</option>
-                        <option value="Servicios de Mala Calidad">Servicios de Mala Calidad (Múltiples Reportes)</option>
-                        <option value="Otro">Otro</option>
+                        <optgroup label="Infracciones (Términos Chambeador Cláusula 6)" class="role-chambeador">
+                            <option value="Cláusula 6.1: Fraude, robo o suplantación">Cláusula 6.1: Fraude, robo o suplantación</option>
+                            <option value="Cláusula 6.2: Acoso o violencia de género (hacia cliente)">Cláusula 6.2: Acoso o violencia de género (hacia cliente)</option>
+                            <option value="Cláusula 6.3: Actividades ilícitas o daño a la propiedad">Cláusula 6.3: Actividades ilícitas o daño a la propiedad</option>
+                            <option value="Cláusula 6.4: Evasión del sistema o cobros abusivos">Cláusula 6.4: Evasión del sistema o cobros abusivos</option>
+                        </optgroup>
+                        <optgroup label="Infracciones (Términos Cliente Cláusula 6)" class="role-cliente hidden" style="display: none;">
+                            <option value="Cláusula 6.1: Fraude, extorsión o suplantación">Cláusula 6.1: Fraude, extorsión o suplantación</option>
+                            <option value="Cláusula 6.2: Acoso o violencia de género (hacia chambeador)">Cláusula 6.2: Acoso o violencia de género (hacia chambeador)</option>
+                            <option value="Cláusula 6.3: Uso de la cuenta para actividades ilícitas">Cláusula 6.3: Uso de la cuenta para actividades ilícitas</option>
+                            <option value="Cláusula 6.4: Evasión del sistema o acuerdos externos">Cláusula 6.4: Evasión del sistema o acuerdos externos</option>
+                        </optgroup>
+                        <optgroup label="Otros Motivos">
+                            <option value="Servicios de Mala Calidad">Servicios de Mala Calidad</option>
+                            <option value="Spam">Spam</option>
+                            <option value="Otro">Otro</option>
+                        </optgroup>
                     </select>
                 </div>
 
@@ -111,12 +122,24 @@
                     <label for="warningCategory" class="block text-sm font-medium text-gray-700 mb-1">Categoría de la Infracción</label>
                     <select id="warningCategory" name="category" required class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-yellow-500 focus:border-yellow-500">
                         <option value="">Selecciona una categoría...</option>
-                        <option value="Spam o Fraude">Spam o Fraude</option>
-                        <option value="Comportamiento Inapropiado">Comportamiento Inapropiado</option>
-                        <option value="Incumplimiento de Términos">Incumplimiento de Términos</option>
-                        <option value="Servicios de Mala Calidad">Servicios de Mala Calidad</option>
-                        <option value="Lenguaje Ofensivo">Lenguaje Ofensivo o Acoso</option>
-                        <option value="Otro">Otro</option>
+                        <optgroup label="Infracciones (Términos Chambeador Cláusula 6)" class="role-chambeador">
+                            <option value="Cláusula 6.1: Fraude, robo o suplantación">Cláusula 6.1: Fraude, robo o suplantación</option>
+                            <option value="Cláusula 6.2: Acoso o violencia de género (hacia cliente)">Cláusula 6.2: Acoso o violencia de género (hacia cliente)</option>
+                            <option value="Cláusula 6.3: Actividades ilícitas o daño a la propiedad">Cláusula 6.3: Actividades ilícitas o daño a la propiedad</option>
+                            <option value="Cláusula 6.4: Evasión del sistema o cobros abusivos">Cláusula 6.4: Evasión del sistema o cobros abusivos</option>
+                        </optgroup>
+                        <optgroup label="Infracciones (Términos Cliente Cláusula 6)" class="role-cliente hidden" style="display: none;">
+                            <option value="Cláusula 6.1: Fraude, extorsión o suplantación">Cláusula 6.1: Fraude, extorsión o suplantación</option>
+                            <option value="Cláusula 6.2: Acoso o violencia de género (hacia chambeador)">Cláusula 6.2: Acoso o violencia de género (hacia chambeador)</option>
+                            <option value="Cláusula 6.3: Uso de la cuenta para actividades ilícitas">Cláusula 6.3: Uso de la cuenta para actividades ilícitas</option>
+                            <option value="Cláusula 6.4: Evasión del sistema o acuerdos externos">Cláusula 6.4: Evasión del sistema o acuerdos externos</option>
+                        </optgroup>
+                        <optgroup label="Otros Motivos">
+                            <option value="Servicios de Mala Calidad">Servicios de Mala Calidad</option>
+                            <option value="Lenguaje Ofensivo">Lenguaje Ofensivo o Acoso Leve</option>
+                            <option value="Spam">Spam</option>
+                            <option value="Otro">Otro</option>
+                        </optgroup>
                     </select>
                 </div>
 
@@ -242,11 +265,39 @@ document.addEventListener('DOMContentLoaded', function() {
     const cancelBlockModal = document.getElementById('cancelBlockModal');
     const blockUserForm = document.getElementById('blockUserForm');
     
+    function toggleOptionsByRole(modalId, roleId) {
+        const select = modalId === 'block' ? document.getElementById('blockCategory') : document.getElementById('warningCategory');
+        const isCliente = parseInt(roleId) === 3;
+        
+        select.value = "";
+        
+        select.querySelectorAll('.role-cliente').forEach(el => {
+            if (isCliente) {
+                el.classList.remove('hidden');
+                el.style.display = '';
+            } else {
+                el.classList.add('hidden');
+                el.style.display = 'none';
+            }
+        });
+        
+        select.querySelectorAll('.role-chambeador').forEach(el => {
+            if (!isCliente) {
+                el.classList.remove('hidden');
+                el.style.display = '';
+            } else {
+                el.classList.add('hidden');
+                el.style.display = 'none';
+            }
+        });
+    }
+
     // Función para abrir modal y setear datos
-    function openBlockModal(userId, userName) {
+    function openBlockModal(userId, userName, roleId) {
         document.getElementById('blockUserId').value = userId;
         document.getElementById('blockUserName').innerText = userName;
         blockUserForm.reset();
+        toggleOptionsByRole('block', roleId);
         blockModal.classList.remove('hidden');
     }
 
@@ -269,10 +320,11 @@ document.addEventListener('DOMContentLoaded', function() {
         const userId = targetBtn.dataset.id;
         const isBlocked = targetBtn.dataset.blocked === 'true';
         const userName = targetBtn.dataset.name || 'Usuario';
+        const roleId = targetBtn.dataset.role || 2;
 
         if (!isBlocked) {
             // Si el usuario está activo y se va a bloquear, abrimos el modal
-            openBlockModal(userId, userName);
+            openBlockModal(userId, userName, roleId);
         } else {
             // Si el usuario está bloqueado y se va a desbloquear, confirmar y procesar directo
             if (!confirm('¿Estás seguro de desbloquear a ' + userName + '?')) return;
@@ -354,11 +406,12 @@ document.addEventListener('DOMContentLoaded', function() {
     const cancelWarningModal = document.getElementById('cancelWarningModal');
     const warningUserForm = document.getElementById('warningUserForm');
 
-    function openWarningModal(userId, userName, currentStrikes) {
+    function openWarningModal(userId, userName, currentStrikes, roleId) {
         document.getElementById('warningUserId').value = userId;
         document.getElementById('warningUserName').innerText = userName;
         document.getElementById('strikesDisplay').innerText = currentStrikes;
         warningUserForm.reset();
+        toggleOptionsByRole('warning', roleId);
         // Mostrar advertencia de bloqueo automático si ya tiene 2 strikes
         const warningNote = document.getElementById('strikesWarningNote');
         if (parseInt(currentStrikes) >= 2) {
@@ -381,7 +434,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const targetBtn = e.target.closest('button[data-action="send-warning"]');
         if (!targetBtn) return;
         e.preventDefault();
-        openWarningModal(targetBtn.dataset.id, targetBtn.dataset.name || 'Usuario', targetBtn.dataset.strikes || 0);
+        openWarningModal(targetBtn.dataset.id, targetBtn.dataset.name || 'Usuario', targetBtn.dataset.strikes || 0, targetBtn.dataset.role || 2);
     });
 
     // Procesar el envío del formulario de advertencia

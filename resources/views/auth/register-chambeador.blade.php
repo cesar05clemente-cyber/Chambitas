@@ -240,8 +240,9 @@
                     <div class="ml-3 text-sm">
                         <label for="terms" class="font-medium text-yellow-900">
                             Acepto los <a href="{{ route('legal.terminos-chambeador') }}" target="_blank"
-                                class="text-blue-600 hover:text-blue-800 underline decoration-blue-600">Términos y
-                                Condiciones</a> para chambeadores.
+                                class="text-blue-600 hover:text-blue-800 underline decoration-blue-600">Términos</a>
+                            y <a href="{{ route('legal.privacidad') }}" target="_blank"
+                                class="text-blue-600 hover:text-blue-800 underline decoration-blue-600">Privacidad</a>.
                         </label>
                     </div>
                 </div>

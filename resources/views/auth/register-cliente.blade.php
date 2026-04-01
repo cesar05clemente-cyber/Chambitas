@@ -169,8 +169,9 @@
                     <div class="ml-3 text-sm">
                         <label for="terms" class="font-medium text-white">
                             Acepto los <a href="{{ route('legal.terminos-cliente') }}" target="_blank"
-                                class="text-yellow-300 hover:text-yellow-100 underline decoration-yellow-300">Términos y
-                                Condiciones</a>
+                                class="text-yellow-300 hover:text-yellow-100 underline decoration-yellow-300">Términos</a>
+                            y <a href="{{ route('legal.privacidad') }}" target="_blank"
+                                class="text-yellow-300 hover:text-yellow-100 underline decoration-yellow-300">Privacidad</a>
                         </label>
                     </div>
                 </div>

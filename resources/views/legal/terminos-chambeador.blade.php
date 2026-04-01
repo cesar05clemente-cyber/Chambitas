@@ -88,17 +88,31 @@
 
                 <section>
                     <div class="flex items-start gap-4">
-                        <div class="w-10 h-10 rounded-lg bg-yellow-50 text-yellow-600 flex items-center justify-center flex-shrink-0 mt-1">
-                            <i data-lucide="ban" class="w-5 h-5"></i>
+                        <div class="w-10 h-10 rounded-lg bg-red-50 text-red-600 flex items-center justify-center flex-shrink-0 mt-1">
+                            <i data-lucide="shield-alert" class="w-5 h-5"></i>
                         </div>
                         <div>
-                            <h2 class="text-xl font-bold text-gray-900 mb-2">6. Prohibiciones</h2>
-                            <p class="mb-2">Está estrictamente prohibido:</p>
-                            <ul class="list-disc pl-5 space-y-2 marker:text-red-500">
-                                <li>Subcontratar a terceros no verificados para realizar el trabajo.</li>
-                                <li>Solicitar pagos por adelantado fuera de la plataforma sin garantías.</li>
-                                <li>Realizar trabajos que pongan en riesgo tu seguridad o la del cliente.</li>
-                            </ul>
+                            <h2 class="text-xl font-bold text-gray-900 mb-2">6. Infracciones y Causales de Suspensión</h2>
+                            <p class="mb-4">Para proteger a nuestra comunidad, Chambitas puede suspender tu cuenta permanentemente o emitir "Strikes" (3 Strikes resultan en cierre) si violas nuestras políticas. A continuación las cláusulas principales:</p>
+                            
+                            <div class="space-y-4">
+                                <div class="bg-gray-50 p-4 rounded-xl border border-gray-100">
+                                    <h3 class="font-bold text-gray-900 text-sm mb-1">Cláusula 6.1: Suplantación de Identidad y Fraude KYC</h3>
+                                    <p class="text-sm text-gray-600">Usar documentos falsos o la cuenta de un tercero para operar en la plataforma. Ésta falta resulta en un baneo INMEDIATO y permanente.</p>
+                                </div>
+                                <div class="bg-gray-50 p-4 rounded-xl border border-gray-100">
+                                    <h3 class="font-bold text-gray-900 text-sm mb-1">Cláusula 6.2: Acoso o Conducta Inapropiada</h3>
+                                    <p class="text-sm text-gray-600">Tratar de forma irrespetuosa, amenazante o acosar al cliente antes, durante o después del servicio. Incluye cualquier tipo de agresión física o verbal.</p>
+                                </div>
+                                <div class="bg-gray-50 p-4 rounded-xl border border-gray-100">
+                                    <h3 class="font-bold text-gray-900 text-sm mb-1">Cláusula 6.3: Daño a la Propiedad e Incumplimiento</h3>
+                                    <p class="text-sm text-gray-600">No presentarse reiteradamente a los servicios pactados o causar daños intencionales a la propiedad del cliente durante la ejecución de tu trabajo.</p>
+                                </div>
+                                <div class="bg-gray-50 p-4 rounded-xl border border-gray-100">
+                                    <h3 class="font-bold text-gray-900 text-sm mb-1">Cláusula 6.4: Cobros Abusivos y Subcontratación</h3>
+                                    <p class="text-sm text-gray-600">Intimidar para cobrar tarifas exageradas al llegar al sitio o enviar a terceros anónimos/no registrados a hacer el trabajo en tu lugar.</p>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </section>
@@ -106,9 +120,15 @@
             </div>
 
             <div class="mt-12 pt-8 border-t border-gray-100 flex justify-center">
-                <a href="{{ route('register.chambeador') }}" class="px-8 py-3 bg-blue-600 hover:bg-blue-700 text-white font-black rounded-xl shadow-lg transition transform hover:-translate-y-1">
-                    Entendido, Volver al Registro
+                @if(Auth::check())
+                <a href="{{ Auth::user()->id_rol == 2 ? route('chambeador.dashboard') : url('/') }}" class="px-8 py-3 bg-blue-600 hover:bg-blue-700 text-white font-black rounded-xl shadow-lg transition transform hover:-translate-y-1">
+                    Entendido, Ir a mi Panel
                 </a>
+                @else
+                <a href="{{ url()->previous() !== url()->current() ? url()->previous() : route('register.chambeador') }}" class="px-8 py-3 bg-blue-600 hover:bg-blue-700 text-white font-black rounded-xl shadow-lg transition transform hover:-translate-y-1">
+                    Entendido, Volver Atrás
+                </a>
+                @endif
             </div>
             
              <div class="mt-4 text-center">

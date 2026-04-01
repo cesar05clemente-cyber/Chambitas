@@ -14,6 +14,9 @@
         <div style="background-color: #fef3c7; border-left: 4px solid #f59e0b; padding: 15px; margin: 20px 0;">
             <p style="margin: 0; font-size: 14px;"><strong>Motivo de la advertencia:</strong> {{ $advertencia->categoria_advertencia }}</p>
             <p style="margin: 5px 0 0 0; font-size: 14px; color: #555;"><em>"{{ $advertencia->motivo_detallado }}"</em></p>
+            @if(str_contains($advertencia->categoria_advertencia, 'Cláusula'))
+            <p style="margin: 10px 0 0 0; font-size: 12px; color: #d97706;">Esta advertencia preventiva se rige bajo nuestros <a href="{{ $user->id_rol == 3 ? route('legal.terminos-cliente') : route('legal.terminos-chambeador') }}" style="color: #d97706; text-decoration: underline;">Términos y Condiciones</a>, por la violación a la cláusula mencionada previamente.</p>
+            @endif
         </div>
         
         <p>Al momento, tienes <strong>{{ $strikesCount }} de 3 strikes posibles</strong> en tu cuenta. Te recordamos que al acumular 3 strikes, tu cuenta sera bloqueada de forma automatica.</p>

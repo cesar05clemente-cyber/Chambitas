@@ -96,12 +96,43 @@
 
                 <section>
                     <div class="flex items-start gap-4">
+                        <div class="w-10 h-10 rounded-lg bg-red-50 text-red-600 flex items-center justify-center flex-shrink-0 mt-1">
+                            <i data-lucide="shield-alert" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-xl font-bold text-gray-900 mb-2">6. Infracciones y Causales de Suspensión</h2>
+                            <p class="mb-4">Chambitas se reserva el derecho de suspender temporal o permanentemente cuentas que violen nuestras políticas. Las siguientes cláusulas determinan motivos de bloqueo o emisión de un "Strike" (3 Strikes resultan en cierre automático):</p>
+                            
+                            <div class="space-y-4">
+                                <div class="bg-gray-50 p-4 rounded-xl border border-gray-100">
+                                    <h3 class="font-bold text-gray-900 text-sm mb-1">Cláusula 6.1: Fraude o Manipulación del Sistema</h3>
+                                    <p class="text-sm text-gray-600">Crear cuentas múltiples para auto-calificarse, usar documentos falsos o cancelar servicios intencionadamente después de que el trabajo fue realizado para evitar pagar.</p>
+                                </div>
+                                <div class="bg-gray-50 p-4 rounded-xl border border-gray-100">
+                                    <h3 class="font-bold text-gray-900 text-sm mb-1">Cláusula 6.2: Acoso, Discriminación y Violencia</h3>
+                                    <p class="text-sm text-gray-600">Proferir insultos, acosar verbal o físicamente a los Chambeadores, o tener cualquier tipo de trato discriminatorio por raza, género o religión.</p>
+                                </div>
+                                <div class="bg-gray-50 p-4 rounded-xl border border-gray-100">
+                                    <h3 class="font-bold text-gray-900 text-sm mb-1">Cláusula 6.3: Uso Ilegal de la Plataforma</h3>
+                                    <p class="text-sm text-gray-600">Solicitar o ejecutar servicios que contravengan las leyes locales, lavado de dinero o cualquier actividad ilícita.</p>
+                                </div>
+                                <div class="bg-gray-50 p-4 rounded-xl border border-gray-100">
+                                    <h3 class="font-bold text-gray-900 text-sm mb-1">Cláusula 6.4: Evadir el Sistema (Acuerdos por Fuera)</h3>
+                                    <p class="text-sm text-gray-600">Incitar a los Chambeadores a realizar los pagos o acuerdos por fuera de la plataforma ignorando los reportes o las comisiones de seguridad de la plataforma intencionalmente.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section>
+                    <div class="flex items-start gap-4">
                         <div class="w-10 h-10 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center flex-shrink-0 mt-1">
                             <i data-lucide="alert-triangle" class="w-5 h-5"></i>
                         </div>
                         <div>
-                            <h2 class="text-xl font-bold text-gray-900 mb-2">6. Limitación de Responsabilidad</h2>
-                            <p>Chambitas actúa como intermediario. Aunque verificamos a nuestros Chambeadores, no garantizamos la calidad final del trabajo ni nos hacemos responsables por daños directos o indirectos derivados del servicio contratado.</p>
+                            <h2 class="text-xl font-bold text-gray-900 mb-2">7. Limitación de Responsabilidad</h2>
+                            <p>Chambitas actúa como intermediario. Aunque requerimos la verificación de identidad de nuestros Chambeadores, no garantizamos la calidad absoluta final del trabajo ni nos hacemos responsables por daños materiales directos o indirectos derivados de la ejecución del servicio contratado. Se insta a siempre resolver problemas a través del centro de mediaciones.</p>
                         </div>
                     </div>
                 </section>
@@ -109,9 +140,15 @@
             </div>
 
             <div class="mt-12 pt-8 border-t border-gray-100 flex justify-center">
-                <a href="{{ route('register.cliente') }}" class="px-8 py-3 bg-yellow-400 hover:bg-yellow-300 text-blue-900 font-black rounded-xl shadow-lg transition transform hover:-translate-y-1">
-                    Entendido, Volver al Registro
+                @if(Auth::check())
+                <a href="{{ Auth::user()->id_rol == 3 ? route('cliente.dashboard') : url('/') }}" class="px-8 py-3 bg-yellow-400 hover:bg-yellow-300 text-blue-900 font-black rounded-xl shadow-lg transition transform hover:-translate-y-1">
+                    Entendido, Ir a mi Panel
                 </a>
+                @else
+                <a href="{{ url()->previous() !== url()->current() ? url()->previous() : route('register.cliente') }}" class="px-8 py-3 bg-yellow-400 hover:bg-yellow-300 text-blue-900 font-black rounded-xl shadow-lg transition transform hover:-translate-y-1">
+                    Entendido, Volver Atrás
+                </a>
+                @endif
             </div>
             
             <div class="mt-4 text-center">

@@ -85,7 +85,9 @@
                     <div class="ml-3 text-sm">
                         <label for="terms" class="font-medium text-gray-700">
                             Acepto los <a href="{{ route('legal.terminos-cliente') }}" target="_blank"
-                                class="text-blue-600 hover:text-blue-500 underline">Términos y Condiciones</a>
+                                class="text-blue-600 hover:text-blue-500 underline">Términos</a>
+                            y <a href="{{ route('legal.privacidad') }}" target="_blank"
+                                class="text-blue-600 hover:text-blue-500 underline">Privacidad</a>
                         </label>
                         @error('terms') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
                     </div>

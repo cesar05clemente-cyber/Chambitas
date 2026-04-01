@@ -127,6 +127,10 @@ Route::prefix('legal')->name('legal.')->group(function () {
     Route::get('/terminos-chambeador', function () {
         return view('legal.terminos-chambeador');
     })->name('terminos-chambeador');
+
+    Route::get('/privacidad', function () {
+        return view('legal.privacidad');
+    })->name('privacidad');
 });
 
 

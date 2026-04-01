@@ -423,7 +423,7 @@
             <div class="flex justify-center gap-6 mb-4">
                 <a href="{{ route('legal.terminos-cliente') }}" class="hover:text-yellow-400 transition">Términos y
                     Condiciones</a>
-                <a href="#" class="hover:text-yellow-400 transition">Política de Privacidad</a>
+                <a href="{{ route('legal.privacidad') }}" class="hover:text-yellow-400 transition">Política de Privacidad</a>
             </div>
             <p>&copy; 2025 Chambitas. Todos los derechos reservados.</p>
         </footer>
