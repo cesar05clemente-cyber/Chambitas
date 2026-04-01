@@ -34,7 +34,7 @@ class PremiumController extends Controller
     public function processPayment(Request $request)
     {
         // Mock payment processing
-        // TODO: Implement actual Stripe/MercadoPago logic here
+
         return redirect()->route('chambeador.premium.success');
     }
 

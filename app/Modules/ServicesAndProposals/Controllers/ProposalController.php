@@ -111,13 +111,11 @@ class ProposalController extends Controller
             ->where('id_tecnico_usuario', $userId)
             ->get();
 
-        // ✅ Bloquear si ya tiene 2 o más intentos (sin importar el estatus)
         if ($todasLasPropuestas->count() >= 2) {
             return redirect()->route('chambeador.propuestas')
                 ->with('error', 'Ya alcanzaste el límite de 2 cotizaciones para esta solicitud.');
         }
 
-        // ✅ Bloquear si tiene una propuesta activa (pendiente o aceptada)
         $propuestaActiva = $todasLasPropuestas->whereIn('id_estatus_propuesta', [1, 2, 4, 5])->first();
         if ($propuestaActiva) {
             return redirect()->route('chambeador.propuestas')
@@ -225,7 +223,6 @@ class ProposalController extends Controller
             return redirect()->back()->with('error', 'No puedes aceptar esta propuesta porque la solicitud ' . $motivo);
         }
 
-        // ✅ Bloquear si es una oferta directa enviada por el cliente (no puede aceptarse a sí mismo)
         if ($propuesta->enviado_por_cliente) {
             return redirect()->back()->with('error', 'No puedes aceptar una oferta directa que tú mismo generaste. Debes esperar a que el chambeador la acepte.');
         }
@@ -319,7 +316,6 @@ class ProposalController extends Controller
         // Marcar como rechazada
         $propuesta->update(['id_estatus_propuesta' => 3]);
 
-        // ✅ Mensaje automático en el chat avisando al chambeador
         // Buscar el canal unificado del par
         $canal = CanalChat::where('id_cliente_usuario', $solicitud->id_cliente_usuario)
             ->where('id_tecnico_usuario', $propuesta->id_tecnico_usuario)
@@ -332,7 +328,7 @@ class ProposalController extends Controller
         }
 
         if ($canal) {
-            // ✅ Si es una oferta directa del cliente, el mensaje es de "Cancelación"
+
             if ($propuesta->enviado_por_cliente) {
                 $mensaje = "🚫 *Cancelado por el cliente*\n\nEl cliente ha retirado su oferta directa. Esto no afecta tus oportunidades de enviar una propuesta propia para este trabajo.";
             } else {
@@ -513,7 +509,7 @@ class ProposalController extends Controller
         }
 
         try {
-            // ✅ Caso Especial: Si es una oferta directa DEL CLIENTE, cancelar desde aquí equivale a "Rechazar"
+
             if ($propuesta->enviado_por_cliente) {
                 $propuesta->update(['id_estatus_propuesta' => 3]); // Rechazada
 

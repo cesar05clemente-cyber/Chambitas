@@ -130,7 +130,6 @@ class AdminController extends Controller
         // Contar total de strikes del usuario
         $strikesCount = $user->advertencias()->count();
 
-        // ✅ Auto-bloqueo al llegar a 3 strikes
         if ($strikesCount >= 3) {
             $user->is_blocked = true;
             $user->motivo_bloqueo = 'Cuenta suspendida por acumulación de infracciones (3 Strikes).';
@@ -172,7 +171,6 @@ class AdminController extends Controller
             'message'      => "Advertencia enviada. El usuario tiene ahora {$strikesCount}/3 strikes."
         ]);
     }
-
 
     public function verifications()
     {

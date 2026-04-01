@@ -20,8 +20,6 @@ class ResenaValoracion extends Model
         'comentario_feedback',
     ];
 
-    // --- RELACIONES ---
-
     public function solicitud()
     {
         return $this->belongsTo(SolicitudServicio::class, 'id_solicitud', 'id_solicitud');
@@ -36,8 +34,6 @@ class ResenaValoracion extends Model
     {
         return $this->belongsTo(User::class, 'id_cliente_evaluador', 'id_usuario');
     }
-
-    // --- SCOPES ÚTILES ---
 
     /**
      * Reseñas donde el cliente evaluó al chambeador.
