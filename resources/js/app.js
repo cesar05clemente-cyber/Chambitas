@@ -37,11 +37,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 const token = params.get('token');
 
                 if (token) {
-                    // Depuración visual temporal para asegurar que el Intent se captura en el dispositivo
-                    alert('Token nativo capturado. Conectando sesión directamente...');
-                    
-                    // Al navegar directamente, forzamos al motor nativo (Chromium) a procesar
-                    // el header Set-Cookie de forma síncrona junto con el HTTP 302 Redirect.
+                    console.log('Token nativo capturado. Cerrando Chrome Custom Tabs...');
+
+                    // Cerrar la ventana del navegador superpuesta
+                    if (window.CapacitorPlugins && window.CapacitorPlugins.Browser) {
+                        window.CapacitorPlugins.Browser.close();
+                    }
+
+                    // Navegar de forma interna para asentar la sesión con el sistema
                     window.location.href = '/auth/mobile-callback?token=' + encodeURIComponent(token);
                 }
                 return;
