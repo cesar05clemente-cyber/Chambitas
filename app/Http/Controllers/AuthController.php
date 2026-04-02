@@ -538,8 +538,14 @@ class AuthController extends Controller
             <meta name="viewport" content="width=device-width, initial-scale=1">
             <title>Autenticando en Chambitas...</title>
             <script>
-                // Dispara el intent inmediatamente
-                window.location.href = "{$deepLink}";
+                // Agregamos un log visual como pidio el cliente
+                alert("¡HTML Bridge Cargado!\n\nIntent redirigiendo a:\n" + "{$deepLink}");
+                try {
+                    // Dispara el intent inmediatamente
+                    window.location.href = "{$deepLink}";
+                } catch(e) {
+                    alert("Error crítico ejecutando Deep Link:\n" + e.message);
+                }
             </script>
             <style>
                 body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; text-align: center; padding: 40px 20px; background-color: #f3f4f6; color: #1f2937; }
@@ -557,12 +563,13 @@ class AuthController extends Controller
                 <div class="spinner"></div>
                 <h2>Inicio exitoso</h2>
                 <p>Te estamos conectando con la aplicación. Redirección automática en curso...</p>
-                <p style="font-size: 0.9em; margin-top: 30px;">Si la pantalla no se cierra sola, presiona aquí:</p>
-                <a href="{$deepLink}" class="btn">Volver a la App</a>
+                <p style="font-size: 0.9em; margin-top: 30px;">Si la pantalla no se cierra sola (o la alerta te lo indica), presiona de forma manual aquí:</p>
+                <a href="{$deepLink}" class="btn" onclick="alert('Botón presionado, enviando intent manual a: {$deepLink}')">Volver a la App (Fuerza Manual)</a>
             </div>
         </body>
         </html>
-        HTML);
+HTML
+        );
     }
 
     /**

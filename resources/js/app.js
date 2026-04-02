@@ -37,14 +37,24 @@ document.addEventListener('DOMContentLoaded', () => {
                 const token = params.get('token');
 
                 if (token) {
+                    alert('APP.JS NATIVO: Intent Interceptado.\nToken: ' + token.substring(0, 5) + '...\nProcediendo a cerrar Chrome Custom Tab.');
+
                     console.log('Token nativo capturado. Cerrando Chrome Custom Tabs...');
 
-                    // Cerrar la ventana del navegador superpuesta
-                    if (window.CapacitorPlugins && window.CapacitorPlugins.Browser) {
-                        window.CapacitorPlugins.Browser.close();
+                    try {
+                        // Cerrar la ventana del navegador superpuesta
+                        if (window.CapacitorPlugins && window.CapacitorPlugins.Browser) {
+                            window.CapacitorPlugins.Browser.close();
+                            alert("Comando de cierre de Chrome ENVIADO.");
+                        } else {
+                            alert("ERROR: CapacitorPlugins.Browser no está definido.");
+                        }
+                    } catch (err) {
+                        alert("Error al intentar cerrar browser: " + err.message);
                     }
 
                     // Navegar de forma interna para asentar la sesión con el sistema
+                    alert("APP.JS: Redirigiendo webview interno a /auth/mobile-callback");
                     window.location.href = '/auth/mobile-callback?token=' + encodeURIComponent(token);
                 }
                 return;
