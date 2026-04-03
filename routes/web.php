@@ -153,6 +153,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->cont
     Route::post('/appeals/{id_bloqueo}/chat/send', [ApelacionChatController::class, 'sendMessage'])->name('admin.apelacion.chat.send');
     Route::get('/appeals/{id_bloqueo}/chat/messages', [ApelacionChatController::class, 'getMessages'])->name('admin.apelacion.chat.messages');
     Route::get('/settings', 'settings')->name('settings');
+    Route::post('/settings', 'saveSettings')->name('settings.save');
     Route::delete('/users/{id}', 'deleteUser')->name('users.delete');
     // Reportes de Usuarios
     Route::get('/reportes', 'reportes')->name('reportes');

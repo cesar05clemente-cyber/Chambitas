@@ -26,6 +26,11 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->appendToGroup('web', \App\Http\Middleware\CheckIfBlocked::class);
 
         /**
+         * Middleware global para rutas WEB: Verifica si la plataforma está en mantenimiento
+         */
+        $middleware->appendToGroup('web', \App\Http\Middleware\CheckMaintenanceMode::class); // ✅ AGREGADO
+
+        /**
          * TUS ALIAS EXISTENTES + verified para verificación de email
          */
         $middleware->alias([
