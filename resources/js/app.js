@@ -17,57 +17,49 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // 2. App URL Open - interceptar el retorno del Custom URL Scheme desde Chrome Custom Tabs
+    // 2. App URL Open — interceptar el retorno del Custom URL Scheme
     //
-    // Flujo Mobile Login (Email y Google):
-    //   1. [Email] POST /login con _capacitor=1 → servidor llama mobileRedirect()
-    //      [Google] Browser.open(googleUrl) → Chrome Custom Tabs → Google Auth → mobileRedirect()
-    //   2. Servidor genera token (cache 5min) → HTTP 302 → com.chambitas.app://auth?token=XXX
-    //   3. Android detecta el custom scheme → cierra Chrome → dispara appUrlOpen
-    //   4. Este listener extrae el token y navega el WebView a /auth/mobile-callback
-    //   5. Laravel intercambia token → Auth::login($user) → sesión en WebView → dashboard ✅
+    // Flujo:
+    //   Chrome Custom Tabs → Google OAuth → mobileRedirect() → deep link
+    //   → Android intercepta el custom scheme → dispara appUrlOpen
+    //   → Este listener extrae el token → cierra Chrome → navega al callback
+    //   → Laravel intercambia token → sesión en WebView → dashboard ✅
     App.addListener('appUrlOpen', (event) => {
         if (!event || !event.url) return;
 
         try {
-            // Manejar el custom URL scheme: com.chambitas.app://auth?token=XXX
             if (event.url.startsWith('com.chambitas.app://')) {
                 const queryString = event.url.split('?')[1] || '';
                 const params = new URLSearchParams(queryString);
                 const token = params.get('token');
 
                 if (token) {
-                    alert('APP.JS NATIVO: Intent Interceptado.\nToken: ' + token.substring(0, 5) + '...\nProcediendo a cerrar Chrome Custom Tab.');
+                    console.log('[Chambitas] Token capturado, cerrando Chrome Custom Tab...');
 
-                    console.log('Token nativo capturado. Cerrando Chrome Custom Tabs...');
-
+                    // Cerrar Chrome Custom Tabs inmediatamente
                     try {
-                        // Cerrar la ventana del navegador superpuesta
                         if (window.CapacitorPlugins && window.CapacitorPlugins.Browser) {
                             window.CapacitorPlugins.Browser.close();
-                            alert("Comando de cierre de Chrome ENVIADO.");
-                        } else {
-                            alert("ERROR: CapacitorPlugins.Browser no está definido.");
                         }
                     } catch (err) {
-                        alert("Error al intentar cerrar browser: " + err.message);
+                        console.warn('[Chambitas] No se pudo cerrar Browser:', err.message);
                     }
 
-                    // Navegar de forma interna para asentar la sesión con el sistema
-                    alert("APP.JS: Redirigiendo webview interno a /auth/mobile-callback");
+                    // Navegar el WebView al callback para establecer la sesión
+                    console.log('[Chambitas] Redirigiendo a /auth/mobile-callback');
                     window.location.href = '/auth/mobile-callback?token=' + encodeURIComponent(token);
                 }
                 return;
             }
 
-            // Fallback: manejar HTTPS App Links si eventualmente se verifican
+            // Fallback: HTTPS App Links
             const parsed = new URL(event.url);
             if (parsed.pathname.startsWith('/auth/mobile-callback')) {
                 window.location.href = parsed.pathname + parsed.search;
             }
 
         } catch (e) {
-            console.error('appUrlOpen error:', e);
+            console.error('[Chambitas] appUrlOpen error:', e);
         }
     });
 

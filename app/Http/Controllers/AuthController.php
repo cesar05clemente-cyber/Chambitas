@@ -487,10 +487,16 @@ class AuthController extends Controller
                     session(['google_auth_existing_user_id' => $user->id_usuario]);
                     return redirect()->route('register.chambeador.complete');
                 }
-                Auth::login($user, true); // Logueo con "remember me"
-                return $isCapacitor 
-                    ? $this->mobileRedirect($user, $intentRole) 
-                    : redirect($this->resolveRedirectPath($user, $intentRole));
+                // En Capacitor NO usamos remember=true, porque el cookie "remember"
+                // almacena un password_hash vacío (usuarios Google no tienen password),
+                // y authenticateSessions() interpreta eso como sesión inválida → logout.
+                if ($isCapacitor) {
+                    Auth::login($user); // Sin remember cookie
+                    return $this->mobileRedirect($user, $intentRole);
+                }
+
+                Auth::login($user, true); // Web: con "remember me"
+                return redirect($this->resolveRedirectPath($user, $intentRole));
             } else {
                 if ($intentRole === 'chambeador') {
                     session(['google_auth_user' => ['id' => $googleUser->getId(), 'name' => $googleUser->getName(), 'email' => $googleUser->getEmail(), 'avatar' => $googleUser->getAvatar()]]);
@@ -529,7 +535,14 @@ class AuthController extends Controller
 
         $deepLink = 'com.chambitas.app://auth?token=' . urlencode($token);
 
-        // Retornamos el puente de escape en vez de un redirect()->away()
+        Log::info('Mobile Redirect: Deep Link generado', [
+            'user_id' => $user->id_usuario,
+            'deep_link' => $deepLink,
+        ]);
+
+        // Retornamos HTML que dispara el deep link sin alerts bloqueantes.
+        // Chrome Custom Tabs ejecuta window.location.href al custom scheme,
+        // Android lo intercepta y dispara appUrlOpen en el WebView nativo.
         return response(<<<HTML
         <!DOCTYPE html>
         <html lang="es">
@@ -538,13 +551,11 @@ class AuthController extends Controller
             <meta name="viewport" content="width=device-width, initial-scale=1">
             <title>Autenticando en Chambitas...</title>
             <script>
-                // Agregamos un log visual como pidio el cliente
-                alert("¡HTML Bridge Cargado!\n\nIntent redirigiendo a:\n" + "{$deepLink}");
                 try {
-                    // Dispara el intent inmediatamente
+                    // Dispara el intent inmediatamente — sin alert() para no bloquear
                     window.location.href = "{$deepLink}";
                 } catch(e) {
-                    alert("Error crítico ejecutando Deep Link:\n" + e.message);
+                    console.error('Error ejecutando Deep Link:', e);
                 }
             </script>
             <style>
@@ -562,9 +573,9 @@ class AuthController extends Controller
             <div class="card">
                 <div class="spinner"></div>
                 <h2>Inicio exitoso</h2>
-                <p>Te estamos conectando con la aplicación. Redirección automática en curso...</p>
-                <p style="font-size: 0.9em; margin-top: 30px;">Si la pantalla no se cierra sola (o la alerta te lo indica), presiona de forma manual aquí:</p>
-                <a href="{$deepLink}" class="btn" onclick="alert('Botón presionado, enviando intent manual a: {$deepLink}')">Volver a la App (Fuerza Manual)</a>
+                <p>Te estamos conectando con la aplicación...</p>
+                <p style="font-size: 0.9em; margin-top: 30px;">Si no redirige automáticamente, presiona aquí:</p>
+                <a href="{$deepLink}" class="btn">Abrir Chambitas</a>
             </div>
         </body>
         </html>
@@ -581,6 +592,7 @@ HTML
         $token = $request->input('token');
 
         if (!$token) {
+            Log::warning('Mobile Callback: Token no provisto');
             return $request->wantsJson() 
                 ? response()->json(['error' => 'Token no provisto'], 400)
                 : redirect()->route('login');
@@ -589,6 +601,7 @@ HTML
         $data = \Illuminate\Support\Facades\Cache::get("mobile_login_{$token}");
 
         if (!$data) {
+            Log::warning('Mobile Callback: Token expirado o inválido', ['token_prefix' => substr($token, 0, 8)]);
             return $request->wantsJson()
                 ? response()->json(['error' => 'El enlace de acceso ha expirado o es inválido.'], 400)
                 : redirect()->route('login')->withErrors([
@@ -598,13 +611,37 @@ HTML
 
         $user = User::find($data['user_id']);
         if (!$user) {
+            Log::error('Mobile Callback: Usuario no encontrado', ['user_id' => $data['user_id']]);
             return $request->wantsJson()
                 ? response()->json(['error' => 'Usuario no encontrado.'], 404)
                 : redirect()->route('login');
         }
 
+        // Consumir el token (un solo uso)
         \Illuminate\Support\Facades\Cache::forget("mobile_login_{$token}");
-        Auth::login($user, true);
+
+        // CRÍTICO: NO usar remember=true en móvil.
+        // El cookie "remember" almacena el password_hash del usuario.
+        // Los usuarios Google no tienen password → hash vacío → authenticateSessions()
+        // interpreta un hash vacío como sesión comprometida y hace logout.
+        Auth::login($user);
+
+        // Regenerar la sesión para asegurar un ID de sesión fresco en el WebView
+        $request->session()->regenerate();
+
+        // Almacenar manualmente el password_hash en la sesión para que
+        // authenticateSessions() no invalide la sesión en requests posteriores.
+        // Para usuarios Google (sin password), getAuthPassword() devuelve null,
+        // y el middleware compara null === null → pasa correctamente.
+        $request->session()->put(
+            'password_hash_' . Auth::getDefaultDriver(),
+            $user->getAuthPassword()
+        );
+
+        Log::info('Mobile Callback: Sesión creada exitosamente', [
+            'user_id'  => $user->id_usuario,
+            'redirect' => $data['redirect'],
+        ]);
 
         return $request->wantsJson()
             ? response()->json(['success' => true, 'redirect_url' => $data['redirect']])

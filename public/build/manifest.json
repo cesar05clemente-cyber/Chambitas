@@ -1,6 +1,6 @@
 {
   "node_modules/@capacitor/app/dist/esm/web.js": {
-    "file": "assets/web-BPniwM2-.js",
+    "file": "assets/web-ChuqCkmz.js",
     "name": "web",
     "src": "node_modules/@capacitor/app/dist/esm/web.js",
     "isDynamicEntry": true,
@@ -9,7 +9,7 @@
     ]
   },
   "node_modules/@capacitor/browser/dist/esm/web.js": {
-    "file": "assets/web-E8JoatBG.js",
+    "file": "assets/web--m2ccwM4.js",
     "name": "web",
     "src": "node_modules/@capacitor/browser/dist/esm/web.js",
     "isDynamicEntry": true,
@@ -27,7 +27,7 @@
     ]
   },
   "resources/js/app.js": {
-    "file": "assets/app-CUYmJLeK.js",
+    "file": "assets/app-BBpWmIMC.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
