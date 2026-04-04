@@ -567,50 +567,50 @@ class AuthController extends Controller
             now()->addMinutes(5)
         );
 
+        // URL relativa que el WebView cargará directamente (sin custom scheme).
+        // Flujo: appUrlOpen intercepta /auth/google/callback → WebView la carga
+        // → servidor procesa OAuth → responde con ESTE HTML → JS navega al callback
+        $callbackUrl = '/auth/mobile-callback?token=' . urlencode($token);
+
+        // Guardamos también el deep link como fallback por si el custom scheme funciona
         $deepLink = 'com.chambitas.app://auth?token=' . urlencode($token);
 
-        Log::info('Mobile Redirect: Deep Link generado', [
-            'user_id' => $user->id_usuario,
-            'deep_link' => $deepLink,
+        Log::info('Mobile Redirect generado', [
+            'user_id'      => $user->id_usuario,
+            'callback_url' => $callbackUrl,
         ]);
 
-        // Retornamos HTML que dispara el deep link sin alerts bloqueantes.
-        // Chrome Custom Tabs ejecuta window.location.href al custom scheme,
-        // Android lo intercepta y dispara appUrlOpen en el WebView nativo.
         return response(<<<HTML
         <!DOCTYPE html>
         <html lang="es">
         <head>
             <meta charset="utf-8">
             <meta name="viewport" content="width=device-width, initial-scale=1">
-            <title>Autenticando en Chambitas...</title>
+            <title>Chambitas - Autenticando...</title>
             <script>
+                // CASO A (App Links): El WebView cargó este HTML directamente.
+                // Navegamos al mobile-callback con URL relativa (mismo dominio).
+                // CASO B (Custom Scheme): Intentamos el deep link primero.
+                // En ambos casos, /auth/mobile-callback procesa el token.
                 try {
-                    // Dispara el intent inmediatamente — sin alert() para no bloquear
-                    window.location.href = "{$deepLink}";
+                    window.location.href = '{$callbackUrl}';
                 } catch(e) {
-                    console.error('Error ejecutando Deep Link:', e);
+                    // Fallback al custom scheme
+                    window.location.href = '{$deepLink}';
                 }
             </script>
             <style>
-                body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; text-align: center; padding: 40px 20px; background-color: #f3f4f6; color: #1f2937; }
-                .card { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); max-width: 400px; margin: 0 auto; }
-                h2 { margin-top: 0; color: #2563eb; }
-                p { color: #4b5563; line-height: 1.5; }
-                .btn { display: inline-block; padding: 12px 24px; background: #eab308; color: white; text-decoration: none; border-radius: 8px; font-weight: bold; margin-top: 20px; transition: background 0.3s; }
-                .btn:hover { background: #ca8a04; }
-                .spinner { border: 4px solid #f3f3f3; border-top: 4px solid #eab308; border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; margin: 0 auto 20px;}
-                @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+                body { margin:0; min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; background:#1a1a2e; color:white; font-family:sans-serif; text-align:center; padding:20px; }
+                .spinner { width:48px; height:48px; border:4px solid rgba(255,255,255,0.2); border-top-color:#EAB308; border-radius:50%; animation:spin .8s linear infinite; margin-bottom:24px; }
+                @keyframes spin { to { transform:rotate(360deg); } }
+                .btn { display:inline-block; margin-top:20px; padding:12px 24px; background:#EAB308; color:#000; border-radius:8px; font-weight:bold; text-decoration:none; }
             </style>
         </head>
         <body>
-            <div class="card">
-                <div class="spinner"></div>
-                <h2>Inicio exitoso</h2>
-                <p>Te estamos conectando con la aplicación...</p>
-                <p style="font-size: 0.9em; margin-top: 30px;">Si no redirige automáticamente, presiona aquí:</p>
-                <a href="{$deepLink}" class="btn">Abrir Chambitas</a>
-            </div>
+            <div class="spinner"></div>
+            <h2>¡Autenticación exitosa!</h2>
+            <p>Cargando tu cuenta...</p>
+            <a href="{$callbackUrl}" class="btn">Si no redirige, toca aquí</a>
         </body>
         </html>
 HTML
