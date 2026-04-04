@@ -6,9 +6,6 @@ window.CapacitorPlugins = { App, Browser };
 
 document.addEventListener('DOMContentLoaded', () => {
 
-    // DEBUG temporal
-    alert('[DEBUG] app.js cargado ✅\nURL: ' + window.location.href);
-
     // 1. Hardware Back Button
     App.addListener('backButton', ({ canGoBack }) => {
         if (canGoBack) {
@@ -19,67 +16,48 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // ════════════════════════════════════════════════════════════════
-    // 2. App URL Open — Custom Scheme Handler
+    // 2. App URL Open — Custom Scheme Handler (OAuth Return)
     //
-    // DIAGNÓSTICO FINAL:
-    // El <intent-filter android:autoVerify="true"> para https://chambitas-main-p547zu.laravel.cloud
-    // interceptaba el callback de Google ANTES de que Chrome Custom Tab lo cargara.
-    // → El servidor nunca procesaba el código de OAuth → bucle de login
+    // Flujo OAuth móvil:
+    //   Browser.open() → Chrome Custom Tab → Google OAuth
+    //   → Google redirige a /auth/google/callback
+    //   → Servidor (handleGoogleCallback) procesa el código y llama a mobileRedirect()
+    //   → mobileRedirect() responde con HTML que ejecuta window.location.href = "com.chambitas.app://auth?token=XXX"
+    //   → Chrome no puede abrir el custom scheme → Android dispara el intent
+    //   → Este listener captura el token → cierra Chrome → navega el WebView
+    //   → /auth/mobile-callback establece la sesión → dashboard ✅
     //
-    // FIX APLICADO:
-    // Se eliminó el intent-filter HTTPS del AndroidManifest.xml.
-    // Ahora Chrome Custom Tab carga el callback normalmente:
-    //   Chrome → /auth/google/callback → servidor procesa OAuth
-    //   → HTML con com.chambitas.app://auth?token=... → Chrome no puede abrir custom scheme
-    //   → Android dispara intent → appUrlOpen con custom scheme → CASO A
-    //   → Extraemos token → /auth/mobile-callback → sesión en WebView → dashboard ✅
+    // NOTA: El <intent-filter> de App Links (https://) fue eliminado del
+    // AndroidManifest.xml para que Chrome pueda cargar el callback normalmente.
     // ════════════════════════════════════════════════════════════════
     App.addListener('appUrlOpen', async (event) => {
-
-        alert('[DEBUG] appUrlOpen ✅\nURL = ' + (event ? event.url : 'NULL'));
-
         if (!event || !event.url) return;
 
         const url = event.url;
 
         try {
-            // CASO A: Custom Scheme — el flujo correcto
+            // Custom Scheme — retorno de OAuth
             if (url.startsWith('com.chambitas.app://')) {
                 const queryString = url.split('?')[1] || '';
                 const token = new URLSearchParams(queryString).get('token');
 
-                alert('[DEBUG] CASO A: Custom Scheme ✅\ntoken: ' +
-                      (token ? token.substring(0, 16) + '...' : 'NULL ❌'));
-
                 if (token) {
-                    // Cerrar Chrome Custom Tab
                     try { await Browser.close(); } catch (_) {}
-
-                    // Navegar el WebView al callback para establecer la sesión
-                    const callbackUrl = '/auth/mobile-callback?token=' + encodeURIComponent(token);
-                    alert('[DEBUG] Navegando a: ' + callbackUrl);
-                    window.location.href = callbackUrl;
-                } else {
-                    alert('[DEBUG] ⚠️ Token NULL en el custom scheme\nURL: ' + url);
+                    window.location.href = '/auth/mobile-callback?token=' + encodeURIComponent(token);
                 }
                 return;
             }
 
-            // CASO B: Si alguna URL de mobile-callback llega como App Link
+            // Fallback: mobile-callback como App Link directo
             if (url.includes('/auth/mobile-callback')) {
-                alert('[DEBUG] CASO B: mobile-callback como App Link');
                 const parsed = new URL(url);
                 window.location.href = parsed.pathname + parsed.search;
-                return;
             }
 
-            // No reconocida
-            alert('[DEBUG] ⚠️ URL no reconocida:\n' + url.substring(0, 120));
-
         } catch (e) {
-            alert('[DEBUG] ERROR en appUrlOpen:\n' + e.message);
+            console.error('[Chambitas] appUrlOpen error:', e.message);
         }
     });
 
-    alert('[DEBUG] Listeners registrados ✅');
+    console.log('[Chambitas] Listeners de Capacitor registrados.');
 });

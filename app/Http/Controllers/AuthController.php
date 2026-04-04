@@ -521,29 +521,10 @@ class AuthController extends Controller
             }
         } catch (\Exception $e) {
             Log::error('Google Auth Failed: ' . $e->getMessage(), [
-                'trace' => $e->getTraceAsString(),
+                'trace'        => $e->getTraceAsString(),
                 'is_capacitor' => $isCapacitor ?? false,
             ]);
-
-            // En Capacitor mostramos la pantalla de debug directamente (no hay forma de
-            // mostrar errores de sesión en el WebView desde Chrome Custom Tabs)
-            // En web, redirigimos al login con el mensaje de error visibles.
-            if (!empty($isCapacitor)) {
-                return $this->debugErrorPage(
-                    'handleGoogleCallback',
-                    $e->getMessage(),
-                    $e->getTraceAsString(),
-                    [
-                        'state_param'  => $request->input('state') ?? 'NULL',
-                        'is_capacitor' => $isCapacitor ? 'SÍ' : 'NO',
-                        'intent_role'  => $intentRole ?? 'NULL',
-                        'error_line'   => $e->getLine(),
-                        'error_file'   => basename($e->getFile()),
-                    ]
-                );
-            }
-
-            return redirect()->route('login')->withErrors(['email' => '[DEBUG] Google Auth Error: ' . $e->getMessage()]);
+            return redirect()->route('login')->withErrors(['email' => 'Error al iniciar sesión con Google. Inténtalo de nuevo.']);
         }
     }
 
@@ -623,58 +604,26 @@ HTML
 
         if (!$token) {
             Log::warning('Mobile Callback: Token no provisto');
-            if ($request->wantsJson()) {
-                return response()->json(['error' => 'Token no provisto'], 400);
-            }
-            return $this->debugErrorPage(
-                'mobileCallback',
-                'Token no provisto en la URL',
-                '',
-                [
-                    'URL recibida' => $request->fullUrl(),
-                    'Causa probable' => 'El deep link (com.chambitas.app://auth?token=XXX) no se capturó correctamente',
-                    'Sugerencia' => 'Verifica que appUrlOpen en app.js extrae el token y navega a /auth/mobile-callback?token=...',
-                ]
-            );
+            return $request->wantsJson()
+                ? response()->json(['error' => 'Token no provisto'], 400)
+                : redirect()->route('login');
         }
 
         $data = \Illuminate\Support\Facades\Cache::get("mobile_login_{$token}");
 
         if (!$data) {
             Log::warning('Mobile Callback: Token expirado o inválido', ['token_prefix' => substr($token, 0, 8)]);
-            if ($request->wantsJson()) {
-                return response()->json(['error' => 'El enlace de acceso ha expirado o es inválido.'], 400);
-            }
-            return $this->debugErrorPage(
-                'mobileCallback',
-                'Token expirado o inválido en Cache',
-                '',
-                [
-                    'Token (primeros 10 chars)' => substr($token, 0, 10) . '...',
-                    'Driver de Cache' => config('cache.default'),
-                    'Causa probable A' => 'El token expiró (vida: 5 min desde que se generó en mobileRedirect)',
-                    'Causa probable B' => 'El SESSION_DRIVER es cookie y el token se guardó en cache (database/file) → revisa CACHE_STORE en Laravel Cloud',
-                    'CACHE_STORE actual' => config('cache.default'),
-                ]
-            );
+            return $request->wantsJson()
+                ? response()->json(['error' => 'El enlace de acceso ha expirado o es inválido.'], 400)
+                : redirect()->route('login')->withErrors(['email' => 'El enlace de acceso ha expirado. Por favor inicia sesión nuevamente.']);
         }
 
         $user = User::find($data['user_id']);
         if (!$user) {
             Log::error('Mobile Callback: Usuario no encontrado', ['user_id' => $data['user_id']]);
-            if ($request->wantsJson()) {
-                return response()->json(['error' => 'Usuario no encontrado.'], 404);
-            }
-            return $this->debugErrorPage(
-                'mobileCallback',
-                'Usuario no encontrado en base de datos',
-                '',
-                [
-                    'user_id buscado' => $data['user_id'],
-                    'redirect guardado' => $data['redirect'] ?? 'NULL',
-                    'Causa probable' => 'El usuario fue eliminado después de generar el token',
-                ]
-            );
+            return $request->wantsJson()
+                ? response()->json(['error' => 'Usuario no encontrado.'], 404)
+                : redirect()->route('login');
         }
 
         // Consumir el token (un solo uso)
@@ -708,47 +657,29 @@ HTML
         }
 
         // CRÍTICO: Devolver HTML con JS redirect en vez de 302.
-        // Algunos WebView (especialmente en Capacitor) NO persisten las cookies
-        // del Set-Cookie header cuando la respuesta es un 302 redirect.
-        // Al devolver una página HTML 200, el WebView procesa y guarda la cookie
-        // de sesión ANTES de que JavaScript navegue al dashboard.
+        // Algunos WebView NO persisten las cookies del Set-Cookie header en redirects 302.
+        // Con HTML 200, el WebView guarda la cookie de sesión ANTES de que JS navegue.
         $redirectUrl = $data['redirect'];
-        $userId      = $user->id_usuario;
-        $userEmail   = $user->email;
-        $sessionId   = session()->getId();
-        $isAuth      = Auth::check() ? 'SÍ (' . Auth::id() . ')' : 'NO';
-
         return response(<<<HTML
         <!DOCTYPE html>
         <html lang="es">
         <head>
             <meta charset="utf-8">
             <meta name="viewport" content="width=device-width, initial-scale=1">
-            <title>Chambitas - Cargando...</title>
+            <title>Chambitas</title>
             <style>
-                body { margin:0; min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; background:#1a1a2e; color:white; font-family:sans-serif; text-align:center; padding:20px; box-sizing:border-box; }
+                body { margin:0; min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; background:#1a1a2e; color:white; font-family:sans-serif; text-align:center; }
                 .spinner { width:48px; height:48px; border:4px solid rgba(255,255,255,0.2); border-top-color:#EAB308; border-radius:50%; animation:spin .8s linear infinite; margin-bottom:24px; }
                 @keyframes spin { to { transform:rotate(360deg); } }
-                .debug { background:rgba(255,255,255,0.1); border-radius:8px; padding:12px; margin-top:20px; font-size:11px; text-align:left; max-width:400px; word-break:break-all; }
-                .debug b { color:#EAB308; }
             </style>
         </head>
         <body>
             <div class="spinner"></div>
-            <h2>¡Bienvenido! ✅</h2>
-            <p>Token canjeado. Redirigiendo en 1s...</p>
-            <div class="debug">
-                <b>user_id:</b> {$userId}<br>
-                <b>email:</b> {$userEmail}<br>
-                <b>Auth::check():</b> {$isAuth}<br>
-                <b>session_id:</b> {$sessionId}<br>
-                <b>redirect_url:</b> {$redirectUrl}
-            </div>
+            <p>Cargando...</p>
             <script>
-                // Dar tiempo al WebView para persistir la cookie de sesión
                 setTimeout(function() {
                     window.location.replace('{$redirectUrl}');
-                }, 1000);
+                }, 500);
             </script>
         </body>
         </html>
@@ -956,67 +887,5 @@ HTML
         if ($user->id_rol == 1)
             return redirect()->route('admin.dashboard');
         return redirect('/');
-    }
-
-    /**
-     * Página de debug para errores en el flujo OAuth móvil.
-     * Se muestra en Chrome Custom Tabs / WebView cuando algo falla,
-     * permitiendo ver el error exacto sin necesidad de logcat.
-     */
-    protected function debugErrorPage(string $location, string $errorMsg, string $trace = '', array $context = []): \Illuminate\Http\Response
-    {
-        $contextRows = '';
-        foreach ($context as $key => $value) {
-            $contextRows .= "<tr><td><b>{$key}</b></td><td>" . htmlspecialchars((string) $value) . "</td></tr>";
-        }
-
-        // Primeras 8 líneas del trace para no saturar la pantalla
-        $shortTrace = implode("\n", array_slice(explode("\n", $trace), 0, 8));
-
-        return response(<<<HTML
-        <!DOCTYPE html>
-        <html lang="es">
-        <head>
-            <meta charset="utf-8">
-            <meta name="viewport" content="width=device-width, initial-scale=1">
-            <title>❌ Error OAuth - Chambitas Debug</title>
-            <style>
-                * { box-sizing: border-box; margin: 0; padding: 0; }
-                body { font-family: -apple-system, monospace; background: #0f0f0f; color: #e0e0e0; padding: 16px; font-size: 13px; }
-                h1 { color: #ff4444; font-size: 18px; margin-bottom: 4px; }
-                .location { color: #888; font-size: 11px; margin-bottom: 16px; }
-                .card { background: #1a1a1a; border: 1px solid #333; border-radius: 8px; padding: 14px; margin-bottom: 12px; }
-                .card h2 { font-size: 13px; color: #EAB308; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px; }
-                .error-msg { color: #ff6b6b; font-size: 14px; font-weight: bold; word-break: break-word; }
-                table { width: 100%; border-collapse: collapse; }
-                td { padding: 5px 4px; border-bottom: 1px solid #2a2a2a; vertical-align: top; word-break: break-all; }
-                td:first-child { color: #EAB308; width: 40%; font-weight: bold; }
-                pre { white-space: pre-wrap; font-size: 10px; color: #aaa; line-height: 1.4; }
-                .btn { display: inline-block; margin-top: 16px; padding: 10px 20px; background: #EAB308; color: #000; border-radius: 8px; font-weight: bold; text-decoration: none; }
-            </style>
-        </head>
-        <body>
-            <h1>❌ Error en OAuth Móvil</h1>
-            <div class="location">📍 Ubicación: <code>{$location}()</code> · AuthController</div>
-
-            <div class="card">
-                <h2>Mensaje de Error</h2>
-                <div class="error-msg">{$errorMsg}</div>
-            </div>
-
-            <div class="card">
-                <h2>Contexto del Flujo</h2>
-                <table>{$contextRows}</table>
-            </div>
-
-            <div class="card">
-                <h2>Stack Trace (parcial)</h2>
-                <pre>{$shortTrace}</pre>
-            </div>
-
-            <a href="/login" class="btn">Volver al Login</a>
-        </body>
-        </html>
-        HTML);
     }
 }
