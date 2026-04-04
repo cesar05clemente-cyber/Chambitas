@@ -560,24 +560,22 @@ class AuthController extends Controller
     {
         $redirect = $this->resolveRedirectPath($user, $intentRole);
         $token = \Illuminate\Support\Str::random(64);
-        
+
         \Illuminate\Support\Facades\Cache::put(
             "mobile_login_{$token}",
             ['user_id' => $user->id_usuario, 'redirect' => $redirect],
             now()->addMinutes(5)
         );
 
-        // URL relativa que el WebView cargará directamente (sin custom scheme).
-        // Flujo: appUrlOpen intercepta /auth/google/callback → WebView la carga
-        // → servidor procesa OAuth → responde con ESTE HTML → JS navega al callback
+        // Custom scheme: Chrome Custom Tab no puede abrirlo → Android dispara intent
+        // → appUrlOpen en el WebView nativo con com.chambitas.app://auth?token=XXX
+        $deepLink    = 'com.chambitas.app://auth?token=' . urlencode($token);
+        // Fallback: si el custom scheme no funciona, el usuario puede tocar el botón
         $callbackUrl = '/auth/mobile-callback?token=' . urlencode($token);
 
-        // Guardamos también el deep link como fallback por si el custom scheme funciona
-        $deepLink = 'com.chambitas.app://auth?token=' . urlencode($token);
-
         Log::info('Mobile Redirect generado', [
-            'user_id'      => $user->id_usuario,
-            'callback_url' => $callbackUrl,
+            'user_id'   => $user->id_usuario,
+            'deep_link' => $deepLink,
         ]);
 
         return response(<<<HTML
@@ -588,15 +586,13 @@ class AuthController extends Controller
             <meta name="viewport" content="width=device-width, initial-scale=1">
             <title>Chambitas - Autenticando...</title>
             <script>
-                // CASO A (App Links): El WebView cargó este HTML directamente.
-                // Navegamos al mobile-callback con URL relativa (mismo dominio).
-                // CASO B (Custom Scheme): Intentamos el deep link primero.
-                // En ambos casos, /auth/mobile-callback procesa el token.
+                // Intenta disparar el intent del custom scheme.
+                // Chrome Custom Tab no puede cargarlo → Android lo intercepta
+                // → appUrlOpen en el WebView → extraemos token → mobile-callback
                 try {
-                    window.location.href = '{$callbackUrl}';
-                } catch(e) {
-                    // Fallback al custom scheme
                     window.location.href = '{$deepLink}';
+                } catch(e) {
+                    console.error('Deep link error:', e);
                 }
             </script>
             <style>
@@ -609,8 +605,8 @@ class AuthController extends Controller
         <body>
             <div class="spinner"></div>
             <h2>¡Autenticación exitosa!</h2>
-            <p>Cargando tu cuenta...</p>
-            <a href="{$callbackUrl}" class="btn">Si no redirige, toca aquí</a>
+            <p>Abriendo Chambitas...</p>
+            <a href="{$callbackUrl}" class="btn">Si no abre automáticamente, toca aquí</a>
         </body>
         </html>
 HTML
