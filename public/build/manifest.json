@@ -1,6 +1,6 @@
 {
   "node_modules/@capacitor/app/dist/esm/web.js": {
-    "file": "assets/web-ChuqCkmz.js",
+    "file": "assets/web-bCsBQcHf.js",
     "name": "web",
     "src": "node_modules/@capacitor/app/dist/esm/web.js",
     "isDynamicEntry": true,
@@ -9,7 +9,7 @@
     ]
   },
   "node_modules/@capacitor/browser/dist/esm/web.js": {
-    "file": "assets/web--m2ccwM4.js",
+    "file": "assets/web-Dtg3d12y.js",
     "name": "web",
     "src": "node_modules/@capacitor/browser/dist/esm/web.js",
     "isDynamicEntry": true,
@@ -18,7 +18,7 @@
     ]
   },
   "resources/css/app.css": {
-    "file": "assets/app-CqiCSLF7.css",
+    "file": "assets/app-CZMukgFK.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
@@ -27,7 +27,7 @@
     ]
   },
   "resources/js/app.js": {
-    "file": "assets/app-BBpWmIMC.js",
+    "file": "assets/app-CzxO_U8p.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,

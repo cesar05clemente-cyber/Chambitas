@@ -8,6 +8,11 @@ window.CapacitorPlugins = { App, Browser };
 
 document.addEventListener('DOMContentLoaded', () => {
 
+    // ══════════════════════════════════════════════════
+    // DEBUG: Confirmar que app.js se ejecutó en el WebView
+    // ══════════════════════════════════════════════════
+    alert('[DEBUG] app.js cargado ✅\nURL actual: ' + window.location.href);
+
     // 1. Hardware Back Button - navegar atrás o cerrar la app
     App.addListener('backButton', ({ canGoBack }) => {
         if (canGoBack) {
@@ -18,39 +23,55 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // 2. App URL Open — interceptar el retorno del Custom URL Scheme
-    //
-    // Flujo:
-    //   Chrome Custom Tabs → Google OAuth → mobileRedirect() → deep link
-    //   → Android intercepta el custom scheme → dispara appUrlOpen
-    //   → Este listener extrae el token → cierra Chrome → navega al callback
-    //   → Laravel intercambia token → sesión en WebView → dashboard ✅
     App.addListener('appUrlOpen', (event) => {
-        if (!event || !event.url) return;
+
+        // ── DEBUG STEP 1: ¿El evento llegó? ──
+        alert('[DEBUG] appUrlOpen DISPARADO ✅\nURL = ' + (event ? event.url : 'EVENT ES NULL'));
+
+        if (!event || !event.url) {
+            alert('[DEBUG] ERROR: event o event.url es null/undefined');
+            return;
+        }
 
         try {
             if (event.url.startsWith('com.chambitas.app://')) {
+
                 const queryString = event.url.split('?')[1] || '';
                 const params = new URLSearchParams(queryString);
                 const token = params.get('token');
 
-                if (token) {
-                    console.log('[Chambitas] Token capturado, cerrando Chrome Custom Tab...');
+                // ── DEBUG STEP 2: ¿Se extrajo el token? ──
+                alert('[DEBUG] Custom Scheme interceptado ✅\n' +
+                      'queryString: ' + queryString + '\n' +
+                      'token: ' + (token ? token.substring(0, 12) + '...' : 'NULL'));
 
-                    // Cerrar Chrome Custom Tabs inmediatamente
+                if (token) {
+                    // ── DEBUG STEP 3: Cerrar Browser ──
+                    alert('[DEBUG] Intentando cerrar Chrome Custom Tab...');
                     try {
                         if (window.CapacitorPlugins && window.CapacitorPlugins.Browser) {
                             window.CapacitorPlugins.Browser.close();
+                            alert('[DEBUG] Browser.close() enviado ✅');
+                        } else {
+                            alert('[DEBUG] ⚠️ CapacitorPlugins.Browser NO disponible');
                         }
                     } catch (err) {
-                        console.warn('[Chambitas] No se pudo cerrar Browser:', err.message);
+                        alert('[DEBUG] Error cerrando Browser: ' + err.message);
                     }
 
-                    // Navegar el WebView al callback para establecer la sesión
-                    console.log('[Chambitas] Redirigiendo a /auth/mobile-callback');
-                    window.location.href = '/auth/mobile-callback?token=' + encodeURIComponent(token);
+                    // ── DEBUG STEP 4: Navegar al callback ──
+                    const callbackUrl = '/auth/mobile-callback?token=' + encodeURIComponent(token);
+                    alert('[DEBUG] Navegando a:\n' + callbackUrl);
+                    window.location.href = callbackUrl;
+
+                } else {
+                    alert('[DEBUG] ⚠️ Token NULL — El deep link llegó pero SIN token\nURL completa: ' + event.url);
                 }
                 return;
             }
+
+            // ── DEBUG: URL no es el custom scheme ──
+            alert('[DEBUG] ⚠️ URL no es com.chambitas.app://\nURL recibida: ' + event.url);
 
             // Fallback: HTTPS App Links
             const parsed = new URL(event.url);
@@ -59,9 +80,9 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
         } catch (e) {
-            console.error('[Chambitas] appUrlOpen error:', e);
+            alert('[DEBUG] ERROR en appUrlOpen:\n' + e.message + '\n\nURL: ' + event.url);
         }
     });
 
-    console.log('Capacitor App Listeners Attached');
+    alert('[DEBUG] Listener appUrlOpen registrado ✅\nEsperando deep link com.chambitas.app://...');
 });
