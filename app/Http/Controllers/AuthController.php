@@ -485,6 +485,11 @@ class AuthController extends Controller
                 if ($intentRole === 'chambeador' && $user->id_rol == 3) {
                     session(['google_auth_user' => ['id' => $googleUser->getId(), 'name' => $googleUser->getName(), 'email' => $googleUser->getEmail(), 'avatar' => $googleUser->getAvatar()]]);
                     session(['google_auth_existing_user_id' => $user->id_usuario]);
+                    // Guardar flag de Capacitor para que el flujo de registro sepa
+                    // que debe devolver al usuario al WebView vía deep link
+                    if ($isCapacitor) {
+                        session(['google_auth_capacitor' => true]);
+                    }
                     return redirect()->route('register.chambeador.complete');
                 }
                 // En Capacitor NO usamos remember=true, porque el cookie "remember"
@@ -498,13 +503,20 @@ class AuthController extends Controller
                 Auth::login($user, true); // Web: con "remember me"
                 return redirect($this->resolveRedirectPath($user, $intentRole));
             } else {
+                // Usuario NUEVO — guardar datos de Google en sesión para el formulario
+                // de completar registro. Todo esto ocurre en Chrome Custom Tabs.
+                $googleData = ['id' => $googleUser->getId(), 'name' => $googleUser->getName(), 'email' => $googleUser->getEmail(), 'avatar' => $googleUser->getAvatar()];
+                session(['google_auth_user' => $googleData]);
+
+                // Guardar flag de Capacitor para que al completar el registro,
+                // el sistema sepa que debe volver al WebView vía deep link
+                if ($isCapacitor) {
+                    session(['google_auth_capacitor' => true]);
+                }
+
                 if ($intentRole === 'chambeador') {
-                    session(['google_auth_user' => ['id' => $googleUser->getId(), 'name' => $googleUser->getName(), 'email' => $googleUser->getEmail(), 'avatar' => $googleUser->getAvatar()]]);
                     return redirect()->route('register.chambeador.complete');
                 }
-                
-                // Si es cliente, mandarlo también a completar su perfil (teléfono + ubicación obligatoria)
-                session(['google_auth_user' => ['id' => $googleUser->getId(), 'name' => $googleUser->getName(), 'email' => $googleUser->getEmail(), 'avatar' => $googleUser->getAvatar()]]);
                 return redirect()->route('register.cliente.complete');
             }
         } catch (\Exception $e) {
@@ -643,9 +655,42 @@ HTML
             'redirect' => $data['redirect'],
         ]);
 
-        return $request->wantsJson()
-            ? response()->json(['success' => true, 'redirect_url' => $data['redirect']])
-            : redirect($data['redirect']);
+        if ($request->wantsJson()) {
+            return response()->json(['success' => true, 'redirect_url' => $data['redirect']]);
+        }
+
+        // CRÍTICO: Devolver HTML con JS redirect en vez de 302.
+        // Algunos WebView (especialmente en Capacitor) NO persisten las cookies
+        // del Set-Cookie header cuando la respuesta es un 302 redirect.
+        // Al devolver una página HTML 200, el WebView procesa y guarda la cookie
+        // de sesión ANTES de que JavaScript navegue al dashboard.
+        $redirectUrl = $data['redirect'];
+        return response(<<<HTML
+        <!DOCTYPE html>
+        <html lang="es">
+        <head>
+            <meta charset="utf-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1">
+            <title>Chambitas - Cargando...</title>
+            <style>
+                body { margin:0; min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; background:#1a1a2e; color:white; font-family:sans-serif; text-align:center; }
+                .spinner { width:48px; height:48px; border:4px solid rgba(255,255,255,0.2); border-top-color:#EAB308; border-radius:50%; animation:spin .8s linear infinite; margin-bottom:24px; }
+                @keyframes spin { to { transform:rotate(360deg); } }
+            </style>
+        </head>
+        <body>
+            <div class="spinner"></div>
+            <h2>¡Bienvenido!</h2>
+            <p>Cargando tu sesión...</p>
+            <script>
+                // Dar tiempo al WebView para persistir la cookie de sesión
+                setTimeout(function() {
+                    window.location.replace('{$redirectUrl}');
+                }, 350);
+            </script>
+        </body>
+        </html>
+        HTML);
     }
 
     protected function resolveRedirectPath($user, $intentRole = null)
@@ -749,8 +794,20 @@ HTML
             }
 
             DB::commit();
-            session()->forget(['google_auth_user', 'google_auth_role', 'google_auth_existing_user_id']);
-            Auth::login($user, true); // Logueo con "remember me"
+
+            // Detectar si el flujo viene de Capacitor (Chrome Custom Tabs)
+            $isCapacitor = session('google_auth_capacitor', false);
+            session()->forget(['google_auth_user', 'google_auth_role', 'google_auth_existing_user_id', 'google_auth_capacitor']);
+
+            if ($isCapacitor) {
+                // En Capacitor: NO usar remember, y devolver al WebView vía deep link.
+                // Chrome Custom Tabs no comparte sesión con el WebView,
+                // así que usamos el mecanismo de token para pasar la autenticación.
+                Auth::login($user);
+                return $this->mobileRedirect($user);
+            }
+
+            Auth::login($user, true); // Web: con "remember me"
             return $this->redirectBasedOnRole($user);
         } catch (\Exception $e) {
             DB::rollBack();
@@ -805,8 +862,20 @@ HTML
             ]);
 
             DB::commit();
-            session()->forget(['google_auth_user']);
-            Auth::login($user, true); // Logueo con "remember me"
+
+            // Detectar si el flujo viene de Capacitor (Chrome Custom Tabs)
+            $isCapacitor = session('google_auth_capacitor', false);
+            session()->forget(['google_auth_user', 'google_auth_capacitor']);
+
+            if ($isCapacitor) {
+                // En Capacitor: devolver al WebView vía deep link.
+                // El formulario de registro corrió en Chrome Custom Tabs,
+                // ahora necesitamos pasar la sesión al WebView nativo.
+                Auth::login($user);
+                return $this->mobileRedirect($user);
+            }
+
+            Auth::login($user, true); // Web: con "remember me"
             return $this->redirectBasedOnRole($user);
         } catch (\Exception $e) {
             DB::rollBack();
