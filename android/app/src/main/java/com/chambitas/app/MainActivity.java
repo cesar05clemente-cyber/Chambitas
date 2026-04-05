@@ -7,31 +7,44 @@ import android.webkit.WebView;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
+
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+    }
 
-        if (getBridge() != null && getBridge().getWebView() != null) {
-            WebView webView = getBridge().getWebView();
-            WebSettings settings = webView.getSettings();
+    /**
+     * onStart se ejecuta DESPUÉS de que el Bridge de Capacitor ha sido completamente
+     * inicializado. Mover la configuración del WebView aquí evita el NullPointerException
+     * que ocurre en onCreate cuando Android reanuda la Activity tras el diálogo de permisos
+     * (por ejemplo, el permiso de ubicación de @capacitor/geolocation).
+     */
+    @Override
+    public void onStart() {
+        super.onStart();
 
-            // 1. USER-AGENT ESTÁNDAR
-            settings.setUserAgentString("Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Mobile Safari/537.36");
+        if (getBridge() == null || getBridge().getWebView() == null) return;
 
-            // 2. AJUSTES DE COMPATIBILIDAD
-            settings.setDomStorageEnabled(true);
-            settings.setJavaScriptEnabled(true);
-            settings.setDatabaseEnabled(true);
-            settings.setAllowFileAccess(true);
+        WebView webView = getBridge().getWebView();
+        WebSettings settings = webView.getSettings();
 
-            // Estabilidad para callbacks de Laravel
-            settings.setSupportMultipleWindows(false);
+        // User-Agent estándar para compatibilidad con Laravel/Socialite
+        settings.setUserAgentString(
+            "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 " +
+            "(KHTML, like Gecko) Chrome/122.0.0.0 Mobile Safari/537.36"
+        );
 
-            // 3. GESTIÓN DE COOKIES
-            CookieManager cookieManager = CookieManager.getInstance();
-            cookieManager.setAcceptCookie(true);
-            cookieManager.setAcceptThirdPartyCookies(webView, true);
-        }
+        // Ajustes de compatibilidad
+        settings.setDomStorageEnabled(true);
+        settings.setJavaScriptEnabled(true);
+        settings.setDatabaseEnabled(true);
+        settings.setAllowFileAccess(true);
+        settings.setSupportMultipleWindows(false);
+
+        // Gestión de cookies
+        CookieManager cookieManager = CookieManager.getInstance();
+        cookieManager.setAcceptCookie(true);
+        cookieManager.setAcceptThirdPartyCookies(webView, true);
     }
 
     @Override
