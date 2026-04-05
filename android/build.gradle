@@ -42,8 +42,16 @@ allprojects {
         }
     }
 
-    // El fix de kotlin 1.8.22 se eliminó porque Capacitor 8 usa internamente Kotlin 2.2.0+
-    // y forzar 1.8 causaba NoClassDefFoundError en SpillingKt (Coroutines).
+    // Forzamos la librería estándar de Kotlin a 1.9.24 globalmente.
+    // Esto previene los errores de 'Duplicate class' (jdk7/jdk8) porque en 1.9+ estos artefactos
+    // están consolidados, y al mismo tiempo satisface las dependencias de Corrutinas de Capacitor 8.
+    configurations.all {
+        resolutionStrategy {
+            force 'org.jetbrains.kotlin:kotlin-stdlib:2.1.0'
+            force 'org.jetbrains.kotlin:kotlin-stdlib-jdk7:2.1.0'
+            force 'org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.1.0'
+        }
+    }
 }
 
 task clean(type: Delete) {
