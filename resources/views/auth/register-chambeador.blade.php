@@ -178,10 +178,18 @@
                             </button>
                         </div>
 
-                        {{-- Mapa preview --}}
-                        <div id="map-container" class="border-2 border-white rounded-2xl overflow-hidden w-full h-48 shadow-inner hidden">
-                            <iframe id="map-iframe" src="" width="100%" height="100%" style="border:0;" allowfullscreen=""
-                                loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                        {{-- Mapa preview + Botón Abrir en Maps --}}
+                        <div id="map-container" class="hidden space-y-2">
+                            <div class="border-2 border-white rounded-2xl overflow-hidden w-full h-48 shadow-inner">
+                                <iframe id="map-iframe" src="" width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                            </div>
+                            <a id="maps-btn" href="#" target="_blank"
+                                class="flex items-center justify-center gap-2 w-full py-2.5 bg-blue-50/80 hover:bg-blue-100 border border-blue-200 text-blue-900 text-xs font-bold rounded-xl transition">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/>
+                                </svg>
+                                Abrir en Maps
+                            </a>
                         </div>
                     </div>
                 </div>
@@ -371,78 +379,77 @@
         // ──────────────────────────────────────────────────────────────────────
 
         document.addEventListener('DOMContentLoaded', function () {
-            const geoBtn = document.getElementById('geo-btn');
-            const geoText = document.getElementById('geo-text');
-            const geoStatus = document.getElementById('geo-status');
-            const latInput = document.getElementById('coordenada_latitud');
-            const lonInput = document.getElementById('coordenada_longitud');
+            const geoBtn      = document.getElementById('geo-btn');
+            const geoText     = document.getElementById('geo-text');
+            const geoStatus   = document.getElementById('geo-status');
+            const latInput    = document.getElementById('coordenada_latitud');
+            const lonInput    = document.getElementById('coordenada_longitud');
             const mapContainer = document.getElementById('map-container');
-            const mapIframe = document.getElementById('map-iframe');
-            const ubicInput = document.getElementById('ubicacion_nombre');
+            const mapIframe   = document.getElementById('map-iframe');
+            const mapsBtn     = document.getElementById('maps-btn');
+            const ubicInput   = document.getElementById('ubicacion_nombre');
+
+            const isNative = !!(window.CapacitorPlugins && window.CapacitorPlugins.Geolocation
+                                && window.Capacitor && window.Capacitor.isNativePlatform
+                                && window.Capacitor.isNativePlatform());
 
             async function obtenerNombreLugar(lat, lon) {
                 try {
                     const res = await fetch(
-                        `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}&zoom=18&addressdetails=1&accept-language=es`,
+                        `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}&zoom=18&addressdetails=1`,
                         { headers: { 'Accept-Language': 'es' } }
                     );
                     const data = await res.json();
                     const addr = data.address || {};
                     const colonia = addr.suburb || addr.neighbourhood || addr.quarter || addr.village || addr.hamlet || '';
-                    const ciudad = addr.city || addr.town || addr.municipality || addr.county || '';
-                    const estado = addr.state || '';
-                    const partes = [colonia, ciudad, estado].filter(Boolean);
+                    const ciudad  = addr.city || addr.town || addr.municipality || addr.county || '';
+                    const estado  = addr.state || '';
+                    const partes  = [colonia, ciudad, estado].filter(Boolean);
                     return partes.length ? partes.join(', ') : (data.display_name?.split(',').slice(0, 4).join(',').trim() || '');
-                } catch (e) {
-                    return '';
-                }
+                } catch { return ''; }
             }
 
-            geoBtn.addEventListener('click', function () {
-                if (!navigator.geolocation) {
-                    geoText.textContent = 'Tu navegador no soporta geolocalización.';
-                    return;
-                }
-                geoText.textContent = 'Obteniendo ubicación...';
-                geoBtn.disabled = true;
+            async function onCoordsObtained(lat, lon) {
+                latInput.value = lat;
+                lonInput.value = lon;
+                geoText.textContent = 'Obteniendo dirección...';
+                const nombre = await obtenerNombreLugar(lat, lon);
+                if (nombre) { ubicInput.value = nombre; ubicInput.classList.add('ring-2', 'ring-blue-600'); }
+                mapIframe.src = `https://maps.google.com/maps?q=${lat},${lon}&z=16&output=embed`;
+                mapContainer.classList.remove('hidden');
+                mapsBtn.href = isNative ? `geo:${lat},${lon}?q=${lat},${lon}` : `https://www.google.com/maps?q=${lat},${lon}`;
+                geoStatus.className = 'bg-green-50/80 text-green-900 p-3 rounded-xl text-xs flex items-center gap-2 border border-green-200';
+                geoText.textContent = nombre ? `✓ ${nombre}` : 'Ubicación obtenida correctamente';
+                geoBtn.textContent = 'Actualizar'; geoBtn.disabled = false;
+                geoBtn.className = 'ml-auto text-[10px] bg-green-600 text-white px-3 py-1.5 rounded-lg hover:bg-green-700 transition font-bold shrink-0 shadow-md uppercase tracking-wider';
+            }
 
-                navigator.geolocation.getCurrentPosition(
-                    async function (pos) {
-                        const lat = pos.coords.latitude;
-                        const lon = pos.coords.longitude;
-                        latInput.value = lat;
-                        lonInput.value = lon;
-                        geoText.textContent = 'Obteniendo dirección...';
-                        const nombreLugar = await obtenerNombreLugar(lat, lon);
-                        if (nombreLugar) {
-                            ubicInput.value = nombreLugar;
-                            ubicInput.classList.add('ring-2', 'ring-blue-600');
-                        }
-                        mapIframe.src = `https://maps.google.com/maps?q=${lat},${lon}&z=16&output=embed`;
-                        mapContainer.classList.remove('hidden');
-                        geoStatus.classList.remove('bg-blue-50/80', 'text-blue-900', 'border-blue-200');
-                        geoStatus.classList.add('bg-green-50/80', 'text-green-900', 'border-green-200');
-                        geoText.textContent = nombreLugar ? `✓ ${nombreLugar}` : 'Ubicación obtenida correctamente';
-                        geoBtn.textContent = 'Actualizar';
-                        geoBtn.disabled = false;
-                        geoBtn.classList.remove('bg-blue-600', 'hover:bg-blue-700');
-                        geoBtn.classList.add('bg-green-600', 'hover:bg-green-700');
-                    },
-                    function (err) {
-                        geoStatus.classList.remove('bg-blue-50/80', 'text-blue-900', 'border-blue-200');
-                        geoStatus.classList.add('bg-red-50/80', 'text-red-900', 'border-red-200');
-                        let msg = 'Error al obtener ubicación.';
-                        if (err.code === 1) msg = 'Permiso denegado. Actívalo en tu navegador.';
-                        else if (err.code === 2) msg = 'Ubicación no disponible.';
-                        else if (err.code === 3) msg = 'Tiempo agotado.';
-                        geoText.textContent = msg;
-                        geoBtn.textContent = 'Reintentar';
-                        geoBtn.disabled = false;
-                        geoBtn.classList.remove('bg-blue-600', 'hover:bg-blue-700');
-                        geoBtn.classList.add('bg-red-600', 'hover:bg-red-700');
-                    },
-                    { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
-                );
+            function onError(msg) {
+                geoStatus.className = 'bg-red-50/80 text-red-900 p-3 rounded-xl text-xs flex items-center gap-2 border border-red-200';
+                geoText.textContent = msg; geoBtn.textContent = 'Reintentar'; geoBtn.disabled = false;
+                geoBtn.className = 'ml-auto text-[10px] bg-red-600 text-white px-3 py-1.5 rounded-lg hover:bg-red-700 transition font-bold shrink-0 shadow-md uppercase tracking-wider';
+            }
+
+            geoBtn.addEventListener('click', async function () {
+                geoText.textContent = 'Obteniendo ubicación...';
+                geoBtn.disabled = true; geoBtn.textContent = '...';
+
+                if (isNative) {
+                    try {
+                        const { Geolocation } = window.CapacitorPlugins;
+                        const perm = await Geolocation.requestPermissions();
+                        if (perm.location === 'denied') { onError('Permiso denegado. Actívalo en Configuración → Chambitas → Ubicación'); return; }
+                        const pos = await Geolocation.getCurrentPosition({ enableHighAccuracy: true, timeout: 15000 });
+                        await onCoordsObtained(pos.coords.latitude, pos.coords.longitude);
+                    } catch (e) { onError('Error: ' + (e.message || 'intenta de nuevo')); }
+                } else {
+                    if (!navigator.geolocation) { onError('Tu navegador no soporta geolocalización.'); return; }
+                    navigator.geolocation.getCurrentPosition(
+                        async (pos) => await onCoordsObtained(pos.coords.latitude, pos.coords.longitude),
+                        (err) => { const m={1:'Permiso denegado.',2:'Ubicación no disponible.',3:'Tiempo agotado.'}; onError(m[err.code]||'Error.'); },
+                        { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+                    );
+                }
             });
         });
     </script>

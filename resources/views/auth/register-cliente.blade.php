@@ -108,10 +108,18 @@
                         </button>
                     </div>
 
-                    {{-- Mapa preview --}}
-                    <div id="map-container" class="border-2 border-blue-400/30 rounded-2xl overflow-hidden w-full h-40 shadow-inner hidden">
-                        <iframe id="map-iframe" src="" width="100%" height="100%" style="border:0;" allowfullscreen=""
-                            loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                    {{-- Mapa preview + Botón Abrir en Maps --}}
+                    <div id="map-container" class="hidden space-y-2">
+                        <div class="border-2 border-blue-400/30 rounded-2xl overflow-hidden w-full h-40 shadow-inner">
+                            <iframe id="map-iframe" src="" width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                        </div>
+                        <a id="maps-btn" href="#" target="_blank"
+                            class="flex items-center justify-center gap-2 w-full py-2.5 bg-white/10 hover:bg-white/20 border border-blue-400/40 text-white text-xs font-bold rounded-xl transition">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-green-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/>
+                            </svg>
+                            Abrir en Maps
+                        </a>
                     </div>
                 </div>
 
@@ -238,23 +246,19 @@
     </div>
 
     <script>
-        // ── Validación de nombre: mínimo 2 palabras de 3+ letras ──────────────
+        // ── Validación de nombre ──────────────────────────────────────────────
         function validarNombreCompleto(input, errorId) {
             const val = input.value.trim();
             const words = val.split(/\s+/).filter(w => /[a-záéíóúüñA-ZÁÉÍÓÚÜÑ]{3,}/u.test(w));
             const errorEl = document.getElementById(errorId);
-
             if (words.length < 2) {
                 errorEl.textContent = 'Escribe tu nombre completo (mínimo 2 palabras con al menos 3 letras cada una). Ej: Juan Pérez';
                 errorEl.classList.remove('hidden');
                 input.classList.add('ring-2', 'ring-red-500');
-                input.focus();
-                // Shake animation
                 input.classList.add('animate-shake');
                 setTimeout(() => input.classList.remove('animate-shake'), 500);
                 return false;
             }
-
             errorEl.classList.add('hidden');
             input.classList.remove('ring-2', 'ring-red-500');
             return true;
@@ -262,30 +266,20 @@
 
         document.querySelector('form').addEventListener('submit', function (e) {
             const input = document.querySelector('[name="nombre_completo"]');
-            if (!validarNombreCompleto(input, 'nombre-error')) {
-                e.preventDefault();
-            }
+            if (!validarNombreCompleto(input, 'nombre-error')) e.preventDefault();
         });
 
-        // Limpiar error al escribir y capitalizar cada palabra
         document.querySelector('[name="nombre_completo"]').addEventListener('input', function () {
-            const errorEl = document.getElementById('nombre-error');
-            errorEl.classList.add('hidden');
+            document.getElementById('nombre-error').classList.add('hidden');
             this.classList.remove('ring-2', 'ring-red-500');
-
-            // Capitalizar cada palabra automáticamente
-            let start = this.selectionStart;
-            let end = this.selectionEnd;
-            this.value = this.value.split(' ').map(word => {
-                return word.charAt(0).toUpperCase() + word.slice(1);
-            }).join(' ');
-            this.setSelectionRange(start, end);
+            let s = this.selectionStart, e = this.selectionEnd;
+            this.value = this.value.split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+            this.setSelectionRange(s, e);
         });
-        // ──────────────────────────────────────────────────────────────────────
 
         function togglePassword(inputId, iconId) {
             const input = document.getElementById(inputId);
-            const icon = document.getElementById(iconId);
+            const icon  = document.getElementById(iconId);
             if (input.type === 'password') {
                 input.type = 'text';
                 icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />';
@@ -295,102 +289,142 @@
             }
         }
 
-        // Google Auth Terms Validation
         document.getElementById('google-register-btn').addEventListener('click', function (e) {
-            const termsCheckbox = document.getElementById('terms');
-            if (!termsCheckbox.checked) {
+            const cb = document.getElementById('terms');
+            if (!cb.checked) {
                 e.preventDefault();
                 alert('Debes aceptar los Términos y Condiciones para continuar.');
-                termsCheckbox.focus();
-                termsCheckbox.classList.add('ring-4', 'ring-red-500');
-                setTimeout(() => termsCheckbox.classList.remove('ring-4', 'ring-red-500'), 2000);
+                cb.focus();
+                cb.classList.add('ring-4', 'ring-red-500');
+                setTimeout(() => cb.classList.remove('ring-4', 'ring-red-500'), 2000);
             }
         });
 
-        // ── Auto-focus en el primer error de Laravel ─────────────────────────
         window.addEventListener('DOMContentLoaded', () => {
             const firstError = document.querySelector('.ring-red-500');
-            if (firstError) {
-                firstError.focus();
-                firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            }
+            if (firstError) { firstError.focus(); firstError.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
         });
-        // ──────────────────────────────────────────────────────────────────────
 
+        // ── Geolocalización (nativa en Capacitor, browser en web) ─────────────
         document.addEventListener('DOMContentLoaded', function () {
-            const geoBtn = document.getElementById('geo-btn');
-            const geoText = document.getElementById('geo-text');
-            const geoStatus = document.getElementById('geo-status');
-            const latInput = document.getElementById('coordenada_latitud');
-            const lonInput = document.getElementById('coordenada_longitud');
+            const geoBtn      = document.getElementById('geo-btn');
+            const geoText     = document.getElementById('geo-text');
+            const geoStatus   = document.getElementById('geo-status');
+            const latInput    = document.getElementById('coordenada_latitud');
+            const lonInput    = document.getElementById('coordenada_longitud');
             const mapContainer = document.getElementById('map-container');
-            const mapIframe = document.getElementById('map-iframe');
-            const ubicInput = document.getElementById('ubicacion_nombre');
+            const mapIframe   = document.getElementById('map-iframe');
+            const mapsBtn     = document.getElementById('maps-btn');
+            const ubicInput   = document.getElementById('ubicacion_nombre');
 
+            // Detectar si estamos en la app nativa de Capacitor
+            const isNative = !!(window.CapacitorPlugins && window.CapacitorPlugins.Geolocation
+                                && window.Capacitor && window.Capacitor.isNativePlatform
+                                && window.Capacitor.isNativePlatform());
+
+            // Reverse-geocoding con Nominatim (gratis, sin API key)
             async function obtenerNombreLugar(lat, lon) {
                 try {
                     const res = await fetch(
-                        `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}&zoom=18&addressdetails=1&accept-language=es`,
+                        `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}&zoom=18&addressdetails=1`,
                         { headers: { 'Accept-Language': 'es' } }
                     );
                     const data = await res.json();
                     const addr = data.address || {};
                     const colonia = addr.suburb || addr.neighbourhood || addr.quarter || addr.village || addr.hamlet || '';
-                    const ciudad = addr.city || addr.town || addr.municipality || addr.county || '';
-                    const estado = addr.state || '';
-                    const partes = [colonia, ciudad, estado].filter(Boolean);
+                    const ciudad  = addr.city || addr.town || addr.municipality || addr.county || '';
+                    const estado  = addr.state || '';
+                    const partes  = [colonia, ciudad, estado].filter(Boolean);
                     return partes.length ? partes.join(', ') : (data.display_name?.split(',').slice(0, 4).join(',').trim() || '');
-                } catch (e) {
-                    return '';
-                }
+                } catch { return ''; }
             }
 
-            geoBtn.addEventListener('click', function () {
-                if (!navigator.geolocation) {
-                    geoText.textContent = 'Tu navegador no soporta geolocalización.';
-                    return;
+            // Actualizar UI cuando tenemos coordenadas
+            async function onCoordsObtained(lat, lon) {
+                latInput.value = lat;
+                lonInput.value = lon;
+                geoText.textContent = 'Obteniendo dirección...';
+
+                const nombre = await obtenerNombreLugar(lat, lon);
+                if (nombre) {
+                    ubicInput.value = nombre;
+                    ubicInput.classList.add('ring-2', 'ring-yellow-400');
                 }
+
+                // Embed del mapa (funciona tanto en web como en WebView)
+                mapIframe.src = `https://maps.google.com/maps?q=${lat},${lon}&z=16&output=embed`;
+                mapContainer.classList.remove('hidden');
+
+                // Botón "Abrir en Maps"
+                // En mobile abre la app nativa de Google Maps, en desktop abre en pestaña
+                const mapsUrl = isNative
+                    ? `geo:${lat},${lon}?q=${lat},${lon}`           // intent nativo Android
+                    : `https://www.google.com/maps?q=${lat},${lon}`; // web
+                mapsBtn.href = mapsUrl;
+
+                // UI: éxito
+                geoStatus.className = 'bg-green-900/40 text-green-100 p-3 rounded-xl text-sm flex items-center gap-2 border border-green-400/30';
+                geoText.textContent = nombre ? `✓ ${nombre}` : 'Ubicación obtenida correctamente';
+                geoBtn.textContent = 'Actualizar';
+                geoBtn.disabled = false;
+                geoBtn.className = 'ml-auto text-xs bg-green-500 hover:bg-green-400 text-white px-4 py-2 rounded-lg transition font-bold shrink-0 shadow-md';
+            }
+
+            // UI: error
+            function onError(msg) {
+                geoStatus.className = 'bg-red-900/40 text-red-100 p-3 rounded-xl text-sm flex items-center gap-2 border border-red-400/30';
+                geoText.textContent = msg;
+                geoBtn.textContent = 'Reintentar';
+                geoBtn.disabled = false;
+                geoBtn.className = 'ml-auto text-xs bg-red-500 hover:bg-red-400 text-white px-4 py-2 rounded-lg transition font-bold shrink-0 shadow-md';
+            }
+
+            geoBtn.addEventListener('click', async function () {
                 geoText.textContent = 'Obteniendo ubicación...';
                 geoBtn.disabled = true;
+                geoBtn.textContent = '...';
 
-                navigator.geolocation.getCurrentPosition(
-                    async function (pos) {
-                        const lat = pos.coords.latitude;
-                        const lon = pos.coords.longitude;
-                        latInput.value = lat;
-                        lonInput.value = lon;
-                        geoText.textContent = 'Obteniendo dirección...';
-                        const nombreLugar = await obtenerNombreLugar(lat, lon);
-                        if (nombreLugar) {
-                            ubicInput.value = nombreLugar;
-                            ubicInput.classList.add('ring-2', 'ring-yellow-400');
+                if (isNative) {
+                    // ── MÓVIL: usar plugin nativo de Capacitor ────────────────
+                    try {
+                        const { Geolocation } = window.CapacitorPlugins;
+
+                        // Pedir permiso nativo (muestra el diálogo del SO)
+                        const perm = await Geolocation.requestPermissions();
+
+                        if (perm.location === 'denied') {
+                            onError('Permiso denegado. Actívalo en Configuración → Chambitas → Permisos → Ubicación');
+                            return;
                         }
-                        mapIframe.src = `https://maps.google.com/maps?q=${lat},${lon}&z=16&output=embed`;
-                        mapContainer.classList.remove('hidden');
-                        geoStatus.classList.remove('bg-blue-900/40', 'text-blue-100', 'border-blue-400/30');
-                        geoStatus.classList.add('bg-green-900/40', 'text-green-100', 'border-green-400/30');
-                        geoText.textContent = nombreLugar ? `✓ ${nombreLugar}` : 'Ubicación obtenida correctamente';
-                        geoBtn.textContent = 'Actualizar';
-                        geoBtn.disabled = false;
-                        geoBtn.classList.remove('bg-yellow-400', 'hover:bg-yellow-300', 'text-blue-900');
-                        geoBtn.classList.add('bg-green-500', 'hover:bg-green-400', 'text-white');
-                    },
-                    function (err) {
-                        geoStatus.classList.remove('bg-blue-900/40', 'text-blue-100', 'border-blue-400/30');
-                        geoStatus.classList.add('bg-red-900/40', 'text-red-100', 'border-red-400/30');
-                        let msg = 'Error al obtener ubicación.';
-                        if (err.code === 1) msg = 'Permiso denegado. Actívalo en tu navegador.';
-                        else if (err.code === 2) msg = 'Ubicación no disponible.';
-                        else if (err.code === 3) msg = 'Tiempo agotado.';
-                        geoText.textContent = msg;
-                        geoBtn.textContent = 'Reintentar';
-                        geoBtn.disabled = false;
-                        geoBtn.classList.remove('bg-yellow-400', 'hover:bg-yellow-300', 'text-blue-900');
-                        geoBtn.classList.add('bg-red-500', 'hover:bg-red-400', 'text-white');
-                    },
-                    { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
-                );
+
+                        // Obtener posición con alta precisión
+                        const pos = await Geolocation.getCurrentPosition({
+                            enableHighAccuracy: true,
+                            timeout: 15000,
+                        });
+
+                        await onCoordsObtained(pos.coords.latitude, pos.coords.longitude);
+
+                    } catch (e) {
+                        onError('Error al obtener ubicación: ' + (e.message || 'intenta de nuevo'));
+                    }
+
+                } else {
+                    // ── WEB: usar navigator.geolocation (igual que antes) ─────
+                    if (!navigator.geolocation) {
+                        onError('Tu navegador no soporta geolocalización.');
+                        return;
+                    }
+                    navigator.geolocation.getCurrentPosition(
+                        async (pos) => await onCoordsObtained(pos.coords.latitude, pos.coords.longitude),
+                        (err) => {
+                            const msgs = { 1: 'Permiso denegado. Actívalo en tu navegador.', 2: 'Ubicación no disponible.', 3: 'Tiempo agotado.' };
+                            onError(msgs[err.code] || 'Error al obtener ubicación.');
+                        },
+                        { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+                    );
+                }
             });
         });
     </script>
-@endsection
+@endsection`n

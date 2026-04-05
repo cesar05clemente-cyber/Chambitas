@@ -1,6 +1,6 @@
 {
   "node_modules/@capacitor/app/dist/esm/web.js": {
-    "file": "assets/web-DpxjqHzT.js",
+    "file": "assets/web-IS_DHjzZ.js",
     "name": "web",
     "src": "node_modules/@capacitor/app/dist/esm/web.js",
     "isDynamicEntry": true,
@@ -9,7 +9,7 @@
     ]
   },
   "node_modules/@capacitor/browser/dist/esm/web.js": {
-    "file": "assets/web-DDLreJ7o.js",
+    "file": "assets/web-gBkUta-H.js",
     "name": "web",
     "src": "node_modules/@capacitor/browser/dist/esm/web.js",
     "isDynamicEntry": true,
@@ -17,8 +17,17 @@
       "resources/js/app.js"
     ]
   },
+  "node_modules/@capacitor/geolocation/dist/esm/web.js": {
+    "file": "assets/web-DuW2Wce7.js",
+    "name": "web",
+    "src": "node_modules/@capacitor/geolocation/dist/esm/web.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.js"
+    ]
+  },
   "resources/css/app.css": {
-    "file": "assets/app-CZMukgFK.css",
+    "file": "assets/app-B8yezN15.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
@@ -27,13 +36,14 @@
     ]
   },
   "resources/js/app.js": {
-    "file": "assets/app-7J2tGJYb.js",
+    "file": "assets/app-DPoQxGZd.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
     "dynamicImports": [
       "node_modules/@capacitor/app/dist/esm/web.js",
-      "node_modules/@capacitor/browser/dist/esm/web.js"
+      "node_modules/@capacitor/browser/dist/esm/web.js",
+      "node_modules/@capacitor/geolocation/dist/esm/web.js"
     ]
   }
 }

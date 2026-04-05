@@ -1,8 +1,10 @@
 import './bootstrap';
 import { App } from '@capacitor/app';
 import { Browser } from '@capacitor/browser';
+import { Geolocation } from '@capacitor/geolocation';
 
-window.CapacitorPlugins = { App, Browser };
+// Exponer plugins al WebView para que las vistas Blade puedan usarlos
+window.CapacitorPlugins = { App, Browser, Geolocation };
 
 document.addEventListener('DOMContentLoaded', () => {
 
