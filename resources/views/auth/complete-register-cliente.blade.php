@@ -171,11 +171,16 @@
                 if (isNative) {
                     try {
                         const { Geolocation } = window.CapacitorPlugins;
-                        const perm = await Geolocation.requestPermissions();
-                        if (perm.location === 'denied') { onGeoError('Permiso denegado. Actívalo en Configuración → Chambitas → Ubicación'); return; }
                         const pos = await Geolocation.getCurrentPosition({ enableHighAccuracy: true, timeout: 15000 });
                         await onCoordsObtained(pos.coords.latitude, pos.coords.longitude);
-                    } catch (e) { onGeoError('Error: ' + (e.message || 'intenta de nuevo')); }
+                    } catch (e) {
+                        const msg = e.message || '';
+                        if (msg.toLowerCase().includes('denied') || msg.toLowerCase().includes('permission')) {
+                            onGeoError('Permiso denegado. Actívalo en Configuración → Chambitas → Ubicación');
+                        } else {
+                            onGeoError('Error: ' + (msg || 'intenta de nuevo'));
+                        }
+                    }
                 } else {
                     if (!navigator.geolocation) { onGeoError('Tu navegador no soporta geolocalización.'); return; }
                     navigator.geolocation.getCurrentPosition(

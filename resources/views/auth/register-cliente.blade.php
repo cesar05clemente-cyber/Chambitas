@@ -385,28 +385,23 @@
                 geoBtn.textContent = '...';
 
                 if (isNative) {
-                    // ── MÓVIL: usar plugin nativo de Capacitor ────────────────
                     try {
                         const { Geolocation } = window.CapacitorPlugins;
-
-                        // Pedir permiso nativo (muestra el diálogo del SO)
-                        const perm = await Geolocation.requestPermissions();
-
-                        if (perm.location === 'denied') {
-                            onError('Permiso denegado. Actívalo en Configuración → Chambitas → Permisos → Ubicación');
-                            return;
-                        }
-
-                        // Obtener posición con alta precisión
+                        // getCurrentPosition maneja permisos internamente.
+                        // Llamar requestPermissions() por separado causa crash en Android
+                        // al recrear la Activity tras el diálogo de permisos.
                         const pos = await Geolocation.getCurrentPosition({
                             enableHighAccuracy: true,
                             timeout: 15000,
                         });
-
                         await onCoordsObtained(pos.coords.latitude, pos.coords.longitude);
-
                     } catch (e) {
-                        onError('Error al obtener ubicación: ' + (e.message || 'intenta de nuevo'));
+                        const msg = e.message || '';
+                        if (msg.toLowerCase().includes('denied') || msg.toLowerCase().includes('permission')) {
+                            onError('Permiso denegado. Actívalo en Configuración → Chambitas → Ubicación');
+                        } else {
+                            onError('Error al obtener ubicación: ' + (msg || 'intenta de nuevo'));
+                        }
                     }
 
                 } else {
