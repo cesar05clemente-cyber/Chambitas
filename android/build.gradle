@@ -42,15 +42,8 @@ allprojects {
         }
     }
 
-    // Fix: kotlin-stdlib 1.8+ ya incluye jdk7/jdk8 internamente.
-    // Forzamos la misma version en todos los modulos para evitar clases duplicadas.
-    configurations.all {
-        resolutionStrategy {
-            force 'org.jetbrains.kotlin:kotlin-stdlib:1.8.22'
-            force 'org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.8.22'
-            force 'org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.8.22'
-        }
-    }
+    // El fix de kotlin 1.8.22 se eliminó porque Capacitor 8 usa internamente Kotlin 2.2.0+
+    // y forzar 1.8 causaba NoClassDefFoundError en SpillingKt (Coroutines).
 }
 
 task clean(type: Delete) {
