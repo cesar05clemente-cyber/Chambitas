@@ -386,22 +386,15 @@
 
                 if (isNative) {
                     try {
-                        alert('1. Botón presionado. isNative es true');
                         const { Geolocation } = window.CapacitorPlugins;
-                        alert('2. CapacitorPlugins.Geolocation obtenido correctamente');
-                        
-                        alert('3. Llamando a Geolocation.getCurrentPosition() (aquí Android pide permiso)...');
                         const pos = await Geolocation.getCurrentPosition({
                             enableHighAccuracy: true,
                             timeout: 15000,
                         });
-                        alert('4. getCurrentPosition finalizado. Latitud obtenida: ' + pos.coords.latitude);
 
                         await onCoordsObtained(pos.coords.latitude, pos.coords.longitude);
-                        alert('5. onCoordsObtained finalizado. Éxito.');
                     } catch (e) {
                         const msg = e.message || '';
-                        alert('ERROR JS CAPTURADO: ' + msg);
                         if (msg.toLowerCase().includes('denied') || msg.toLowerCase().includes('permission')) {
                             onError('Permiso denegado. Actívalo en Configuración → Chambitas → Ubicación');
                         } else {
