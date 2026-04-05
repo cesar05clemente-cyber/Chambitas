@@ -10,52 +10,58 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
+        // Atrapamos un crash nativo para mostrar el error exacto en pantalla antes de morir
+        Thread.setDefaultUncaughtExceptionHandler(new Thread.UncaughtExceptionHandler() {
+            @Override
+            public void uncaughtException(Thread thread, Throwable throwable) {
+                final String errorMsg = "CRITICAL CRASH: " + throwable.toString();
+                android.util.Log.e("CHAMBITAS_CRASH", errorMsg, throwable);
+                
+                // Tratar de mostrar un Toast rápido
+                new android.os.Handler(android.os.Looper.getMainLooper()).post(new Runnable() {
+                    @Override
+                    public void run() {
+                        android.widget.Toast.makeText(getApplicationContext(), errorMsg, android.widget.Toast.LENGTH_LONG).show();
+                    }
+                });
+                
+                try { Thread.sleep(2500); } catch (Exception e) {}
+                System.exit(2);
+            }
+        });
+
         super.onCreate(savedInstanceState);
-    }
 
-    /**
-     * onStart se ejecuta DESPUÉS de que el Bridge de Capacitor ha sido completamente
-     * inicializado. Mover la configuración del WebView aquí evita el NullPointerException
-     * que ocurre en onCreate cuando Android reanuda la Activity tras el diálogo de permisos
-     * (por ejemplo, el permiso de ubicación de @capacitor/geolocation).
-     */
-    @Override
-    public void onStart() {
-        super.onStart();
+        try {
+            if (getBridge() != null && getBridge().getWebView() != null) {
+                WebView webView = getBridge().getWebView();
+                WebSettings settings = webView.getSettings();
 
-        if (getBridge() == null || getBridge().getWebView() == null) return;
+                settings.setUserAgentString("Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Mobile Safari/537.36");
+                settings.setDomStorageEnabled(true);
+                settings.setJavaScriptEnabled(true);
+                settings.setDatabaseEnabled(true);
+                settings.setAllowFileAccess(true);
+                settings.setSupportMultipleWindows(false);
 
-        WebView webView = getBridge().getWebView();
-        WebSettings settings = webView.getSettings();
-
-        // User-Agent estándar para compatibilidad con Laravel/Socialite
-        settings.setUserAgentString(
-            "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 " +
-            "(KHTML, like Gecko) Chrome/122.0.0.0 Mobile Safari/537.36"
-        );
-
-        // Ajustes de compatibilidad
-        settings.setDomStorageEnabled(true);
-        settings.setJavaScriptEnabled(true);
-        settings.setDatabaseEnabled(true);
-        settings.setAllowFileAccess(true);
-        settings.setSupportMultipleWindows(false);
-
-        // Gestión de cookies
-        CookieManager cookieManager = CookieManager.getInstance();
-        cookieManager.setAcceptCookie(true);
-        cookieManager.setAcceptThirdPartyCookies(webView, true);
+                CookieManager cookieManager = CookieManager.getInstance();
+                cookieManager.setAcceptCookie(true);
+                cookieManager.setAcceptThirdPartyCookies(webView, true);
+            }
+        } catch (Exception e) {
+            android.util.Log.e("CHAMBITAS_INIT", "Error inicializando WebView", e);
+        }
     }
 
     @Override
     public void onPause() {
         super.onPause();
-        CookieManager.getInstance().flush();
+        try { CookieManager.getInstance().flush(); } catch(Exception e) {}
     }
 
     @Override
     public void onResume() {
         super.onResume();
-        CookieManager.getInstance().flush();
+        try { CookieManager.getInstance().flush(); } catch(Exception e) {}
     }
 }
