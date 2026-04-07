@@ -40,6 +40,7 @@ class User extends Authenticatable implements MustVerifyEmail // ✅ MODIFICADO
         'email_verified_at',
         'is_blocked',
         'motivo_bloqueo',
+        'plan',
     ];
 
     protected $hidden = [

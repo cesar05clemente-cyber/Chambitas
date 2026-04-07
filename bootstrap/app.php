@@ -14,6 +14,14 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
 
         /**
+         * STRIPE: Excluir la ruta del webhook de la protección CSRF
+         * Stripe envía POST sin token CSRF, por eso debe estar excluida.
+         */
+        $middleware->validateCsrfTokens(except: [
+            'stripe/webhook',
+        ]);
+
+        /**
          * SEGURIDAD: Límite de Sesiones (Session Limiting)
          * Activa la invalidación de sesiones en otros dispositivos/pestañas
          * para evitar conflictos de rol en el mismo navegador.
