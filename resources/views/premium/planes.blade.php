@@ -60,7 +60,7 @@
                 <p class="text-xs text-gray-500 mb-6 flex-grow">
                     Para chambeadores constantes que buscan más oportunidades.
                 </p>
-                <a href="{{ route('chambeador.premium.checkout', ['plan' => 'standard']) }}"
+                <a href="https://buy.stripe.com/test_7sY5kD4Whaaw6vQeQ2eZ202" target="_blank" rel="noopener noreferrer"
                     class="block w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-center shadow-md shadow-blue-200 transition text-sm">
                     Elegir Estándar
                 </a>
@@ -98,7 +98,7 @@
                 <p class="text-xs text-gray-400 mb-6 flex-grow">
                     Máxima visibilidad y sin límites para profesionales.
                 </p>
-                <a href="{{ route('chambeador.premium.checkout', ['plan' => 'pro']) }}"
+                <a href="https://buy.stripe.com/test_8x2dR960l4Qc3jEfU6eZ201" target="_blank" rel="noopener noreferrer"
                     class="block w-full py-3 bg-yellow-400 hover:bg-yellow-300 text-black font-black rounded-xl text-center shadow-lg shadow-yellow-400/20 transition transform hover:-translate-y-1 text-sm">
                     ¡Quiero ser PRO!
                 </a>
