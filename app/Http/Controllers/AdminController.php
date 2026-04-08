@@ -312,13 +312,33 @@ class AdminController extends Controller
         return redirect()->route('admin.verifications')->with('success', 'Chambeador aprobado correctamente.');
     }
 
-    public function rejectChambeador($id)
+    public function rejectChambeador(Request $request, $id)
     {
+        $request->validate([
+            'motivo' => 'required|string|max:500',
+        ], [
+            'motivo.required' => 'Debes escribir el motivo de rechazo.',
+        ]);
+
+        $validacion = DB::table('validacion_identidad_kyc')->where('id_verificacion', $id)->first();
+
         DB::table('validacion_identidad_kyc')
             ->where('id_verificacion', $id)
             ->update(['id_estatus_validacion' => 3]);
 
-        return redirect()->route('admin.verifications')->with('success', 'Chambeador rechazado.');
+        if ($validacion) {
+            $user = \App\Models\User::find($validacion->id_usuario);
+            if ($user) {
+                try {
+                    \Illuminate\Support\Facades\Mail::to($user->email)
+                        ->send(new \App\Mail\ChambeadorRechazadoMail($user, $request->input('motivo')));
+                } catch (\Exception $e) {
+                    \Illuminate\Support\Facades\Log::error('No se pudo enviar notificacion de rechazo KYC: ' . $e->getMessage());
+                }
+            }
+        }
+
+        return redirect()->route('admin.verifications')->with('success', 'Solicitud rechazada. Se notificó al usuario por correo.');
     }
 
     public function jobs(Request $request)

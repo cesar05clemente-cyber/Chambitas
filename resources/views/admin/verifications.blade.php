@@ -11,6 +11,13 @@
 @endsection
 
 @section('content')
+    @if(session('success'))
+        <div class="mb-6 bg-green-50 border border-green-200 text-green-800 rounded-lg px-4 py-3 flex items-center gap-2">
+            <i data-lucide="check-circle" class="w-5 h-5 text-green-600 flex-shrink-0"></i>
+            {{ session('success') }}
+        </div>
+    @endif
+
     <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
 
         @forelse($verificaciones as $v)
@@ -63,13 +70,12 @@
                     </a>
 
                     <div class="grid grid-cols-2 gap-3 pt-2">
-                        <form action="{{ route('admin.verifications.reject', $v->id_verificacion) }}" method="POST">
-                            @csrf
-                            <button type="submit"
-                                class="w-full flex items-center justify-center gap-2 py-2.5 rounded-lg border border-red-200 text-red-600 hover:bg-red-50 font-medium text-sm transition transition-all active:scale-95">
-                                <i data-lucide="x" class="w-4 h-4"></i> Rechazar
-                            </button>
-                        </form>
+                        {{-- Botón Rechazar: abre el modal --}}
+                        <button type="button"
+                            onclick="abrirModalRechazo('{{ $v->id_verificacion }}', '{{ addslashes($v->nombre_completo) }}')"
+                            class="w-full flex items-center justify-center gap-2 py-2.5 rounded-lg border border-red-200 text-red-600 hover:bg-red-50 font-medium text-sm transition transition-all active:scale-95">
+                            <i data-lucide="x" class="w-4 h-4"></i> Rechazar
+                        </button>
                         
                         <form action="{{ route('admin.verifications.approve', $v->id_verificacion) }}" method="POST">
                             @csrf
@@ -92,4 +98,68 @@
         @endforelse
 
     </div>
+
+    {{-- ===== MODAL DE MOTIVO DE RECHAZO ===== --}}
+    <div id="rejectModal" class="hidden fixed inset-0 bg-gray-900 bg-opacity-50 z-50 flex items-center justify-center backdrop-blur-sm">
+        <div class="bg-white rounded-xl shadow-xl w-full max-w-md overflow-hidden transform transition-all p-6 border-t-4 border-red-500">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold text-gray-900 flex items-center gap-2">
+                    <i data-lucide="x-circle" class="w-6 h-6 text-red-500"></i>
+                    Rechazar solicitud
+                </h3>
+                <button onclick="cerrarModalRechazo()" class="text-gray-400 hover:text-gray-600 focus:outline-none">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <p class="text-sm text-gray-600 mb-4">
+                Estás por rechazar la solicitud de <strong id="rejectUserName"></strong>. Este motivo será enviado al usuario por correo electrónico.
+            </p>
+
+            <form id="rejectForm" method="POST" action="">
+                @csrf
+                <div class="mb-4">
+                    <label for="motivoRechazo" class="block text-sm font-medium text-gray-700 mb-1">
+                        Motivo de Rechazo de Registro <span class="text-red-500">*</span>
+                    </label>
+                    <textarea id="motivoRechazo" name="motivo" rows="4" required
+                        placeholder="Describe el motivo por el que se rechaza esta solicitud de registro..."
+                        class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-red-500 focus:border-red-500 outline-none resize-none"></textarea>
+                    <p class="text-xs text-gray-500 mt-1">Máximo 500 caracteres. El usuario recibirá este mensaje por correo.</p>
+                </div>
+
+                <div class="flex justify-end gap-3 mt-2">
+                    <button type="button" onclick="cerrarModalRechazo()"
+                        class="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg font-medium hover:bg-gray-200 transition">
+                        Cancelar
+                    </button>
+                    <button type="submit"
+                        class="px-4 py-2 bg-red-600 text-white rounded-lg font-medium hover:bg-red-700 transition flex items-center gap-2">
+                        <i data-lucide="send" class="w-4 h-4"></i> Proceder
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
 @endsection
+
+@push('scripts')
+<script>
+function abrirModalRechazo(id, nombre) {
+    document.getElementById('rejectUserName').textContent = nombre;
+    document.getElementById('rejectForm').action = '/admin/verifications/' + id + '/reject';
+    document.getElementById('motivoRechazo').value = '';
+    document.getElementById('rejectModal').classList.remove('hidden');
+    lucide.createIcons();
+}
+
+function cerrarModalRechazo() {
+    document.getElementById('rejectModal').classList.add('hidden');
+}
+
+// Cerrar modal al hacer clic fuera
+document.getElementById('rejectModal').addEventListener('click', function(e) {
+    if (e.target === this) cerrarModalRechazo();
+});
+</script>
+@endpush
