@@ -136,7 +136,7 @@
 
                         <div class="p-4 bg-gray-50 border-t border-gray-100 flex gap-2">
                             @if(isset($propuesta->solicitud))
-                                <a href="{{ route('chambeador.servicio.detalle', $propuesta->solicitud->id_solicitud) }}" 
+                                <a href="{{ route('chambeador.servicio.detalle', ['id' => $propuesta->solicitud->id_solicitud, 'from' => 'mis-trabajos']) }}" 
                                    class="flex-1 bg-blue-50 hover:bg-blue-100 text-blue-700 text-center py-2 rounded-xl text-xs font-bold transition">
                                     Detalles
                                 </a>

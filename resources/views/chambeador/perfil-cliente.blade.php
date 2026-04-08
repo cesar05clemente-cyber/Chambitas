@@ -53,12 +53,22 @@
 
             <!-- Botones Laterales -->
             @if(isset($id_solicitud) && $id_solicitud)
-                <a href="{{ route('chambeador.servicio.detalle', $id_solicitud) }}"
+                @php
+                    $from = request('from');
+                    if ($from === 'buscar') {
+                        // Si viene de la lista con el modal abierto, regresa a la lista
+                        $backUrl = route('chambeador.servicios', ['cat' => request('cat')]) . '#job-' . $id_solicitud;
+                    } else {
+                        // Si viene de la pantalla de detalles (como en Mis Trabajos), regresa a los detalles
+                        $backUrl = route('chambeador.servicio.detalle', ['id' => $id_solicitud, 'from' => $from]);
+                    }
+                @endphp
+                <a href="{{ $backUrl }}"
                     class="mt-8 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-10 rounded-xl flex items-center justify-center gap-3 shadow-lg transition transform active:scale-95 w-full">
                     <i data-lucide="arrow-left" class="w-5 h-5"></i>
                     <span>Volver a solicitud</span>
                 </a>
-            @else
+@else
                 <button onclick="window.history.back()"
                     class="mt-8 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-10 rounded-xl flex items-center justify-center gap-3 shadow-lg transition transform active:scale-95 w-full">
                     <i data-lucide="arrow-left" class="w-5 h-5"></i>

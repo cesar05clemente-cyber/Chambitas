@@ -7,10 +7,15 @@
 
         <!-- Header Navigation -->
         <div class="mb-6">
-            <a href="{{ route('chambeador.servicios', ['cat' => request('cat')]) }}"
+            @php
+                $backUrl = request('from') === 'mis-trabajos' 
+                    ? route('chambeador.mis-trabajos') 
+                    : route('chambeador.servicios', ['cat' => request('cat')]);
+            @endphp
+            <a href="{{ $backUrl }}"
                 class="inline-flex items-center text-gray-500 hover:text-gray-700 transition-colors">
                 <i data-lucide="arrow-left" class="w-5 h-5 mr-1"></i>
-                Volver a servicios
+                {{ request('from') === 'mis-trabajos' ? 'Volver a mis trabajos' : 'Volver a servicios' }}
             </a>
         </div>
 
@@ -34,7 +39,7 @@
             <div class="p-6 md:p-8">
 
                 <!-- Client Info -->
-                <a href="{{ route('chambeador.cliente.perfil', ['id' => $solicitud->cliente->id_usuario ?? 0, 'solicitud' => $solicitud->id_solicitud]) }}" class="flex items-center gap-4 mb-8 pb-8 border-b border-gray-100 group hover:bg-gray-50 p-4 -ml-4 rounded-xl transition-colors cursor-pointer">
+                <a href="{{ route('chambeador.cliente.perfil', ['id' => $solicitud->cliente->id_usuario ?? 0, 'solicitud' => $solicitud->id_solicitud, 'from' => request('from')]) }}" class="flex items-center gap-4 mb-8 pb-8 border-b border-gray-100 group hover:bg-gray-50 p-4 -ml-4 rounded-xl transition-colors cursor-pointer">
                     @if($solicitud->cliente->avatar ?? false)
                         <img src="{{ $solicitud->cliente->avatar }}" alt="Avatar" class="w-14 h-14 rounded-full object-cover">
                     @else
