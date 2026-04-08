@@ -3,7 +3,8 @@
   "appName": "Chambitas",
   "webDir": "public",
   "server": {
-    "url": "https://chambitas-main-p547zu.laravel.cloud",
-    "cleartext": true
+    "url": "https://chambitas.site",
+    "cleartext": true,
+    "allowNavigation": ["chambitas.site", "*.google.com"]
   }
 }
