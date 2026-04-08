@@ -118,7 +118,17 @@ class AdminController extends Controller
     public function users(Request $request)
     {
         $query = \App\Models\User::query()
-            ->whereIn('id_rol', [2, 3])
+            ->where(function ($q) {
+                // Clientes (rol 3): siempre visibles en la gestión
+                $q->where('id_rol', 3)
+                // Chambeadores (rol 2): solo si su verificación KYC fue aprobada (id_estatus_validacion = 2)
+                  ->orWhere(function ($q2) {
+                      $q2->where('id_rol', 2)
+                         ->whereHas('kycVerification', function ($kq) {
+                             $kq->where('id_estatus_validacion', 2);
+                         });
+                  });
+            })
             ->orderBy('fecha_registro', 'desc');
 
         if ($request->filled('search')) {
