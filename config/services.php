@@ -45,11 +45,4 @@ return [
         ],
     ],
 
-    'stripe' => [
-        'secret'          => env('STRIPE_SECRET_KEY'),
-        'webhook_secret'  => env('STRIPE_WEBHOOK_SECRET'),
-        'price_estandar'  => env('STRIPE_PRICE_ESTANDAR'),
-        'price_pro'       => env('STRIPE_PRICE_PRO'),
-    ],
-
 ];

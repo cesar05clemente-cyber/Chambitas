@@ -40,7 +40,6 @@ class User extends Authenticatable implements MustVerifyEmail // ✅ MODIFICADO
         'email_verified_at',
         'is_blocked',
         'motivo_bloqueo',
-        'plan',
     ];
 
     protected $hidden = [
@@ -162,5 +161,14 @@ class User extends Authenticatable implements MustVerifyEmail // ✅ MODIFICADO
     public function strikesCount()
     {
         return $this->advertencias()->count();
+    }
+
+    /**
+     * Reseñas recibidas por el técnico (donde fue evaluado por un cliente)
+     */
+    public function resenasRecibidas()
+    {
+        return $this->hasMany(\App\Models\ResenaValoracion::class, 'id_tecnico_usuario', 'id_usuario')
+            ->where('tipo_evaluador', 'cliente');
     }
 }

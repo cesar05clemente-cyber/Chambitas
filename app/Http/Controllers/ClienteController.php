@@ -12,6 +12,7 @@ use App\Services\FirebaseService;
 use App\Models\User;
 use App\Models\ExpedienteTecnico;
 use App\Models\ResenaValoracion;
+use App\Modules\ServicesAndProposals\Models\CategoriaServicio;
 
 class ClienteController extends Controller
 {
@@ -103,13 +104,23 @@ class ClienteController extends Controller
         ]);
     }
 
-    public function chambitasCercanas()
+    public function chambitasCercanas(Request $request)
     {
-        $chambeadores = User::where('id_rol', 2)
-            ->with(['kycVerification'])
-            ->get();
+        $query = User::where('id_rol', 2)
+            ->with(['kycVerification', 'categorias', 'expediente'])
+            ->withAvg('resenasRecibidas as promedio_real', 'puntuacion_estrellas');
 
-        return view('cliente.chambitas-cercanas', compact('chambeadores'));
+        // Filtrar por categoría (oficio) si se proporciona
+        if ($request->has('categoria_id') && $request->categoria_id != '') {
+            $query->whereHas('categorias', function ($q) use ($request) {
+                $q->where('catalogo_servicios_oficio.id_categoria', $request->categoria_id);
+            });
+        }
+
+        $chambeadores = $query->get();
+        $categorias = CategoriaServicio::all();
+
+        return view('cliente.chambitas-cercanas', compact('chambeadores', 'categorias'));
     }
 
     public function resetProfile()

@@ -307,6 +307,7 @@ class ChambeadorController extends Controller
     public function miPerfil()
     {
         $user = Auth::user();
+        $user->loadAvg('resenasRecibidas as promedio_real', 'puntuacion_estrellas');
         return view('chambeador.miperfil', compact('user'));
     }
 
