@@ -37,6 +37,13 @@
                     padding-top: max(24px, env(safe-area-inset-top)) !important;
                 }
         }
+        /* Prevenir salto de layout al abrir SweetAlert2 */
+        body.swal2-shown,
+        html.swal2-height-auto {
+            padding-right: 0 !important;
+            margin-right: 0 !important;
+            overflow: hidden !important;
+        }
     </style>
     @stack('styles')
 </head>
@@ -113,12 +120,13 @@
         <!-- User Footer -->
         <div class="p-4 border-t border-gray-100 pb-safe space-y-2">
 
-            <a href="{{ route('logout') }}" onclick="event.preventDefault(); document.getElementById('logout-form').submit();"
+            <a href="{{ route('logout') }}"
+                onclick="event.preventDefault(); confirmarCerrarSesionCliente();"
                 class="flex items-center gap-3 hover:opacity-80 transition-opacity">
                 <div class="w-9 h-9 rounded-full bg-gray-200 flex items-center justify-center shrink-0">
                     <span class="font-bold text-gray-600 text-xs">{{ auth()->check() ? strtoupper(substr(auth()->user()->nombre_completo, 0, 2)) : 'JP' }}</span>
                 </div>
-                <div class="hidden lg:block overflow-hidden">
+                <div class="block overflow-hidden">
                     <p class="text-sm font-medium text-gray-900 truncate">{{ auth()->check() ? auth()->user()->nombre_completo : 'Juan Pérez' }}</p>
                     <p class="text-xs text-gray-500 truncate">Cerrar Sesión</p>
                 </div>
@@ -203,6 +211,32 @@
     <script>
         lucide.createIcons();
 
+        // Confirmación de Cerrar Sesión
+        function confirmarCerrarSesionCliente() {
+            Swal.fire({
+                title: '¿Cerrar sesión?',
+                text: '¿Estás seguro de que deseas cerrar tu sesión?',
+                icon: 'question',
+                width: '22rem',
+                showCancelButton: true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText: 'Sí, salir',
+                cancelButtonText: 'No, quedarme',
+                reverseButtons: true,
+                scrollbarPadding: false,
+                customClass: {
+                    popup: 'rounded-3xl shadow-2xl',
+                    confirmButton: 'rounded-xl font-bold py-2 px-4 text-sm',
+                    cancelButton: 'rounded-xl font-bold py-2 px-4 text-sm'
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    document.getElementById('logout-form').submit();
+                }
+            });
+        }
+
         // Sidebar Elements
         const sidebar = document.getElementById('sidebar');
         const overlay = document.getElementById('sidebar-overlay');
@@ -286,6 +320,7 @@
                 confirmButtonText: 'Sí, salir',
                 cancelButtonText: 'No, quedarme',
                 reverseButtons: true,
+                scrollbarPadding: false,
                 customClass: {
                     popup: 'rounded-3xl shadow-2xl',
                     confirmButton: 'rounded-xl font-bold py-2 px-4 text-sm',
