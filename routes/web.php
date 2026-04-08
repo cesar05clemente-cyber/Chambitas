@@ -12,9 +12,13 @@ use App\Modules\ServicesAndProposals\Controllers\ProposalController;
 use App\Http\Controllers\AppealController;
 use App\Http\Controllers\ApelacionChatController;
 use App\Http\Controllers\ReporteController;
+use App\Http\Controllers\StripeWebhookController;
 
 /* |-------------------------------------------------------------------------- | Rutas Públicas & Autenticación |-------------------------------------------------------------------------- */
 Route::get('/', [AuthController::class, 'showWelcome'])->name('welcome');
+
+// ── Stripe Webhook (sin auth ni CSRF, Stripe llama a este endpoint) ─────────
+Route::post('/stripe/webhook', [StripeWebhookController::class, 'handle'])->name('stripe.webhook');
 
 // Rutas para Cuenta Suspendida y Apelaciones
 Route::get('/cuenta-suspendida', [AppealController::class, 'showSuspended'])->name('cuenta.suspendida');
