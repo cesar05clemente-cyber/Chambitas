@@ -3,13 +3,6 @@
 @section('title', 'Verificaciones')
 @section('header-title', 'Solicitudes de Verificación')
 
-@section('header-actions')
-    <div class="flex items-center gap-2 text-sm text-gray-500">
-        <span class="w-2 h-2 rounded-full bg-red-500"></span>
-        <span class="hidden md:inline">3 Pendientes</span>
-    </div>
-@endsection
-
 @section('content')
     @if(session('success'))
         <div class="mb-6 bg-green-50 border border-green-200 text-green-800 rounded-lg px-4 py-3 flex items-center gap-2">

@@ -2,20 +2,7 @@
 
 @section('header-title', 'Dashboard')
 
-@section('header-actions')
-    <div class="flex items-center gap-4">
-        <button class="p-2 text-gray-500 hover:bg-gray-100 rounded-full">
-            <i data-lucide="bell" class="w-6 h-6"></i>
-        </button>
-        <div class="h-8 w-px bg-gray-200 hidden md:block"></div>
-        <div class="flex items-center gap-2 hidden md:flex">
-            <span class="text-sm font-medium text-gray-600">Admin</span>
-            <div class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center">
-                <i data-lucide="user" class="w-4 h-4 text-gray-500"></i>
-            </div>
-        </div>
-    </div>
-@endsection
+
 
 @section('content')
 
@@ -62,7 +49,8 @@
             <div>
                 <p class="text-sm font-medium text-gray-500">Trabajos Completados</p>
                 <p class="text-2xl font-bold text-gray-900">{{ number_format($trabajosCompletados) }}</p>
-                <p class="text-xs text-gray-400 mt-0.5">{{ $trabajosActivos }} activos · {{ $trabajosPendientes }} pendientes</p>
+                <p class="text-xs text-gray-400 mt-0.5">{{ $trabajosActivos }} activos · {{ $trabajosPendientes }}
+                    pendientes</p>
             </div>
         </div>
 
@@ -73,7 +61,8 @@
             <div>
                 <p class="text-sm font-medium text-gray-500">Verificaciones Pendientes</p>
                 <p class="text-2xl font-bold text-gray-900">{{ $verificacionesPendientes }}</p>
-                <a href="{{ route('admin.verifications') }}" class="text-xs text-yellow-600 font-bold hover:underline mt-0.5 block">
+                <a href="{{ route('admin.verifications') }}"
+                    class="text-xs text-yellow-600 font-bold hover:underline mt-0.5 block">
                     Revisar →
                 </a>
             </div>
@@ -115,7 +104,8 @@
             <div>
                 <p class="text-sm font-medium text-gray-500">Usuarios Bloqueados</p>
                 <p class="text-2xl font-bold text-gray-900">{{ $usuariosBloqueados }}</p>
-                <a href="{{ route('admin.users', ['status' => 'bloqueado']) }}" class="text-xs text-orange-600 font-bold hover:underline mt-0.5 block">
+                <a href="{{ route('admin.users', ['status' => 'bloqueado']) }}"
+                    class="text-xs text-orange-600 font-bold hover:underline mt-0.5 block">
                     Ver usuarios →
                 </a>
             </div>
@@ -128,7 +118,8 @@
             <div>
                 <p class="text-sm font-medium text-gray-500">Chambeadores Activos</p>
                 <p class="text-2xl font-bold text-gray-900">{{ $totalChambeadores }}</p>
-                <a href="{{ route('admin.users', ['role' => 'chambeador']) }}" class="text-xs text-teal-600 font-bold hover:underline mt-0.5 block">
+                <a href="{{ route('admin.users', ['role' => 'chambeador']) }}"
+                    class="text-xs text-teal-600 font-bold hover:underline mt-0.5 block">
                     Ver chambeadores →
                 </a>
             </div>
@@ -140,7 +131,8 @@
     <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
         <div class="p-6 border-b border-gray-100 flex items-center justify-between">
             <h3 class="text-lg font-bold text-gray-800">Actividad Reciente</h3>
-            <a href="{{ route('admin.jobs') }}" class="text-blue-600 hover:text-blue-700 font-medium text-sm">Ver trabajos →</a>
+            <a href="{{ route('admin.jobs') }}" class="text-blue-600 hover:text-blue-700 font-medium text-sm">Ver trabajos
+                →</a>
         </div>
         <div class="overflow-x-auto">
             <table class="w-full text-sm text-left text-gray-600">
@@ -156,19 +148,19 @@
                     @forelse($actividadReciente as $actividad)
                         @php
                             $iconColors = [
-                                'blue'   => 'bg-blue-100 text-blue-600',
+                                'blue' => 'bg-blue-100 text-blue-600',
                                 'yellow' => 'bg-yellow-100 text-yellow-600',
                                 'purple' => 'bg-purple-100 text-purple-600',
-                                'green'  => 'bg-green-100 text-green-600',
-                                'red'    => 'bg-red-100 text-red-600',
+                                'green' => 'bg-green-100 text-green-600',
+                                'red' => 'bg-red-100 text-red-600',
                             ];
                             $badgeColors = [
-                                'green'  => 'bg-green-100 text-green-800',
+                                'green' => 'bg-green-100 text-green-800',
                                 'yellow' => 'bg-yellow-100 text-yellow-800',
-                                'red'    => 'bg-red-100 text-red-800',
-                                'blue'   => 'bg-blue-100 text-blue-800',
+                                'red' => 'bg-red-100 text-red-800',
+                                'blue' => 'bg-blue-100 text-blue-800',
                             ];
-                            $iconClass  = $iconColors[$actividad['color']] ?? 'bg-gray-100 text-gray-600';
+                            $iconClass = $iconColors[$actividad['color']] ?? 'bg-gray-100 text-gray-600';
                             $badgeClass = $badgeColors[$actividad['badge']] ?? 'bg-gray-100 text-gray-800';
                         @endphp
                         <tr class="hover:bg-gray-50 transition">
