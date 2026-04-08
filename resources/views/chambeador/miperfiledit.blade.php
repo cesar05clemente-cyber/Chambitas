@@ -129,14 +129,16 @@
                                 $cfg  = $iconMap[$cat->nombre_servicio] ?? ['icon'=>'briefcase','color'=>'#6B7280','bg'=>'#F3F4F6'];
                                 $checked = in_array($cat->id_categoria, array_map('intval', (array)$oldOficios));
                             @endphp
-                            <label for="oficio_{{ $cat->id_categoria }}"
-                                class="oficio-card cursor-pointer rounded-2xl border-2 p-3 flex flex-col items-center gap-2 transition-all select-none
+                            {{-- Sin atributo "for": el checkbox ya está dentro del label, el "for" era redundante
+                                 y causaba que el navegador hiciera scroll-into-view al elemento sr-only --}}
+                            <label class="oficio-card cursor-pointer rounded-2xl border-2 p-3 flex flex-col items-center gap-2 transition-all select-none
                                        {{ $checked ? 'border-blue-500 ring-2 ring-blue-300 bg-blue-50' : 'border-gray-200 bg-white hover:border-blue-300' }}">
                                 <input type="checkbox"
-                                    id="oficio_{{ $cat->id_categoria }}"
                                     name="oficios[]"
                                     value="{{ $cat->id_categoria }}"
-                                    class="sr-only oficio-checkbox"
+                                    class="oficio-checkbox"
+                                    tabindex="-1"
+                                    style="position:absolute;opacity:0;width:0;height:0;pointer-events:none;"
                                     {{ $checked ? 'checked' : '' }}>
                                 <div class="w-10 h-10 rounded-full flex items-center justify-center" style="background:{{ $cfg['bg'] }}">
                                     <i data-lucide="{{ $cfg['icon'] }}" class="w-5 h-5" style="color:{{ $cfg['color'] }}"></i>
@@ -146,18 +148,56 @@
                         @endforeach
                     </div>
                     <script>
-                        document.querySelectorAll('.oficio-checkbox').forEach(function(cb) {
-                            cb.addEventListener('change', function() {
-                                var card = this.closest('.oficio-card');
-                                if (this.checked) {
-                                    card.classList.add('border-blue-500','ring-2','ring-blue-300','bg-blue-50');
-                                    card.classList.remove('border-gray-200','bg-white');
-                                } else {
-                                    card.classList.remove('border-blue-500','ring-2','ring-blue-300','bg-blue-50');
-                                    card.classList.add('border-gray-200','bg-white');
-                                }
+                        (function() {
+                            // Encontrar el contenedor scrollable
+                            function getScrollContainer() {
+                                return document.querySelector('main > div.overflow-y-auto') ||
+                                       document.querySelector('.overflow-y-auto') ||
+                                       window;
+                            }
+
+                            document.querySelectorAll('.oficio-card').forEach(function(card) {
+                                // mousedown: guardar posición de scroll ANTES de que el checkbox cambie
+                                card.addEventListener('mousedown', function(e) {
+                                    var container = getScrollContainer();
+                                    var savedScroll = (container === window) ? window.scrollY : container.scrollTop;
+                                    // Restaurar la posición en el próximo tick (después del focus/scroll automático)
+                                    setTimeout(function() {
+                                        if (container === window) {
+                                            window.scrollTo(0, savedScroll);
+                                        } else {
+                                            container.scrollTop = savedScroll;
+                                        }
+                                    }, 0);
+                                });
+
+                                // También manejar el toque en móviles
+                                card.addEventListener('touchstart', function(e) {
+                                    var container = getScrollContainer();
+                                    var savedScroll = (container === window) ? window.scrollY : container.scrollTop;
+                                    setTimeout(function() {
+                                        if (container === window) {
+                                            window.scrollTo(0, savedScroll);
+                                        } else {
+                                            container.scrollTop = savedScroll;
+                                        }
+                                    }, 0);
+                                }, { passive: true });
                             });
-                        });
+
+                            document.querySelectorAll('.oficio-checkbox').forEach(function(cb) {
+                                cb.addEventListener('change', function() {
+                                    var card = this.closest('.oficio-card');
+                                    if (this.checked) {
+                                        card.classList.add('border-blue-500','ring-2','ring-blue-300','bg-blue-50');
+                                        card.classList.remove('border-gray-200','bg-white');
+                                    } else {
+                                        card.classList.remove('border-blue-500','ring-2','ring-blue-300','bg-blue-50');
+                                        card.classList.add('border-gray-200','bg-white');
+                                    }
+                                });
+                            });
+                        })();
                     </script>
                 </section>
 

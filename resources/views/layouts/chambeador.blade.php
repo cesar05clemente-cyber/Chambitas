@@ -105,9 +105,6 @@
                         class="flex items-center px-3 py-2.5 {{ request()->routeIs('chambeador.chat.*') ? 'bg-blue-50 text-blue-600' : 'text-gray-500 hover:bg-gray-50 hover:text-gray-900' }} rounded-lg group transition-colors">
                         <i data-lucide="message-square" class="w-5 h-5 lg:mr-3 shrink-0 group-hover:text-blue-600"></i>
                         <span class="font-medium">Mensajes</span>
-                        <!-- Notification Badge (Mockup) -->
-                        <span
-                            class="hidden lg:flex ml-auto bg-red-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">2</span>
                     </a>
                 </li>
                 <li>
@@ -165,21 +162,7 @@
             </div>
 
             <div class="flex items-center gap-3 md:gap-6">
-                <!-- Availability Toggle -->
-                <div class="flex items-center gap-3 bg-black/5 px-3 py-1.5 rounded-full border border-black/5">
-                    <span class="text-xs font-medium text-gray-900 hidden sm:block">Disponible</span>
-                    <div class="relative inline-block w-10 align-middle select-none">
-                        <input type="checkbox" checked id="availability"
-                            class="toggle-checkbox absolute block w-5 h-5 rounded-full bg-white border-4 appearance-none cursor-pointer border-gray-900 transition-all duration-300 right-0" />
-                        <label for="availability"
-                            class="toggle-label block overflow-hidden h-5 rounded-full bg-green-500 cursor-pointer transition-colors duration-300"></label>
-                    </div>
-                </div>
 
-                <button class="p-2 text-gray-800 hover:text-black hover:bg-black/10 rounded-full transition relative">
-                    <i data-lucide="bell" class="w-5 h-5"></i>
-                    <span class="absolute top-1.5 right-2 w-2 h-2 bg-red-500 rounded-full border-2 border-white"></span>
-                </button>
             </div>
         </header>
 
