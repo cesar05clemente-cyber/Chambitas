@@ -23,8 +23,8 @@
                 <!-- Cuerpo de la Tarjeta Amarilla -->
                 <div class="bg-yellow-500 rounded-3xl pt-28 pb-8 px-6 text-center shadow-xl">
                     <div class="mb-6">
-                        @php $rating = 0; @endphp
-                        <span class="text-4xl font-black text-white">{{ number_format($rating, 1, ',', '') }}</span>
+                        @php $rating = $user->promedio_real ?? 0; @endphp
+                        <span class="text-4xl font-black text-white">{{ number_format($rating, 1, '.', '') }}</span>
                         <div class="flex justify-center mt-2 gap-1">
                             @for($i = 1; $i <= 5; $i++)
                                 <i data-lucide="star"
