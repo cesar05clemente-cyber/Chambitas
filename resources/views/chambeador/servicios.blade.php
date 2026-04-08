@@ -181,7 +181,8 @@
                 }
             @endphp
 
-            <div class="job-card card-{{ $slug }} bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition-all flex flex-col h-full cursor-pointer"
+            <div id="job-{{ $solicitud->id_solicitud }}"
+                 class="job-card card-{{ $slug }} bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition-all flex flex-col h-full cursor-pointer"
                  onclick="openJobModal(this)"
                  data-cat="{{ $catNombre }}"
                  data-slug="{{ $slug }}"
@@ -194,7 +195,7 @@
                  data-ubicacion="{{ $solicitud->cliente->ubicacion_nombre ?? 'Ubicación proporcionada' }}"
                  data-cliente-nombre="{{ $solicitud->cliente->nombre_completo ?? 'Usuario' }}"
                  data-cliente-avatar="{{ $solicitud->cliente->avatar ?? 'https://ui-avatars.com/api/?name=' . urlencode($solicitud->cliente->nombre_completo ?? 'U') . '&color=7F9CF5&background=EBF4FF' }}"
-                 data-cliente-url="{{ route('chambeador.cliente.perfil', ['id' => $solicitud->cliente->id_usuario ?? 0, 'solicitud' => $solicitud->id_solicitud]) }}"
+                 data-cliente-url="{{ route('chambeador.cliente.perfil', ['id' => $solicitud->cliente->id_usuario ?? 0, 'solicitud' => $solicitud->id_solicitud, 'from' => 'buscar']) }}"
                  data-action-url="{{ $yaPropuso ? route('chambeador.chat.iniciar', $solicitud->id_solicitud) : route('chambeador.generarpropuesta', $solicitud->id_solicitud) }}"
                  data-action-text="{{ $yaPropuso ? 'Ver Chat / Cotización' : 'Enviar Propuesta' }}"
                  data-action-icon="{{ $yaPropuso ? 'message-circle' : 'send' }}"
