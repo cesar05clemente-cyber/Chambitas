@@ -111,6 +111,20 @@
             'herreria'     => 'settings',
             'cerrajeria'   => 'key-round',
         ];
+
+        $iconMap = [
+            'Plomeria'    => ['icon' => 'droplets',   'color' => '#0284C7'],
+            'Electricidad'=> ['icon' => 'zap',        'color' => '#D97706'],
+            'Carpinteria' => ['icon' => 'hammer',     'color' => '#92400E'],
+            'Albañileria' => ['icon' => 'layers',     'color' => '#475569'],
+            'Pintura'     => ['icon' => 'paintbrush', 'color' => '#7C3AED'],
+            'Jardineria'  => ['icon' => 'leaf',       'color' => '#16A34A'],
+            'Limpieza'    => ['icon' => 'sparkles',   'color' => '#EC4899'],
+            'Mecanica'    => ['icon' => 'wrench',     'color' => '#EA580C'],
+            'Tecnologia'  => ['icon' => 'monitor',    'color' => '#0D9488'],
+            'Herreria'    => ['icon' => 'settings',   'color' => '#64748B'],
+            'Cerrajeria'  => ['icon' => 'key-round',  'color' => '#B45309'],
+        ];
     @endphp
 
     {{-- Barra de búsqueda + filtros rápidos --}}
@@ -122,7 +136,7 @@
             <input id="search-input"
                    type="text"
                    placeholder="Buscar trabajo o categoría..."
-                   class="w-full pl-9 pr-4 py-2 text-sm bg-white border border-gray-200 rounded-full shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-300 transition">
+                   class="w-full pl-9 pr-4 py-2 text-sm bg-white border border-gray-200 rounded-full shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-300 transition dark:bg-slate-800 dark:border-slate-700 dark:text-white dark:placeholder-slate-400 dark:focus:ring-blue-500">
         </div>
 
         {{-- Botón Todos --}}
@@ -135,20 +149,20 @@
         {{-- Botón Recientes --}}
         <button id="btn-recientes"
                 onclick="filterRecientes()"
-                class="px-4 py-2 bg-white text-gray-600 border border-gray-200 rounded-full text-sm font-medium whitespace-nowrap">
+                class="px-4 py-2 bg-white text-gray-600 border border-gray-200 rounded-full text-sm font-medium whitespace-nowrap dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300">
             Recientes
         </button>
     </div>
 
     {{-- Pills de categorías (clickeables) --}}
-    <div class="mb-6 flex flex-wrap gap-2" id="category-pills">
+    <div class="mb-6 flex flex-nowrap overflow-x-auto gap-2 pb-3 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]" id="category-pills">
         @foreach($categoriaConfig as $nombre => $cfg)
-            @php $slug = $catSlug[$nombre] ?? 'general'; @endphp
+            @php $catCfg = $iconMap[$nombre] ?? ['icon' => 'briefcase', 'color' => '#6b7280']; @endphp
             <button onclick="filterCategory('{{ $nombre }}')"
                     data-cat="{{ $nombre }}"
-                    class="category-pill badge-{{ $slug }} inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border-2 border-transparent cursor-pointer transition-all">
-                <span class="btn-cat-{{ $slug }} w-2.5 h-2.5 rounded-full inline-block shadow-sm"></span>
-                {{ $nombre }}
+                    class="category-pill flex items-center gap-2 px-4 py-2.5 rounded-xl border-2 transition-all duration-200 bg-white border-gray-100 text-gray-600 hover:border-blue-200 hover:scale-[1.02] active:scale-95 shadow-sm dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300 dark:hover:border-blue-500/50 cursor-pointer">
+                <i data-lucide="{{ $catCfg['icon'] }}" class="w-4 h-4 flex-shrink-0" style="color: {{ $catCfg['color'] }}"></i>
+                <span class="text-xs font-bold whitespace-nowrap">{{ $nombre }}</span>
             </button>
         @endforeach
     </div>
@@ -159,7 +173,9 @@
             @php
                 $catNombre = $solicitud->categoria->nombre_servicio ?? 'General';
                 $slug      = $catSlug[$catNombre] ?? 'general';
-                $icon      = $catIcon[$slug] ?? 'briefcase';
+                $catCfg    = $iconMap[$catNombre] ?? ['icon' => 'briefcase', 'color' => '#6b7280'];
+                $icon      = $catCfg['icon'];
+                $color     = $catCfg['color'];
 
                 $miPropuesta = $solicitud->propuestas
                     ->where('id_tecnico_usuario', auth()->id())
@@ -182,11 +198,12 @@
             @endphp
 
             <div id="job-{{ $solicitud->id_solicitud }}"
-                 class="job-card card-{{ $slug }} bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition-all flex flex-col h-full cursor-pointer"
+                 class="job-card card-{{ $slug }} bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition-all flex flex-col h-full cursor-pointer dark:bg-slate-800 dark:border-slate-700"
                  onclick="openJobModal(this)"
                  data-cat="{{ $catNombre }}"
                  data-slug="{{ $slug }}"
                  data-icon="{{ $icon }}"
+                 data-color="{{ $color }}"
                  data-titulo="{{ $solicitud->titulo_problema }}"
                  data-desc="{{ $solicitud->descripcion_detallada }}"
                  data-fecha="{{ $solicitud->fecha_creacion->toISOString() }}"
@@ -204,33 +221,33 @@
                 <div class="p-5 flex-1">
                     {{-- Badge + timestamp --}}
                     <div class="flex justify-between items-center mb-4">
-                        <span class="badge-{{ $slug }} inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold">
-                            <i data-lucide="{{ $icon }}" class="w-3 h-3"></i>
-                            {{ $catNombre }}
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border-2 transition-all duration-200 bg-white border-gray-100 text-gray-600 shadow-sm dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300">
+                            <i data-lucide="{{ $icon }}" class="w-3 h-3" style="color: {{ $color }}"></i>
+                            <span class="text-[10px] font-bold whitespace-nowrap">{{ $catNombre }}</span>
                         </span>
-                        <span class="text-gray-400 text-xs">
+                        <span class="text-gray-400 text-xs dark:text-slate-500">
                             {{ $solicitud->fecha_creacion->diffForHumans() }}
                         </span>
                     </div>
 
                     {{-- Título --}}
-                    <h3 class="text-base font-bold text-gray-900 mb-2 line-clamp-1"
+                    <h3 class="text-base font-bold text-gray-900 mb-2 line-clamp-1 dark:text-white"
                         title="{{ $solicitud->titulo_problema }}">
                         {{ $solicitud->titulo_problema }}
                     </h3>
 
                     {{-- Descripción --}}
-                    <p class="text-gray-500 text-sm mb-4 line-clamp-3">
+                    <p class="text-gray-500 text-sm mb-4 line-clamp-3 dark:text-slate-400">
                         {{ $descripcionPura }}
                     </p>
 
                     {{-- Fecha Requerida (Separada) --}}
                     @if(!empty($fechaReqRaw) && $fechaReqRaw !== $solicitud->descripcion_detallada)
-                        <div class="mb-4 bg-{{ $slug === 'general' ? 'gray' : ($slug === 'electricidad' || $slug === 'cerrajeria' || $slug === 'mecanica' ? 'orange' : ($slug === 'plomeria' || $slug === 'tecnologia' ? 'blue' : ($slug === 'jardineria' ? 'green' : ($slug === 'pintura' || $slug === 'cerrajeria' ? 'purple' : 'gray')))) }}-50 p-2.5 rounded-lg border border-{{ $slug === 'general' ? 'gray' : ($slug === 'electricidad' || $slug === 'cerrajeria' || $slug === 'mecanica' ? 'orange' : ($slug === 'plomeria' || $slug === 'tecnologia' ? 'blue' : ($slug === 'jardineria' ? 'green' : ($slug === 'pintura' || $slug === 'cerrajeria' ? 'purple' : 'gray')))) }}-100 flex items-center gap-2">
+                        <div class="mb-4 bg-{{ $slug === 'general' ? 'gray' : ($slug === 'electricidad' || $slug === 'cerrajeria' || $slug === 'mecanica' ? 'orange' : ($slug === 'plomeria' || $slug === 'tecnologia' ? 'blue' : ($slug === 'jardineria' ? 'green' : ($slug === 'pintura' || $slug === 'cerrajeria' ? 'purple' : 'gray')))) }}-50 p-2.5 rounded-lg border border-{{ $slug === 'general' ? 'gray' : ($slug === 'electricidad' || $slug === 'cerrajeria' || $slug === 'mecanica' ? 'orange' : ($slug === 'plomeria' || $slug === 'tecnologia' ? 'blue' : ($slug === 'jardineria' ? 'green' : ($slug === 'pintura' || $slug === 'cerrajeria' ? 'purple' : 'gray')))) }}-100 flex items-center gap-2 dark:bg-slate-700/30 dark:border-slate-600/50">
                             <i data-lucide="calendar-clock" class="w-4 h-4 loc-{{ $slug }}"></i>
                             <div class="flex flex-col">
                                 <span class="text-[10px] uppercase font-black loc-{{ $slug }} tracking-wider leading-none">Llegada Requerida</span>
-                                <span class="text-xs font-bold text-gray-800">{{ $fechaReqMatch }}</span>
+                                <span class="text-xs font-bold text-gray-800 dark:text-gray-200">{{ $fechaReqMatch }}</span>
                             </div>
                         </div>
                     @endif
@@ -268,61 +285,61 @@
             </div>
         @empty
             <div class="col-span-full py-16 text-center">
-                <div class="bg-gray-100 rounded-full w-20 h-20 flex items-center justify-center mx-auto mb-4">
-                    <i data-lucide="search-x" class="w-10 h-10 text-gray-400"></i>
+                <div class="bg-gray-100 rounded-full w-20 h-20 flex items-center justify-center mx-auto mb-4 dark:bg-slate-800">
+                    <i data-lucide="search-x" class="w-10 h-10 text-gray-400 dark:text-slate-500"></i>
                 </div>
-                <h3 class="text-lg font-bold text-gray-900">No hay chambitas disponibles</h3>
-                <p class="text-gray-500 mt-2 max-w-sm mx-auto">Vuelve a intentar más tarde o cambia tus filtros.</p>
+                <h3 class="text-lg font-bold text-gray-900 dark:text-white">No hay chambitas disponibles</h3>
+                <p class="text-gray-500 mt-2 max-w-sm mx-auto dark:text-slate-400">Vuelve a intentar más tarde o cambia tus filtros.</p>
             </div>
         @endforelse
 
         {{-- Estado vacío del filtro JS (oculto por defecto) --}}
         <div id="no-filter-results" class="col-span-full py-16 text-center hidden">
-            <div class="bg-gray-100 rounded-full w-20 h-20 flex items-center justify-center mx-auto mb-4">
-                <i data-lucide="filter-x" class="w-10 h-10 text-gray-400"></i>
+            <div class="bg-gray-100 rounded-full w-20 h-20 flex items-center justify-center mx-auto mb-4 dark:bg-slate-800">
+                <i data-lucide="filter-x" class="w-10 h-10 text-gray-400 dark:text-slate-500"></i>
             </div>
-            <h3 class="text-lg font-bold text-gray-900">Sin resultados</h3>
-            <p class="text-gray-500 mt-2 max-w-sm mx-auto">No hay trabajos que coincidan con tu búsqueda.</p>
-            <button onclick="filterAll()" class="mt-4 px-5 py-2 bg-blue-600 text-white text-sm font-medium rounded-full hover:bg-blue-700 transition">Ver todos</button>
+            <h3 class="text-lg font-bold text-gray-900 dark:text-white">Sin resultados</h3>
+            <p class="text-gray-500 mt-2 max-w-sm mx-auto dark:text-slate-400">No hay trabajos que coincidan con tu búsqueda.</p>
+            <button onclick="filterAll()" class="mt-4 px-5 py-2 bg-blue-600 text-white text-sm font-medium rounded-full hover:bg-blue-700 transition dark:hover:bg-blue-500">Ver todos</button>
         </div>
     </div>
     
     {{-- Modal de Detalles de la Chamba --}}
     <div id="job-detail-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm transition-opacity duration-300 opacity-0">
-        <div class="bg-white rounded-3xl w-full max-w-lg overflow-hidden shadow-2xl transform transition-transform duration-300 scale-95 flex flex-col max-h-[90vh]">
+        <div class="bg-white rounded-3xl w-full max-w-lg overflow-hidden shadow-2xl transform transition-transform duration-300 scale-95 flex flex-col max-h-[90vh] dark:bg-slate-900">
             {{-- Header del Modal --}}
             <div id="modal-header" class="p-6 pb-4 flex justify-between items-start relative">
                 <div class="flex-1">
-                    <span id="modal-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold mb-3">
+                    <span id="modal-badge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border-2 transition-all duration-200 bg-white border-gray-100 text-gray-600 shadow-sm dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300 mb-3 w-max">
                         <span id="modal-icon-container"></span>
-                        <span id="modal-cat-name"></span>
+                        <span id="modal-cat-name" class="text-[10px] font-bold whitespace-nowrap"></span>
                     </span>
-                    <h2 id="modal-title" class="text-xl font-black text-gray-900 leading-tight"></h2>
+                    <h2 id="modal-title" class="text-xl font-black text-gray-900 leading-tight dark:text-white"></h2>
                 </div>
-                <button onclick="closeJobModal()" class="p-2 hover:bg-gray-100 rounded-full transition-colors ml-2">
-                    <i data-lucide="x" class="w-5 h-5 text-gray-500"></i>
+                <button onclick="closeJobModal()" class="p-2 hover:bg-gray-100 rounded-full transition-colors ml-2 dark:hover:bg-slate-800">
+                    <i data-lucide="x" class="w-5 h-5 text-gray-500 dark:text-slate-400"></i>
                 </button>
             </div>
 
             {{-- Contenido Scrollable --}}
             <div class="p-6 pt-0 overflow-y-auto custom-scrollbar flex-1">
                 {{-- Info del Cliente --}}
-                <a id="modal-client-link" href="#" class="flex items-center justify-between mb-6 p-4 bg-gray-50 rounded-2xl border border-gray-100 hover:bg-gray-100 transition-colors cursor-pointer group">
+                <a id="modal-client-link" href="#" class="flex items-center justify-between mb-6 p-4 bg-gray-50 rounded-2xl border border-gray-100 hover:bg-gray-100 transition-colors cursor-pointer group dark:bg-slate-800 dark:border-slate-700 dark:hover:bg-slate-700">
                     <div class="flex items-center gap-3">
-                        <img id="modal-client-avatar" src="" alt="" class="w-12 h-12 rounded-xl object-cover shadow-sm bg-white">
+                        <img id="modal-client-avatar" src="" alt="" class="w-12 h-12 rounded-xl object-cover shadow-sm bg-white dark:bg-slate-700">
                         <div>
-                            <p class="text-[10px] uppercase font-black text-gray-400 tracking-wider leading-none mb-1">Publicado por</p>
-                            <p id="modal-client-name" class="text-sm font-bold text-gray-800 group-hover:text-blue-600 transition-colors"></p>
-                            <p id="modal-post-date" class="text-[10px] text-gray-500"></p>
+                            <p class="text-[10px] uppercase font-black text-gray-400 tracking-wider leading-none mb-1 dark:text-slate-500">Publicado por</p>
+                            <p id="modal-client-name" class="text-sm font-bold text-gray-800 group-hover:text-blue-600 transition-colors dark:text-white dark:group-hover:text-blue-400"></p>
+                            <p id="modal-post-date" class="text-[10px] text-gray-500 dark:text-slate-400"></p>
                         </div>
                     </div>
-                    <i data-lucide="chevron-right" class="w-5 h-5 text-gray-400 group-hover:text-blue-500 transition-colors"></i>
+                    <i data-lucide="chevron-right" class="w-5 h-5 text-gray-400 group-hover:text-blue-500 transition-colors dark:text-slate-500"></i>
                 </a>
 
                 {{-- Descripción Completa --}}
                 <div class="mb-6">
-                    <h4 class="text-xs font-black text-gray-400 uppercase tracking-widest mb-3">Descripción del trabajo</h4>
-                    <p id="modal-description" class="text-gray-700 text-sm leading-relaxed whitespace-pre-line"></p>
+                    <h4 class="text-xs font-black text-gray-400 uppercase tracking-widest mb-3 dark:text-slate-500">Descripción del trabajo</h4>
+                    <p id="modal-description" class="text-gray-700 text-sm leading-relaxed whitespace-pre-line dark:text-slate-300"></p>
                 </div>
 
                 {{-- Detalles Extra (Fecha/Ubicación) --}}
@@ -331,21 +348,21 @@
                         <i data-lucide="calendar-clock" class="w-5 h-5"></i>
                         <div>
                             <p class="text-[10px] uppercase font-black tracking-wider leading-none mb-0.5">Llegada Requerida</p>
-                            <p id="modal-req-date" class="text-xs font-bold text-gray-800"></p>
+                            <p id="modal-req-date" class="text-xs font-bold text-gray-800 dark:text-gray-200"></p>
                         </div>
                     </div>
-                    <div class="p-3 bg-gray-50 rounded-2xl border border-gray-100 flex items-center gap-3">
-                        <i data-lucide="map-pin" class="w-5 h-5 text-gray-400"></i>
+                    <div class="p-3 bg-gray-50 rounded-2xl border border-gray-100 flex items-center gap-3 dark:bg-slate-800 dark:border-slate-700">
+                        <i data-lucide="map-pin" class="w-5 h-5 text-gray-400 dark:text-slate-500"></i>
                         <div>
-                            <p class="text-[10px] uppercase font-black text-gray-400 tracking-wider leading-none mb-0.5">Ubicación</p>
-                            <p id="modal-location" class="text-xs font-bold text-gray-800"></p>
+                            <p class="text-[10px] uppercase font-black text-gray-400 tracking-wider leading-none mb-0.5 dark:text-slate-500">Ubicación</p>
+                            <p id="modal-location" class="text-xs font-bold text-gray-800 dark:text-gray-200"></p>
                         </div>
                     </div>
                 </div>
             </div>
 
             {{-- Footer con Acción --}}
-            <div class="p-6 bg-gray-50 border-t border-gray-100">
+            <div class="p-6 bg-gray-50 border-t border-gray-100 dark:bg-slate-800 dark:border-slate-700">
                 <div id="modal-monto-container" class="mb-3 text-center hidden">
                     <p id="modal-monto-text" class="text-xs font-bold"></p>
                 </div>
@@ -495,11 +512,13 @@
     function updatePillState(activeCat) {
         document.querySelectorAll('.category-pill').forEach(pill => {
             const isActive = pill.dataset.cat === activeCat;
-            pill.style.outline = isActive ? '2px solid currentColor' : '';
-            pill.style.outlineOffset = isActive ? '2px' : '';
-            pill.style.fontWeight   = isActive ? '700' : '';
-            // No scale on hover as per previous request, but we can keep a subtle scale on active
-            pill.style.transform    = isActive ? 'scale(1.03)' : '';
+            if (isActive) {
+                pill.classList.add('border-blue-500', 'shadow-md', 'dark:border-blue-400', 'bg-blue-50', 'dark:bg-slate-700');
+                pill.classList.remove('border-gray-100', 'dark:border-slate-700', 'bg-white', 'dark:bg-slate-800');
+            } else {
+                pill.classList.remove('border-blue-500', 'shadow-md', 'dark:border-blue-400', 'bg-blue-50', 'dark:bg-slate-700');
+                pill.classList.add('border-gray-100', 'dark:border-slate-700', 'bg-white', 'dark:bg-slate-800');
+            }
         });
     }
 
@@ -509,10 +528,10 @@
         if (!btn) return;
         if (active) {
             btn.classList.add('bg-blue-600','text-white');
-            btn.classList.remove('bg-white','text-gray-600','border','border-gray-200');
+            btn.classList.remove('bg-white','text-gray-600','border','border-gray-200','dark:bg-slate-800','dark:border-slate-700','dark:text-slate-300');
         } else {
             btn.classList.remove('bg-blue-600','text-white');
-            btn.classList.add('bg-white','text-gray-600','border','border-gray-200');
+            btn.classList.add('bg-white','text-gray-600','border','border-gray-200','dark:bg-slate-800','dark:border-slate-700','dark:text-slate-300');
         }
     }
 
@@ -521,10 +540,10 @@
         if (!btn) return;
         if (active) {
             btn.classList.add('bg-blue-600','text-white');
-            btn.classList.remove('bg-white','text-gray-600','border','border-gray-200');
+            btn.classList.remove('bg-white','text-gray-600','border','border-gray-200','dark:bg-slate-800','dark:border-slate-700','dark:text-slate-300');
         } else {
             btn.classList.remove('bg-blue-600','text-white');
-            btn.classList.add('bg-white','text-gray-600','border','border-gray-200');
+            btn.classList.add('bg-white','text-gray-600','border','border-gray-200','dark:bg-slate-800','dark:border-slate-700','dark:text-slate-300');
         }
     }
 
@@ -583,7 +602,7 @@
         // Fix: Use containers to avoid losing IDs during Lucide replacement
         const iconContainer = document.getElementById('modal-icon-container');
         if (iconContainer) {
-            iconContainer.innerHTML = `<i data-lucide="${data.icon}" class="w-3 h-3"></i>`;
+            iconContainer.innerHTML = `<i data-lucide="${data.icon}" class="w-3 h-3" style="color: ${data.color || '#6b7280'}"></i>`;
         }
         
         document.getElementById('modal-client-link').href = data.clienteUrl;

@@ -8,10 +8,10 @@
     <div class="max-w-6xl mx-auto">
         <!-- Header -->
         <div class="text-center mb-12">
-            <h2 class="text-3xl md:text-5xl font-black text-gray-900 mb-4 tracking-tight">
+            <h2 class="text-3xl md:text-5xl font-black text-gray-900 mb-4 tracking-tight dark:text-white">
                 Consigue más trabajo rápido
             </h2>
-            <p class="text-lg text-gray-500 max-w-2xl mx-auto">
+            <p class="text-lg text-gray-500 max-w-2xl mx-auto dark:text-slate-400">
                 Los chambeadores Premium reciben 5x más ofertas y aparecen primero en las búsquedas.
             </p>
         </div>
@@ -20,29 +20,29 @@
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-6xl mx-auto relative items-center">
 
             <!-- Free Plan -->
-            <div class="bg-white rounded-3xl p-6 border border-gray-100 shadow-sm relative overflow-hidden h-full flex flex-col">
-                <h3 class="text-lg font-bold text-gray-900 mb-2">Chambeador Actual</h3>
+            <div class="bg-white rounded-3xl p-6 border border-gray-100 shadow-sm relative overflow-hidden h-full flex flex-col dark:bg-slate-800 dark:border-slate-700">
+                <h3 class="text-lg font-bold text-gray-900 mb-2 dark:text-white">Chambeador Actual</h3>
                 <div class="flex items-baseline mb-4">
-                    <span class="text-3xl font-black text-gray-900">Gratis</span>
+                    <span class="text-3xl font-black text-gray-900 dark:text-white">Gratis</span>
                 </div>
-                <p class="text-xs text-gray-500 mb-6 flex-grow">
+                <p class="text-xs text-gray-500 mb-6 flex-grow dark:text-slate-400">
                     Perfecto para empezar a ofrecer tus servicios esporádicamente.
                 </p>
                 <a href="#"
-                    class="block w-full py-3 bg-gray-50 text-gray-400 font-bold rounded-xl text-center cursor-not-allowed text-sm">
+                    class="block w-full py-3 bg-gray-50 text-gray-400 font-bold rounded-xl text-center cursor-not-allowed text-sm dark:bg-slate-900/50 dark:text-slate-500">
                     Plan Actual
                 </a>
 
                 <ul class="mt-6 space-y-3">
-                    <li class="flex items-start text-gray-600 text-xs">
+                    <li class="flex items-start text-gray-600 text-xs dark:text-slate-300">
                         <i data-lucide="check" class="w-4 h-4 text-green-500 mr-2 shrink-0"></i>
                         Perfil básico visible
                     </li>
-                    <li class="flex items-start text-gray-600 text-xs">
+                    <li class="flex items-start text-gray-600 text-xs dark:text-slate-300">
                         <i data-lucide="check" class="w-4 h-4 text-green-500 mr-2 shrink-0"></i>
                         Postular a 3 trabajos/día
                     </li>
-                    <li class="flex items-start text-gray-400 text-xs">
+                    <li class="flex items-start text-gray-400 text-xs dark:text-slate-500">
                         <i data-lucide="x" class="w-4 h-4 mr-2 shrink-0"></i>
                         Sin insignia verificada
                     </li>
@@ -50,31 +50,31 @@
             </div>
 
             <!-- Standard Plan (New) -->
-            <div class="bg-white rounded-3xl p-6 border-2 border-blue-100 shadow-lg relative overflow-hidden transform md:scale-105 z-10 h-full flex flex-col">
+            <div class="bg-white rounded-3xl p-6 border-2 border-blue-100 shadow-lg relative overflow-hidden transform md:scale-105 z-10 h-full flex flex-col dark:bg-slate-800 dark:border-blue-900/50">
                 <div class="absolute top-0 inset-x-0 h-1 bg-blue-500"></div>
-                <h3 class="text-lg font-bold text-gray-900 mb-2">Estándar</h3>
+                <h3 class="text-lg font-bold text-gray-900 mb-2 dark:text-white">Estándar</h3>
                 <div class="flex items-baseline mb-4">
-                    <span class="text-4xl font-black text-gray-900">$300</span>
-                    <span class="text-gray-400 ml-1 text-xs font-medium">/mes</span>
+                    <span class="text-4xl font-black text-gray-900 dark:text-white">$300</span>
+                    <span class="text-gray-400 ml-1 text-xs font-medium dark:text-slate-500">/mes</span>
                 </div>
-                <p class="text-xs text-gray-500 mb-6 flex-grow">
+                <p class="text-xs text-gray-500 mb-6 flex-grow dark:text-slate-400">
                     Para chambeadores constantes que buscan más oportunidades.
                 </p>
                 <a href="https://buy.stripe.com/test_7sY5kD4Whaaw6vQeQ2eZ202" target="_blank" rel="noopener noreferrer"
-                    class="block w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-center shadow-md shadow-blue-200 transition text-sm">
+                    class="block w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-center shadow-md shadow-blue-200 transition text-sm dark:bg-blue-500 dark:hover:bg-blue-600 dark:shadow-none">
                     Elegir Estándar
                 </a>
 
                 <ul class="mt-6 space-y-3">
-                    <li class="flex items-start text-gray-700 text-xs font-medium">
+                    <li class="flex items-start text-gray-700 text-xs font-medium dark:text-slate-300">
                         <i data-lucide="check" class="w-4 h-4 text-blue-500 mr-2 shrink-0"></i>
                          Verificación Básica
                     </li>
-                    <li class="flex items-start text-gray-700 text-xs font-medium">
+                    <li class="flex items-start text-gray-700 text-xs font-medium dark:text-slate-300">
                         <i data-lucide="check" class="w-4 h-4 text-blue-500 mr-2 shrink-0"></i>
                         Postular a 6 trabajos/día
                     </li>
-                    <li class="flex items-start text-gray-700 text-xs font-medium">
+                    <li class="flex items-start text-gray-700 text-xs font-medium dark:text-slate-300">
                         <i data-lucide="check" class="w-4 h-4 text-blue-500 mr-2 shrink-0"></i>
                         Prioridad media en búsquedas
                     </li>

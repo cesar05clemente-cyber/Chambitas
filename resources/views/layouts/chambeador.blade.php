@@ -11,6 +11,11 @@
     <meta http-equiv="Expires" content="0">
     <title>@yield('title', 'Chambitas') - Chambeador</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+        }
+    </script>
     <script src="https://unpkg.com/lucide@latest"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     @vite(['resources/js/app.js'])
@@ -55,10 +60,18 @@
             overflow: hidden !important;
         }
     </style>
+    <script>
+        // Check for theme in localStorage before page load to prevent flicker
+        if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+    </script>
     @stack('styles')
 </head>
 
-<body class="bg-gray-50 flex h-screen overflow-hidden">
+<body class="bg-gray-50 flex h-screen overflow-hidden dark:bg-slate-900 transition-colors duration-300">
 
     <!-- Mobile Sidebar Overlay -->
     <div id="sidebar-overlay" onclick="toggleSidebar()"
@@ -66,19 +79,19 @@
 
     <!-- Sidebar -->
     <aside id="sidebar"
-        class="w-64 bg-white border-r border-gray-200 flex flex-col fixed inset-y-0 left-0 transform -translate-x-full transition-transform duration-300 lg:relative lg:translate-x-0 lg:flex z-30 shadow-xl lg:shadow-none">
+        class="w-64 bg-white border-r border-gray-200 flex flex-col fixed inset-y-0 left-0 transform -translate-x-full transition-transform duration-300 lg:relative lg:translate-x-0 lg:flex z-30 shadow-xl lg:shadow-none dark:bg-slate-800 dark:border-slate-700">
 
         <!-- Brand -->
-        <div class="h-16 box-content pt-safe flex items-center justify-between px-6 border-b border-gray-100">
+        <div class="h-16 box-content pt-safe flex items-center justify-between px-6 border-b border-gray-100 dark:border-slate-700">
             <div class="flex items-center">
                 <div
-                    class="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center mr-3 font-black text-white shrink-0">
+                    class="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center mr-3 font-black text-white shrink-0 dark:bg-blue-500">
                     CH
                 </div>
-                <span class="text-xl font-bold tracking-tight text-gray-800">Chambitas</span>
+                <span class="text-xl font-bold tracking-tight text-gray-800 dark:text-white">Chambitas</span>
             </div>
             <!-- Close button for mobile -->
-            <button onclick="toggleSidebar()" class="lg:hidden text-gray-500 hover:text-gray-900">
+            <button onclick="toggleSidebar()" class="lg:hidden text-gray-500 hover:text-gray-900 dark:text-slate-400 dark:hover:text-white">
                 <i data-lucide="x" class="w-6 h-6"></i>
             </button>
         </div>
@@ -88,44 +101,44 @@
             <ul class="space-y-1 px-3">
                 <li>
                     <a href="{{ route('chambeador.dashboard') }}"
-                        class="flex items-center px-3 py-2.5 {{ request()->routeIs('chambeador.dashboard') ? 'bg-blue-50 text-blue-600' : 'text-gray-500 hover:bg-gray-50 hover:text-gray-900' }} rounded-lg group transition-colors">
-                        <i data-lucide="layout-dashboard" class="w-5 h-5 lg:mr-3 shrink-0"></i>
+                        class="flex items-center px-3 py-2.5 {{ request()->routeIs('chambeador.dashboard') ? 'bg-blue-50 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400' : 'text-gray-500 hover:bg-gray-50 hover:text-gray-900 dark:text-slate-400 dark:hover:bg-slate-700/50 dark:hover:text-white' }} rounded-lg group transition-colors">
+                        <i data-lucide="layout-dashboard" class="w-5 h-5 lg:mr-3 shrink-0 group-hover:text-blue-600 dark:group-hover:text-blue-400"></i>
                         <span class="font-medium">Dashboard</span>
                     </a>
                 </li>
                 <li>
                     <a href="{{ route('chambeador.servicios') }}"
-                        class="flex items-center px-3 py-2.5 {{ request()->routeIs(['chambeador.servicios', 'chambeador.servicio.detalle', 'chambeador.generarpropuesta']) ? 'bg-blue-50 text-blue-600' : 'text-gray-500 hover:bg-gray-50 hover:text-gray-900' }} rounded-lg group transition-colors">
-                        <i data-lucide="briefcase" class="w-5 h-5 lg:mr-3 shrink-0 group-hover:text-blue-600"></i>
+                        class="flex items-center px-3 py-2.5 {{ request()->routeIs(['chambeador.servicios', 'chambeador.servicio.detalle', 'chambeador.generarpropuesta']) ? 'bg-blue-50 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400' : 'text-gray-500 hover:bg-gray-50 hover:text-gray-900 dark:text-slate-400 dark:hover:bg-slate-700/50 dark:hover:text-white' }} rounded-lg group transition-colors">
+                        <i data-lucide="briefcase" class="w-5 h-5 lg:mr-3 shrink-0 group-hover:text-blue-600 dark:group-hover:text-blue-400"></i>
                         <span class="font-medium">Buscar Chamba</span>
                     </a>
                 </li>
                 <li>
                     <a href="{{ route('chambeador.mis-trabajos') }}"
-                        class="flex items-center px-3 py-2.5 {{ request()->routeIs(['chambeador.mis-trabajos', 'chambeador.propuestas', 'chambeador.modificarpropuesta']) ? 'bg-blue-50 text-blue-600' : 'text-gray-500 hover:bg-gray-50 hover:text-gray-900' }} rounded-lg group transition-colors">
-                        <i data-lucide="clipboard-list" class="w-5 h-5 lg:mr-3 shrink-0 group-hover:text-blue-600"></i>
+                        class="flex items-center px-3 py-2.5 {{ request()->routeIs(['chambeador.mis-trabajos', 'chambeador.propuestas', 'chambeador.modificarpropuesta']) ? 'bg-blue-50 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400' : 'text-gray-500 hover:bg-gray-50 hover:text-gray-900 dark:text-slate-400 dark:hover:bg-slate-700/50 dark:hover:text-white' }} rounded-lg group transition-colors">
+                        <i data-lucide="clipboard-list" class="w-5 h-5 lg:mr-3 shrink-0 group-hover:text-blue-600 dark:group-hover:text-blue-400"></i>
                         <span class="font-medium">Mis Trabajos</span>
                     </a>
                 </li>
                 <li>
                     <a href="{{ route('chambeador.chat.index') }}"
-                        class="flex items-center px-3 py-2.5 {{ request()->routeIs('chambeador.chat.*') ? 'bg-blue-50 text-blue-600' : 'text-gray-500 hover:bg-gray-50 hover:text-gray-900' }} rounded-lg group transition-colors">
-                        <i data-lucide="message-square" class="w-5 h-5 lg:mr-3 shrink-0 group-hover:text-blue-600"></i>
+                        class="flex items-center px-3 py-2.5 {{ request()->routeIs('chambeador.chat.*') ? 'bg-blue-50 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400' : 'text-gray-500 hover:bg-gray-50 hover:text-gray-900 dark:text-slate-400 dark:hover:bg-slate-700/50 dark:hover:text-white' }} rounded-lg group transition-colors">
+                        <i data-lucide="message-square" class="w-5 h-5 lg:mr-3 shrink-0 group-hover:text-blue-600 dark:group-hover:text-blue-400"></i>
                         <span class="font-medium">Mensajes</span>
                     </a>
                 </li>
                 <li>
                     <a href="{{ route('chambeador.miperfil') }}"
-                        class="flex items-center px-3 py-2.5 {{ request()->routeIs(['chambeador.miperfil', 'chambeador.miperfiledit']) ? 'bg-blue-50 text-blue-600' : 'text-gray-500 hover:bg-gray-50 hover:text-gray-900' }} rounded-lg group transition-colors">
-                        <i data-lucide="user" class="w-5 h-5 lg:mr-3 shrink-0 group-hover:text-blue-600"></i>
+                        class="flex items-center px-3 py-2.5 {{ request()->routeIs(['chambeador.miperfil', 'chambeador.miperfiledit']) ? 'bg-blue-50 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400' : 'text-gray-500 hover:bg-gray-50 hover:text-gray-900 dark:text-slate-400 dark:hover:bg-slate-700/50 dark:hover:text-white' }} rounded-lg group transition-colors">
+                        <i data-lucide="user" class="w-5 h-5 lg:mr-3 shrink-0 group-hover:text-blue-600 dark:group-hover:text-blue-400"></i>
                         <span class="font-medium">Mi Perfil</span>
                     </a>
                 </li>
                 <li class="mt-4">
                     <a href="{{ route('chambeador.premium.planes') }}"
-                        class="flex items-center px-3 py-2.5 {{ request()->routeIs('chambeador.premium.*') ? 'bg-yellow-400 text-black' : 'bg-yellow-400/10 text-yellow-700 hover:bg-yellow-400 hover:text-black' }} rounded-lg group transition-colors border border-yellow-400/20">
+                        class="flex items-center px-3 py-2.5 {{ request()->routeIs('chambeador.premium.*') ? 'bg-yellow-400 text-black dark:bg-yellow-500' : 'bg-yellow-400/10 text-yellow-700 hover:bg-yellow-400 hover:text-black dark:bg-yellow-900/20 dark:text-yellow-400 dark:hover:bg-yellow-500 dark:hover:text-black' }} rounded-lg group transition-colors border border-yellow-400/20">
                         <i data-lucide="crown"
-                            class="w-5 h-5 lg:mr-3 shrink-0 {{ request()->routeIs('chambeador.premium.*') ? 'text-black' : 'text-yellow-500 group-hover:text-black' }}"></i>
+                            class="w-5 h-5 lg:mr-3 shrink-0 {{ request()->routeIs('chambeador.premium.*') ? 'text-black' : 'text-yellow-500 group-hover:text-black dark:group-hover:text-black' }}"></i>
                         <span class="font-bold">Hazte Premium</span>
                     </a>
                 </li>
@@ -135,20 +148,38 @@
 
 
         <!-- User Footer -->
-        <div class="p-4 border-t border-gray-100 pb-safe space-y-2">
+        <div class="p-4 border-t border-gray-100 dark:border-slate-700 pb-safe space-y-4">
 
-            <a href="{{ route('logout') }}"
-                onclick="event.preventDefault(); confirmarCerrarSesionChambeador();"
-                class="flex items-center gap-3 hover:opacity-80 transition-opacity">
-                <div class="w-9 h-9 rounded-full bg-gray-200 flex items-center justify-center shrink-0">
-                    <span class="font-bold text-gray-600 text-xs">{{ auth()->check() ? strtoupper(substr(auth()->user()->nombre_completo, 0, 2)) : 'MG' }}</span>
+            <!-- Botón de Tema (Integrado) -->
+            <button onclick="toggleTheme()" class="w-full flex items-center gap-3 hover:opacity-80 transition-opacity group text-left">
+                <div class="w-9 h-9 rounded-full bg-gray-100 flex items-center justify-center shrink-0 dark:bg-slate-700 transition-colors">
+                    <span class="block dark:hidden text-slate-600">
+                        <i data-lucide="moon" class="w-4 h-4"></i>
+                    </span>
+                    <span class="hidden dark:block text-yellow-400">
+                        <i data-lucide="sun" class="w-4 h-4"></i>
+                    </span>
                 </div>
                 <div class="block overflow-hidden">
-                    <p class="text-sm font-medium text-gray-900 truncate">{{ auth()->check() ? auth()->user()->nombre_completo : 'María García' }}</p>
-                    <p class="text-xs text-gray-500 truncate">Cerrar Sesión</p>
+                    <p class="text-sm font-medium text-gray-900 truncate dark:text-white dark:hidden">Modo Oscuro</p>
+                    <p class="text-sm font-medium text-gray-900 truncate hidden dark:block dark:text-white">Modo Claro</p>
+                    <p class="text-xs text-gray-500 truncate dark:text-slate-400">Cambiar apariencia</p>
+                </div>
+            </button>
+
+            <a href="{{ route('logout') }}" onclick="event.preventDefault(); confirmarCerrarSesionChambeador();"
+                class="flex items-center gap-3 hover:opacity-80 transition-opacity pt-2 border-t border-gray-50 dark:border-slate-700/50">
+                <div
+                    class="w-9 h-9 rounded-full bg-red-50 hover:bg-red-100 flex items-center justify-center shrink-0 dark:bg-red-900/30 dark:hover:bg-red-900/50 transition-colors">
+                    <i data-lucide="log-out" class="w-4 h-4 text-red-500 dark:text-red-400"></i>
+                </div>
+                <div class="block overflow-hidden">
+                    <p class="text-sm font-medium text-gray-900 truncate dark:text-white">
+                        {{ auth()->check() ? auth()->user()->nombre_completo : 'María García' }}</p>
+                    <p class="text-xs text-red-500 truncate dark:text-red-400">Cerrar Sesión</p>
                 </div>
             </a>
-            
+
             <form id="logout-form" action="{{ route('logout') }}" method="POST" class="hidden">
                 @csrf
                 <input type="hidden" name="redirect_to" value="{{ route('login.chambeador') }}">
@@ -160,12 +191,12 @@
     <main class="flex-1 flex flex-col overflow-hidden relative">
         <!-- Topbar -->
         <header
-            class="h-16 box-content pt-safe bg-yellow-400 border-b border-yellow-500 flex items-center justify-between px-4 md:px-8 z-10 w-full shadow-md">
+            class="h-16 box-content pt-safe bg-yellow-400 border-b border-yellow-500 flex items-center justify-between px-4 md:px-8 z-10 w-full shadow-md dark:bg-slate-800 dark:border-slate-900">
             <div class="flex items-center gap-4">
-                <button onclick="toggleSidebar()" class="lg:hidden p-2 text-gray-900 hover:bg-black/10 rounded-lg mr-2 z-50">
+                <button onclick="toggleSidebar()" class="lg:hidden p-2 text-gray-900 hover:bg-black/10 dark:text-white dark:hover:bg-white/10 rounded-lg mr-2 z-50">
                     <i data-lucide="menu" class="w-6 h-6"></i>
                 </button>
-                <h2 class="text-lg font-bold text-gray-900 hidden sm:block">
+                <h2 class="text-lg font-bold text-gray-900 hidden sm:block dark:text-white">
                     @yield('header-title', '¡Hola, Chambeador! 👋')</h2>
             </div>
 
@@ -211,14 +242,14 @@
             @endif
 
             @if(session('error'))
-                <div id="global-error-alert" class="mb-4 bg-red-50 border border-red-200 rounded-xl overflow-hidden shadow-sm relative transition-all duration-300">
+                <div id="global-error-alert" class="mb-4 bg-red-50 border-l-4 border-red-500 rounded-r-lg shadow-sm flex items-start gap-3 dark:bg-red-900/30 dark:border-red-600">
                     <div class="p-4 flex items-start gap-3">
-                        <i data-lucide="alert-circle" class="w-5 h-5 text-red-500 shrink-0 mt-0.5"></i>
-                        <p class="text-sm font-medium text-red-800">{{ session('error') }}</p>
+                        <i data-lucide="alert-circle" class="w-5 h-5 text-red-500 shrink-0 mt-0.5 dark:text-red-400"></i>
+                        <p class="text-sm font-medium text-red-800 dark:text-red-300">{{ session('error') }}</p>
                     </div>
                     <!-- Línea de progreso -->
-                    <div class="h-1 bg-red-200 w-full absolute bottom-0 left-0">
-                        <div class="h-full bg-red-500 transition-all ease-linear" style="width: 100%; transition-duration: 4000ms" id="error-progress-bar"></div>
+                    <div class="h-1 bg-red-200 w-full absolute bottom-0 left-0 dark:bg-red-800">
+                        <div class="h-full bg-red-500 transition-all ease-linear dark:bg-red-500" style="width: 100%; transition-duration: 4000ms" id="error-progress-bar"></div>
                     </div>
                 </div>
                 
@@ -347,6 +378,18 @@
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     @stack('scripts')
     <script>
+        // Tema Toggle FAB
+        function toggleTheme() {
+            const html = document.documentElement;
+            if (html.classList.contains('dark')) {
+                html.classList.remove('dark');
+                localStorage.setItem('theme', 'light');
+            } else {
+                html.classList.add('dark');
+                localStorage.setItem('theme', 'dark');
+            }
+        }
+
         // Interceptar la flecha de "Atrás" del navegador
         history.pushState(null, null, location.href);
         window.addEventListener('popstate', function(event) {

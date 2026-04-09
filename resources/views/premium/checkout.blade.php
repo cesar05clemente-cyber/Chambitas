@@ -9,34 +9,34 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
 
             <!-- Order Summary -->
-            <div class="bg-white rounded-3xl p-8 shadow-sm border border-gray-100">
-                <h3 class="text-xl font-bold text-gray-900 mb-6">Resumen de tu suscripción</h3>
+            <div class="bg-white rounded-3xl p-8 shadow-sm border border-gray-100 dark:bg-slate-800 dark:border-slate-700">
+                <h3 class="text-xl font-bold text-gray-900 mb-6 dark:text-white">Resumen de tu suscripción</h3>
 
-                <div class="bg-gray-50 rounded-xl p-6 mb-6">
-                    <p class="text-xs text-gray-500 font-bold uppercase tracking-wider mb-2">PRODUCTO</p>
-                    <h4 class="font-bold text-lg text-gray-900">{{ $planTitle }}</h4>
+                <div class="bg-gray-50 rounded-xl p-6 mb-6 dark:bg-slate-900/50">
+                    <p class="text-xs text-gray-500 font-bold uppercase tracking-wider mb-2 dark:text-slate-400">PRODUCTO</p>
+                    <h4 class="font-bold text-lg text-gray-900 dark:text-white">{{ $planTitle }}</h4>
                 </div>
 
-                <div class="space-y-3 mb-8 pb-8 border-b border-gray-100">
-                    <div class="flex justify-between text-gray-600">
+                <div class="space-y-3 mb-8 pb-8 border-b border-gray-100 dark:border-slate-700">
+                    <div class="flex justify-between text-gray-600 dark:text-slate-300">
                         <span>Precio base</span>
                         <span class="font-medium">${{ number_format($base, 2) }}</span>
                     </div>
-                    <div class="flex justify-between text-gray-600">
+                    <div class="flex justify-between text-gray-600 dark:text-slate-300">
                         <span>IVA (16%)</span>
                         <span class="font-medium">${{ number_format($iva, 2) }}</span>
                     </div>
                 </div>
 
                 <div class="flex justify-between items-center">
-                    <span class="text-gray-900 font-bold text-lg">Total a pagar</span>
-                    <span class="text-3xl font-black text-yellow-500">${{ number_format($total, 2) }}</span>
+                    <span class="text-gray-900 font-bold text-lg dark:text-white">Total a pagar</span>
+                    <span class="text-3xl font-black text-yellow-500 dark:text-yellow-400">${{ number_format($total, 2) }}</span>
                 </div>
             </div>
 
             <!-- Payment Method -->
-            <div class="bg-white rounded-3xl p-8 shadow-sm border border-gray-100">
-                <h3 class="text-xl font-bold text-gray-900 mb-6">Selecciona tu método de pago</h3>
+            <div class="bg-white rounded-3xl p-8 shadow-sm border border-gray-100 dark:bg-slate-800 dark:border-slate-700">
+                <h3 class="text-xl font-bold text-gray-900 mb-6 dark:text-white">Selecciona tu método de pago</h3>
 
                 <form action="{{ route('chambeador.premium.process') }}" method="POST">
                     @csrf
@@ -56,7 +56,7 @@
 
                 <!-- Security Note -->
                 <div
-                    class="mt-8 pt-6 border-t border-gray-100 flex items-center justify-center gap-2 text-gray-400 text-xs">
+                    class="mt-8 pt-6 border-t border-gray-100 flex items-center justify-center gap-2 text-gray-400 text-xs dark:border-slate-700 dark:text-slate-500">
                     <i data-lucide="lock" class="w-3 h-3"></i>
                     Pagos procesados de forma segura por PayPal Inc.
                 </div>
