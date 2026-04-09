@@ -81,20 +81,20 @@
         <!-- Header -->
         <div class="mb-8">
             <a href="{{ route('cliente.mis-solicitudes') }}"
-                class="inline-flex items-center text-gray-500 hover:text-gray-700 mb-4 transition-colors">
+                class="inline-flex items-center text-gray-500 hover:text-gray-700 mb-4 transition-colors dark:text-slate-400 dark:hover:text-slate-300">
                 <i data-lucide="arrow-left" class="w-5 h-5 mr-1"></i>
                 Volver a mis solicitudes
             </a>
-            <h1 class="text-3xl font-black text-gray-900 tracking-tight">
+            <h1 class="text-3xl font-black text-gray-900 tracking-tight dark:text-white">
                 {{ isset($solicitud) ? 'Editar Chambita' : 'Publicar Nueva Chambita' }}
             </h1>
-            <p class="text-gray-600 mt-2">
+            <p class="text-gray-600 mt-2 dark:text-slate-400">
                 {{ isset($solicitud) ? 'Modifica los detalles de tu solicitud.' : 'Describe lo que necesitas y recibe ofertas de chambeadores cercanos.' }}
             </p>
         </div>
 
         <!-- Form -->
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden dark:bg-slate-800 dark:border-slate-700">
             <form action="{{ isset($solicitud) ? route('cliente.solicitud.update', $solicitud->id_solicitud) : route('cliente.solicitud.store') }}" method="POST" enctype="multipart/form-data"
                 class="p-6 md:p-8 space-y-6" id="solicitud-form">
                 @csrf
@@ -104,11 +104,11 @@
 
                 <!-- Título -->
                 <div class="space-y-1">
-                    <label for="titulo" class="block text-sm font-bold text-gray-800">Título de la chambita</label>
+                    <label for="titulo" class="block text-sm font-bold text-gray-800 dark:text-slate-300">Título de la chambita</label>
                     <input type="text" name="titulo" id="titulo" maxlength="40"
                         value="{{ old('titulo', $solicitud->titulo_problema ?? '') }}"
                         placeholder="Ejem: Reparar fuga en cocina"
-                        class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all text-gray-700"
+                        class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all text-gray-700 dark:bg-slate-900/50 dark:border-slate-700 dark:text-white dark:placeholder-slate-500"
                         required>
                     @error('titulo')
                         <p class="text-xs text-red-500 mt-1">{{ $message }}</p>
@@ -117,12 +117,12 @@
 
                 <!-- Fecha y Hora Requerida -->
                 <div class="space-y-1">
-                    <label for="fecha_requerida" class="block text-sm font-bold text-gray-800">¿Para cuándo lo necesitas?</label>
+                    <label for="fecha_requerida" class="block text-sm font-bold text-gray-800 dark:text-slate-300">¿Para cuándo lo necesitas?</label>
                     <div class="relative">
                         <input type="text" name="fecha_requerida" id="fecha_requerida" 
-                            class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all text-gray-700 pr-10"
+                            class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all text-gray-700 pr-10 dark:bg-slate-900/50 dark:border-slate-700 dark:text-white dark:placeholder-slate-500"
                             placeholder="Selecciona fecha y hora" required>
-                        <div class="absolute inset-y-0 right-0 flex items-center px-4 pointer-events-none text-gray-400">
+                        <div class="absolute inset-y-0 right-0 flex items-center px-4 pointer-events-none text-gray-400 dark:text-slate-500">
                             <i data-lucide="calendar" class="w-5 h-5"></i>
                         </div>
                     </div>
@@ -130,7 +130,7 @@
 
                 <!-- Categoría -->
                 <div class="space-y-1 relative" id="categoria-container">
-                    <label class="block text-sm font-bold text-gray-800">Categoría</label>
+                    <label class="block text-sm font-bold text-gray-800 dark:text-slate-300">Categoría</label>
                     
                     <!-- Hidden input to store chosen ID for the backend -->
                     <input type="hidden" name="categoria" id="categoria-hidden" value="{{ old('categoria', $solicitud->id_categoria_servicio ?? '') }}" required>
@@ -140,23 +140,23 @@
                         <input type="text" id="categoria-search" autocomplete="off"
                             value="{{ isset($solicitud) ? $solicitud->categoria->nombre_servicio : '' }}"
                             placeholder="Buscar categoría..."
-                            class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all text-gray-700 cursor-text pr-10">
-                        <div class="absolute inset-y-0 right-0 flex items-center px-4 pointer-events-none text-gray-500">
+                            class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all text-gray-700 cursor-text pr-10 dark:bg-slate-900/50 dark:border-slate-700 dark:text-white dark:placeholder-slate-500">
+                        <div class="absolute inset-y-0 right-0 flex items-center px-4 pointer-events-none text-gray-500 dark:text-slate-400">
                             <i data-lucide="chevron-down" class="w-5 h-5 transition-transform duration-200" id="categoria-icon"></i>
                         </div>
                     </div>
 
                     <!-- Dropdown List -->
                     <div id="categoria-dropdown" 
-                        class="absolute z-10 w-full mt-1 bg-white border border-gray-200 rounded-xl shadow-lg max-h-60 overflow-y-auto hidden">
+                        class="absolute z-10 w-full mt-1 bg-white border border-gray-200 rounded-xl shadow-lg max-h-60 overflow-y-auto hidden dark:bg-slate-800 dark:border-slate-700">
                         <ul id="categoria-list" class="py-1">
                             @foreach ($categorias as $cat)
-                                <li class="px-4 py-3 hover:bg-blue-50 cursor-pointer text-gray-700 transition-colors border-b border-gray-100 last:border-0"
+                                <li class="px-4 py-3 hover:bg-blue-50 cursor-pointer text-gray-700 transition-colors border-b border-gray-100 last:border-0 dark:text-slate-300 dark:hover:bg-slate-700/50 dark:border-slate-700"
                                     data-value="{{ $cat->id_categoria }}" data-label="{{ mb_strtolower($cat->nombre_servicio) }}">
                                     {{ $cat->nombre_servicio }}
                                 </li>
                             @endforeach
-                            <li id="categoria-no-results" class="px-4 py-3 text-gray-500 text-sm hidden">
+                            <li id="categoria-no-results" class="px-4 py-3 text-gray-500 text-sm hidden dark:text-slate-400">
                                 No se encontraron coincidencias.
                             </li>
                         </ul>
@@ -356,13 +356,13 @@
 
                 <!-- Descripción -->
                 <div class="space-y-1">
-                    <label for="descripcion" class="block text-sm font-bold text-gray-800">Detalles del trabajo</label>
+                    <label for="descripcion" class="block text-sm font-bold text-gray-800 dark:text-slate-300">Detalles del trabajo</label>
                     <textarea name="descripcion" id="descripcion" rows="4" maxlength="450"
                         placeholder="Describe los detalles: qué falló, horario preferido, herramientas necesarias, etc."
-                        class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all placeholder-gray-400 resize-none"
+                        class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all placeholder-gray-400 resize-none dark:bg-slate-900/50 dark:border-slate-700 dark:text-white dark:placeholder-slate-500"
                         required>{{ old('descripcion', $solicitud->descripcion_detallada ?? '') }}</textarea>
                     <div class="flex justify-end mt-1">
-                        <span id="char-count" class="text-[10px] font-bold text-gray-400">0 / 450</span>
+                        <span id="char-count" class="text-[10px] font-bold text-gray-400 dark:text-slate-500">0 / 450</span>
                     </div>
                 </div>
 
@@ -370,7 +370,7 @@
                 <input type="hidden" name="latitud" id="latitud" value="{{ old('latitud', $solicitud->coordenada_latitud ?? '') }}">
                 <input type="hidden" name="longitud" id="longitud" value="{{ old('longitud', $solicitud->coordenada_longitud ?? '') }}">
                 
-                <div class="bg-blue-50 text-blue-800 p-3 rounded-xl text-sm flex items-center justify-between gap-2 border border-blue-200" id="geo-status">
+                <div class="bg-blue-50 text-blue-800 p-3 rounded-xl text-sm flex items-center justify-between gap-2 border border-blue-200 dark:bg-slate-900/50 dark:text-blue-300 dark:border-blue-900/50" id="geo-status">
                     <div class="flex items-center gap-2">
                         <i data-lucide="map-pin" class="w-5 h-5 shrink-0 text-blue-600"></i>
                         <span id="geo-text">Obteniendo tu ubicación para mostrarte chambeadores cercanos...</span>

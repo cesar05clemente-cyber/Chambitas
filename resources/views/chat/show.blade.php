@@ -1,16 +1,16 @@
 @extends(request()->is('chambeador*') ? 'layouts.chambeador' : 'layouts.cliente')
 
 @section('content')
-    <div class="flex flex-col h-[75vh] bg-gray-100 rounded-2xl overflow-hidden shadow-lg border border-gray-200 relative">
+    <div class="flex flex-col h-[75vh] bg-gray-100 rounded-2xl overflow-hidden shadow-lg border border-gray-200 relative dark:bg-slate-900 dark:border-slate-700">
         {{-- Botón flotante para bajar al final (Simplificado y reposicionado) --}}
         <button id="scroll-bottom-btn" 
-            class="hidden absolute bottom-20 right-6 z-50 bg-white/90 border border-gray-200 text-blue-600 rounded-full p-2 shadow-lg hover:bg-white transition-all transform active:scale-90">
+            class="hidden absolute bottom-20 right-6 z-50 bg-white/90 border border-gray-200 text-blue-600 rounded-full p-2 shadow-lg hover:bg-white transition-all transform active:scale-90 dark:bg-slate-800 dark:border-slate-700 dark:text-blue-400 dark:hover:bg-slate-700">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
             </svg>
         </button>
 
-        <div class="bg-white shadow px-4 py-3 flex items-center justify-between z-10">
+        <div class="bg-white shadow px-4 py-3 flex items-center justify-between z-10 dark:bg-slate-800">
             <div class="flex items-center">
                 @php
                     $userId = Auth::id();
@@ -102,7 +102,7 @@
                         @endif
                     </div>
                     <div>
-                        <h2 class="text-base font-bold text-gray-800 leading-tight">
+                        <h2 class="text-base font-bold text-gray-800 leading-tight dark:text-gray-100">
                             {{ $otroUsuario->nombre_completo ?? 'Usuario' }}
                         </h2>
                         <div class="flex items-center gap-2">
@@ -110,8 +110,8 @@
                                 <span class="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse"></span>
                                 En línea
                              </span>
-                             <span class="text-gray-300">|</span>
-                             <span class="text-[10px] text-gray-500 font-medium">{{ $otroUsuario->email ?? '' }}</span>
+                             <span class="text-gray-300 dark:text-slate-600">|</span>
+                             <span class="text-[10px] text-gray-500 font-medium dark:text-slate-400">{{ $otroUsuario->email ?? '' }}</span>
                         </div>
                     </div>
                 </a>
@@ -119,9 +119,9 @@
             <div class="flex flex-col items-end">
                 @if(!$esChambeador && $otroUsuario?->oficio)
                     <span
-                        class="text-[10px] text-blue-600 font-extrabold uppercase tracking-tighter">{{ $otroUsuario->oficio }}</span>
+                        class="text-[10px] text-blue-600 font-extrabold uppercase tracking-tighter dark:text-blue-400">{{ $otroUsuario->oficio }}</span>
                 @endif
-                <span class="text-[10px] text-gray-400 font-bold uppercase">{{ $jobTitle }}</span>
+                <span class="text-[10px] text-gray-400 font-bold uppercase dark:text-slate-500">{{ $jobTitle }}</span>
             </div>
         </div>
 
@@ -247,19 +247,19 @@
             </div>
         @endif
 
-        <div id="messages-container" class="flex-1 overflow-y-auto p-4 space-y-4 bg-gray-50">
+        <div id="messages-container" class="flex-1 overflow-y-auto p-4 space-y-4 bg-gray-50 dark:bg-slate-900/50">
             <div class="flex justify-center h-full items-center">
-                <span class="text-gray-400 text-sm">Cargando historial...</span>
+                <span class="text-gray-400 text-sm dark:text-slate-500">Cargando historial...</span>
             </div>
         </div>
 
-        <div class="bg-white p-3 border-t border-gray-200 z-20">
+        <div class="bg-white p-3 border-t border-gray-200 z-20 dark:bg-slate-800 dark:border-slate-700">
             <form id="chat-form" class="flex flex-col gap-1">
-                <div class="flex gap-2">
+                <div class="flex gap-2 relative">
                     @csrf
                     {{-- Botón hamburguesa --}}
                     <button type="button" onclick="openHamburgerMenu()" id="hamburger-btn"
-                        class="bg-gray-100 hover:bg-gray-200 text-gray-600 rounded-full p-2 w-10 h-10 flex items-center justify-center transition flex-shrink-0">
+                        class="bg-gray-100 hover:bg-gray-200 text-gray-600 rounded-full p-2 w-10 h-10 flex items-center justify-center transition flex-shrink-0 dark:bg-slate-700 dark:hover:bg-slate-600 dark:text-slate-300">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
                             stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -267,17 +267,17 @@
                         </svg>
                     </button>
                     <input type="text" id="message-input" maxlength="250"
-                        class="flex-1 border border-gray-300 rounded-full px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        class="flex-1 border border-gray-300 rounded-full px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-slate-900 dark:border-slate-600 dark:text-white dark:placeholder-slate-400"
                         placeholder="Escribe un mensaje..." autocomplete="off">
                     <button type="submit" id="submit-btn"
-                        class="bg-blue-600 hover:bg-blue-700 text-white rounded-full p-2 w-10 h-10 flex items-center justify-center transition disabled:opacity-50">
+                        class="bg-blue-600 hover:bg-blue-700 text-white rounded-full p-2 w-10 h-10 flex items-center justify-center transition disabled:opacity-50 dark:bg-blue-600 dark:hover:bg-blue-500">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                             <path
                                 d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z" />
                         </svg>
                     </button>
                 </div>
-                <div id="char-counter" class="text-[10px] text-gray-400 px-4 text-right">0 / 250</div>
+                <div id="char-counter" class="text-[10px] text-gray-400 px-4 text-right dark:text-slate-500">0 / 250</div>
             </form>
         </div>
 
@@ -288,13 +288,13 @@
 
         {{-- Panel principal del menú --}}
         <div id="hamburger-panel"
-            class="absolute bottom-0 left-0 right-0 bg-white rounded-t-3xl shadow-2xl z-40 transform translate-y-full transition-transform duration-300 max-h-full md:max-h-[85%] overflow-y-auto pb-6 md:pb-4">
+            class="absolute bottom-0 left-0 right-0 bg-white rounded-t-3xl shadow-2xl z-40 transform translate-y-full transition-transform duration-300 max-h-full md:max-h-[85%] overflow-y-auto pb-6 md:pb-4 dark:bg-slate-800">
 
             {{-- Handle + botón cerrar --}}
             <div class="flex items-center justify-between px-6 md:px-5 pt-4 md:pt-3 pb-2">
-                <h3 class="text-lg md:text-base font-black text-gray-800">Opciones del chat</h3>
+                <h3 class="text-lg md:text-base font-black text-gray-800 dark:text-gray-100">Opciones del chat</h3>
                 <button onclick="closeHamburgerMenu()"
-                    class="p-3 md:p-2 hover:bg-gray-100 rounded-2xl md:rounded-xl transition text-gray-500">
+                    class="p-3 md:p-2 hover:bg-gray-100 rounded-2xl md:rounded-xl transition text-gray-500 dark:hover:bg-slate-700 dark:text-slate-400">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24"
                         stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
@@ -309,9 +309,9 @@
                         {{-- Opción: Denunciar (Solo esta opción aparece en estados finales o iniciales) --}}
                         <li>
                             <button onclick="openReportChatModal({{ $otroUsuario->id_usuario ?? 0 }}, '{{ addslashes($otroUsuario->nombre_completo ?? 'Usuario') }}')" 
-                                class="w-full flex items-center justify-between px-4 py-4 hover:bg-red-50 rounded-xl transition text-left group">
+                                class="w-full flex items-center justify-between px-4 py-4 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-xl transition text-left group">
                                 <div class="flex items-center gap-3">
-                                    <div class="w-9 h-9 bg-red-100 rounded-xl flex items-center justify-center">
+                                    <div class="w-9 h-9 bg-red-100 rounded-xl flex items-center justify-center dark:bg-red-900/40">
                                         <i data-lucide="flag" class="w-5 h-5 text-red-600"></i>
                                     </div>
                                     <div>
@@ -327,9 +327,9 @@
                         @if($propuestaChambeador)
                             <li>
                                 <button onclick="openSubPanel('panel-mi-propuesta')"
-                                    class="w-full flex items-center justify-between px-4 py-4 hover:bg-gray-50 rounded-xl transition text-left">
+                                    class="w-full flex items-center justify-between px-4 py-4 hover:bg-gray-50 dark:hover:bg-slate-700/50 rounded-xl transition text-left">
                                     <div class="flex items-center gap-3">
-                                        <div class="w-9 h-9 bg-blue-100 rounded-xl flex items-center justify-center">
+                                        <div class="w-9 h-9 bg-blue-100 rounded-xl flex items-center justify-center dark:bg-blue-900/40">
                                             <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-blue-600" fill="none"
                                                 viewBox="0 0 24 24" stroke="currentColor">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -352,9 +352,9 @@
                         @if($solicitudActual)
                             <li>
                                 <button onclick="openSubPanel('panel-detalles-solicitud')"
-                                    class="w-full flex items-center justify-between px-4 py-4 hover:bg-gray-50 rounded-xl transition text-left">
+                                    class="w-full flex items-center justify-between px-4 py-4 hover:bg-gray-50 dark:hover:bg-slate-700/50 rounded-xl transition text-left">
                                     <div class="flex items-center gap-3">
-                                        <div class="w-9 h-9 bg-purple-100 rounded-xl flex items-center justify-center">
+                                        <div class="w-9 h-9 bg-purple-100 rounded-xl flex items-center justify-center dark:bg-purple-900/40">
                                             <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-purple-600" fill="none"
                                                 viewBox="0 0 24 24" stroke="currentColor">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -383,10 +383,10 @@
                         {{-- Opción: Denunciar (Solo esta opción aparece en estados finales o iniciales) --}}
                         <li>
                             <button onclick="openReportChatModal({{ $otroUsuario->id_usuario ?? 0 }}, '{{ addslashes($otroUsuario->nombre_completo ?? 'Usuario') }}')" 
-                                class="w-full flex items-center justify-between px-4 py-4 hover:bg-red-50 rounded-xl transition text-left group">
+                                class="w-full flex items-center justify-between px-4 py-4 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-xl transition text-left group">
                                 <div class="flex items-center gap-3">
-                                    <div class="w-9 h-9 bg-red-100 rounded-xl flex items-center justify-center">
-                                        <i data-lucide="flag" class="w-5 h-5 text-red-600"></i>
+                                    <div class="w-9 h-9 bg-red-100 rounded-xl flex items-center justify-center dark:bg-red-900/40">
+                                        <i data-lucide="flag" class="w-5 h-5 text-red-600 dark:text-red-400"></i>
                                     </div>
                                     <div>
                                         <p class="text-sm font-bold text-red-600">Reportar Usuario</p>
@@ -401,7 +401,7 @@
                         @if($otroUsuario)
                             <li>
                                 <a href="{{ route('cliente.crear-propuesta', $otroUsuario->id_usuario) }}"
-                                    class="w-full flex items-center justify-between px-4 py-4 hover:bg-blue-50 rounded-xl transition text-left group">
+                                    class="w-full flex items-center justify-between px-4 py-4 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-xl transition text-left group">
                                     <div class="flex items-center gap-3">
                                         <div
                                             class="w-9 h-9 bg-blue-100 rounded-xl flex items-center justify-center group-hover:bg-blue-200 transition">
@@ -428,18 +428,18 @@
                         @if($solicitudActual)
                             <li>
                                 <button onclick="openSubPanel('panel-descripcion')"
-                                    class="w-full flex items-center justify-between px-4 py-4 hover:bg-gray-50 rounded-xl transition text-left">
+                                    class="w-full flex items-center justify-between px-4 py-4 hover:bg-gray-50 dark:hover:bg-slate-700/50 rounded-xl transition text-left">
                                     <div class="flex items-center gap-3">
-                                        <div class="w-9 h-9 bg-green-100 rounded-xl flex items-center justify-center">
-                                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-green-600" fill="none"
+                                        <div class="w-9 h-9 bg-green-100 rounded-xl flex items-center justify-center dark:bg-green-900/40">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-green-600 dark:text-green-400" fill="none"
                                                 viewBox="0 0 24 24" stroke="currentColor">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                                     d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
                                             </svg>
                                         </div>
                                         <div>
-                                            <p class="text-sm font-bold text-gray-800">Descripción de la chamba</p>
-                                            <p class="text-xs text-gray-500">Ver detalles de lo que pediste</p>
+                                            <p class="text-sm font-bold text-gray-800 dark:text-gray-100">Descripción de la chamba</p>
+                                            <p class="text-xs text-gray-500 dark:text-slate-400">Ver detalles de lo que pediste</p>
                                         </div>
                                     </div>
                                     <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-gray-400" fill="none"
@@ -453,18 +453,18 @@
                         @if($propuestaChambeador)
                             <li>
                                 <button onclick="openSubPanel('panel-cotizacion')"
-                                    class="w-full flex items-center justify-between px-4 py-4 hover:bg-gray-50 rounded-xl transition text-left">
+                                    class="w-full flex items-center justify-between px-4 py-4 hover:bg-gray-50 dark:hover:bg-slate-700/50 rounded-xl transition text-left">
                                     <div class="flex items-center gap-3">
-                                        <div class="w-9 h-9 bg-yellow-100 rounded-xl flex items-center justify-center">
-                                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-yellow-600" fill="none"
+                                        <div class="w-9 h-9 bg-yellow-100 rounded-xl flex items-center justify-center dark:bg-yellow-900/40">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-yellow-600 dark:text-yellow-400" fill="none"
                                                 viewBox="0 0 24 24" stroke="currentColor">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                                     d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                                             </svg>
                                         </div>
                                         <div>
-                                            <p class="text-sm font-bold text-gray-800">Ver cotización</p>
-                                            <p class="text-xs text-gray-500">Propuesta enviada por el chambeador</p>
+                                            <p class="text-sm font-bold text-gray-800 dark:text-gray-100">Ver cotización</p>
+                                            <p class="text-xs text-gray-500 dark:text-slate-400">Propuesta enviada por el chambeador</p>
                                         </div>
                                     </div>
                                     <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-gray-400" fill="none"
@@ -478,19 +478,19 @@
                         @if($otroUsuario)
                             <li>
                                 <a href="{{ route('cliente.crear-propuesta', $otroUsuario->id_usuario) }}"
-                                    class="w-full flex items-center justify-between px-4 py-4 hover:bg-blue-50 rounded-xl transition text-left group">
+                                    class="w-full flex items-center justify-between px-4 py-4 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-xl transition text-left group">
                                     <div class="flex items-center gap-3">
                                         <div
-                                            class="w-9 h-9 bg-blue-100 rounded-xl flex items-center justify-center group-hover:bg-blue-200 transition">
-                                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-blue-600" fill="none"
+                                            class="w-9 h-9 bg-blue-100 rounded-xl flex items-center justify-center group-hover:bg-blue-200 transition dark:bg-blue-900/40 dark:group-hover:bg-blue-900/60">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-blue-600 dark:text-blue-400" fill="none"
                                                 viewBox="0 0 24 24" stroke="currentColor">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                                     d="M13 10V3L4 14h7v7l9-11h-7z" />
                                             </svg>
                                         </div>
                                         <div>
-                                            <p class="text-sm font-bold text-blue-600 uppercase tracking-tight">Hacer una oferta</p>
-                                            <p class="text-xs text-blue-400">Enviar propuesta directa de trabajo</p>
+                                            <p class="text-sm font-bold text-blue-600 uppercase tracking-tight dark:text-blue-400">Hacer una oferta</p>
+                                            <p class="text-xs text-blue-400 dark:text-blue-300">Enviar propuesta directa de trabajo</p>
                                         </div>
                                     </div>
                                     <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-blue-300" fill="none"
@@ -510,28 +510,28 @@
         {{-- Sub-panel: Descripción de la chamba (Cliente) --}}
         @if(!$esChambeador && $solicitudActual)
             <div id="panel-descripcion"
-                class="absolute bottom-0 left-0 right-0 bg-white rounded-t-3xl shadow-2xl z-50 transform translate-y-full transition-transform duration-300 max-h-full md:max-h-[85%] overflow-y-auto pb-6">
+                class="absolute bottom-0 left-0 right-0 bg-white rounded-t-3xl shadow-2xl z-50 transform translate-y-full transition-transform duration-300 max-h-full md:max-h-[85%] overflow-y-auto pb-6 dark:bg-slate-800">
                 <div class="flex justify-center pt-3 pb-1">
-                    <div class="w-10 h-1 bg-gray-300 rounded-full"></div>
+                    <div class="w-10 h-1 bg-gray-300 rounded-full dark:bg-slate-600"></div>
                 </div>
-                <div class="px-5 py-3 flex items-center gap-3 border-b border-gray-100">
-                    <button onclick="closeSubPanel('panel-descripcion')" class="p-2 hover:bg-gray-100 rounded-xl transition">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-gray-600" fill="none" viewBox="0 0 24 24"
+                <div class="px-5 py-3 flex items-center gap-3 border-b border-gray-100 dark:border-slate-700">
+                    <button onclick="closeSubPanel('panel-descripcion')" class="p-2 hover:bg-gray-100 rounded-xl transition dark:hover:bg-slate-700/50">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-gray-600 dark:text-slate-400" fill="none" viewBox="0 0 24 24"
                             stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
                         </svg>
                     </button>
-                    <h3 class="text-base font-black text-gray-800">Descripción de la chamba</h3>
+                    <h3 class="text-base font-black text-gray-800 dark:text-white">Descripción de la chamba</h3>
                 </div>
                 <div class="p-5 space-y-4">
                     <div>
-                        <p class="text-xs font-extrabold text-blue-500 uppercase tracking-widest mb-1">Título</p>
-                        <p class="text-sm font-bold text-gray-800">{{ $solicitudActual->titulo_problema }}</p>
+                        <p class="text-xs font-extrabold text-blue-500 uppercase tracking-widest mb-1 dark:text-blue-400">Título</p>
+                        <p class="text-sm font-bold text-gray-800 dark:text-gray-100">{{ $solicitudActual->titulo_problema }}</p>
                     </div>
                     @if($solicitudActual->descripcion_detallada)
                         <div>
-                            <p class="text-xs font-extrabold text-blue-500 uppercase tracking-widest mb-1">Descripción</p>
-                            <p class="text-sm text-gray-700 leading-relaxed whitespace-pre-wrap">
+                            <p class="text-xs font-extrabold text-blue-500 uppercase tracking-widest mb-1 dark:text-blue-400">Descripción</p>
+                            <p class="text-sm text-gray-700 leading-relaxed whitespace-pre-wrap dark:text-slate-300">
                                 {{ $solicitudActual->descripcion_detallada }}</p>
                         </div>
                     @endif
@@ -542,24 +542,24 @@
         {{-- Sub-panel: Ver cotización (Cliente) --}}
         @if(!$esChambeador && $propuestaChambeador)
             <div id="panel-cotizacion"
-                class="absolute bottom-0 left-0 right-0 bg-white rounded-t-3xl shadow-2xl z-50 transform translate-y-full transition-transform duration-300 max-h-full md:max-h-[85%] overflow-y-auto pb-6">
+                class="absolute bottom-0 left-0 right-0 bg-white rounded-t-3xl shadow-2xl z-50 transform translate-y-full transition-transform duration-300 max-h-full md:max-h-[85%] overflow-y-auto pb-6 dark:bg-slate-800">
                 <div class="flex justify-center pt-3 pb-1">
-                    <div class="w-10 h-1 bg-gray-300 rounded-full"></div>
+                    <div class="w-10 h-1 bg-gray-300 rounded-full dark:bg-slate-600"></div>
                 </div>
-                <div class="px-5 py-3 flex items-center gap-3 border-b border-gray-100">
-                    <button onclick="closeSubPanel('panel-cotizacion')" class="p-2 hover:bg-gray-100 rounded-xl transition">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-gray-600" fill="none" viewBox="0 0 24 24"
+                <div class="px-5 py-3 flex items-center gap-3 border-b border-gray-100 dark:border-slate-700">
+                    <button onclick="closeSubPanel('panel-cotizacion')" class="p-2 hover:bg-gray-100 rounded-xl transition dark:hover:bg-slate-700/50">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-gray-600 dark:text-slate-400" fill="none" viewBox="0 0 24 24"
                             stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
                         </svg>
                     </button>
-                    <h3 class="text-base font-black text-gray-800">Cotización del chambeador</h3>
+                    <h3 class="text-base font-black text-gray-800 dark:text-white">Cotización del chambeador</h3>
                 </div>
                 <div class="p-5 space-y-4">
                     <div class="flex items-center gap-4">
-                        <div class="flex-1 bg-green-50 border border-green-200 rounded-2xl p-4 text-center">
-                            <p class="text-xs text-green-600 font-extrabold uppercase tracking-widest mb-1">Monto ofrecido</p>
-                            <p class="text-3xl font-black text-green-700">
+                        <div class="flex-1 bg-green-50 border border-green-200 rounded-2xl p-4 text-center dark:bg-green-900/20 dark:border-green-800">
+                            <p class="text-xs text-green-600 font-extrabold uppercase tracking-widest mb-1 dark:text-green-400">Monto ofrecido</p>
+                            <p class="text-3xl font-black text-green-700 dark:text-green-300">
                                 ${{ number_format($propuestaChambeador->monto_presupuestado, 2) }}</p>
                         </div>
                     </div>
@@ -580,16 +580,16 @@
                         }
                     @endphp
                     @if($tiempoPropuesta)
-                        <div class="bg-blue-50 border border-blue-200 rounded-2xl px-4 py-3">
-                            <p class="text-xs text-blue-600 font-extrabold uppercase tracking-widest mb-1">Llegada / Programación
+                        <div class="bg-blue-50 border border-blue-200 rounded-2xl px-4 py-3 dark:bg-blue-900/20 dark:border-blue-800">
+                            <p class="text-xs text-blue-600 font-extrabold uppercase tracking-widest mb-1 dark:text-blue-400">Llegada / Programación
                             </p>
-                            <p class="text-sm font-bold text-blue-800">⏱ {{ $tiempoPropuesta }}</p>
+                            <p class="text-sm font-bold text-blue-800 dark:text-blue-300">⏱ {{ $tiempoPropuesta }}</p>
                         </div>
                     @endif
                     @if($descripcionPropuesta)
                         <div>
-                            <p class="text-xs font-extrabold text-gray-500 uppercase tracking-widest mb-1">Detalles</p>
-                            <p class="text-sm text-gray-700 leading-relaxed whitespace-pre-wrap">
+                            <p class="text-xs font-extrabold text-gray-500 uppercase tracking-widest mb-1 dark:text-gray-400">Detalles</p>
+                            <p class="text-sm text-gray-700 leading-relaxed whitespace-pre-wrap dark:text-gray-300">
                                 {!! nl2br(e($descripcionPropuesta)) !!}</p>
                         </div>
                     @endif
@@ -609,23 +609,23 @@
         {{-- Sub-panel: Mi propuesta enviada (Chambeador) --}}
         @if($esChambeador && $propuestaChambeador)
             <div id="panel-mi-propuesta"
-                class="absolute bottom-0 left-0 right-0 bg-white rounded-t-3xl shadow-2xl z-50 transform translate-y-full transition-transform duration-300 max-h-full md:max-h-[85%] overflow-y-auto pb-6">
+                class="absolute bottom-0 left-0 right-0 bg-white rounded-t-3xl shadow-2xl z-50 transform translate-y-full transition-transform duration-300 max-h-full md:max-h-[85%] overflow-y-auto pb-6 dark:bg-slate-800">
                 <div class="flex justify-center pt-3 pb-1">
-                    <div class="w-10 h-1 bg-gray-300 rounded-full"></div>
+                    <div class="w-10 h-1 bg-gray-300 rounded-full dark:bg-slate-600"></div>
                 </div>
-                <div class="px-5 py-3 flex items-center gap-3 border-b border-gray-100">
-                    <button onclick="closeSubPanel('panel-mi-propuesta')" class="p-2 hover:bg-gray-100 rounded-xl transition">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-gray-600" fill="none" viewBox="0 0 24 24"
+                <div class="px-5 py-3 flex items-center gap-3 border-b border-gray-100 dark:border-slate-700">
+                    <button onclick="closeSubPanel('panel-mi-propuesta')" class="p-2 hover:bg-gray-100 rounded-xl transition dark:hover:bg-slate-700/50">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-gray-600 dark:text-slate-400" fill="none" viewBox="0 0 24 24"
                             stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
                         </svg>
                     </button>
-                    <h3 class="text-base font-black text-gray-800">Tu propuesta enviada</h3>
+                    <h3 class="text-base font-black text-gray-800 dark:text-white">Tu propuesta enviada</h3>
                 </div>
                 <div class="p-5 space-y-4">
-                    <div class="bg-blue-50 border border-blue-200 rounded-2xl p-4 text-center">
-                        <p class="text-xs text-blue-600 font-extrabold uppercase tracking-widest mb-1">Tu oferta</p>
-                        <p class="text-3xl font-black text-blue-700">
+                    <div class="bg-blue-50 border border-blue-200 rounded-2xl p-4 text-center dark:bg-blue-900/20 dark:border-blue-800">
+                        <p class="text-xs text-blue-600 font-extrabold uppercase tracking-widest mb-1 dark:text-blue-400">Tu oferta</p>
+                        <p class="text-3xl font-black text-blue-700 dark:text-blue-300">
                             ${{ number_format($propuestaChambeador->monto_presupuestado, 2) }}</p>
                     </div>
                     @php
@@ -644,16 +644,16 @@
                         }
                     @endphp
                     @if($tiempoCh)
-                        <div class="bg-purple-50 border border-purple-200 rounded-2xl px-4 py-3">
-                            <p class="text-xs text-purple-600 font-extrabold uppercase tracking-widest mb-1">Llegada / Programación
+                        <div class="bg-purple-50 border border-purple-200 rounded-2xl px-4 py-3 dark:bg-purple-900/20 dark:border-purple-800">
+                            <p class="text-xs text-purple-600 font-extrabold uppercase tracking-widest mb-1 dark:text-purple-400">Llegada / Programación
                             </p>
-                            <p class="text-sm font-bold text-purple-800">⏱ {{ $tiempoCh }}</p>
+                            <p class="text-sm font-bold text-purple-800 dark:text-purple-300">⏱ {{ $tiempoCh }}</p>
                         </div>
                     @endif
                     @if($descCh)
                         <div>
-                            <p class="text-xs font-extrabold text-gray-500 uppercase tracking-widest mb-1">Tu mensaje</p>
-                            <p class="text-sm text-gray-700 leading-relaxed whitespace-pre-wrap">{!! nl2br(e($descCh)) !!}</p>
+                            <p class="text-xs font-extrabold text-gray-500 uppercase tracking-widest mb-1 dark:text-slate-400">Tu mensaje</p>
+                            <p class="text-sm text-gray-700 leading-relaxed whitespace-pre-wrap dark:text-gray-300">{!! nl2br(e($descCh)) !!}</p>
                         </div>
                     @endif
                     <p class="text-xs text-gray-400 text-center">Propuesta #{{ $propuestaChambeador->id_propuesta }} &middot;
@@ -671,30 +671,30 @@
         {{-- Sub-panel: Mostrar Detalles de la solicitud (Chambeador) --}}
         @if($esChambeador && $solicitudActual)
             <div id="panel-detalles-solicitud"
-                class="absolute bottom-0 left-0 right-0 bg-white rounded-t-3xl shadow-2xl z-50 transform translate-y-full transition-transform duration-300 max-h-full md:max-h-[85%] overflow-y-auto pb-6">
+                class="absolute bottom-0 left-0 right-0 bg-white rounded-t-3xl shadow-2xl z-50 transform translate-y-full transition-transform duration-300 max-h-full md:max-h-[85%] overflow-y-auto pb-6 dark:bg-slate-800">
                 <div class="flex justify-center pt-3 pb-1">
-                    <div class="w-10 h-1 bg-gray-300 rounded-full"></div>
+                    <div class="w-10 h-1 bg-gray-300 rounded-full dark:bg-slate-600"></div>
                 </div>
-                <div class="px-5 py-3 flex items-center gap-3 border-b border-gray-100">
+                <div class="px-5 py-3 flex items-center gap-3 border-b border-gray-100 dark:border-slate-700">
                     <button onclick="closeSubPanel('panel-detalles-solicitud')"
-                        class="p-2 hover:bg-gray-100 rounded-xl transition">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-gray-600" fill="none" viewBox="0 0 24 24"
+                        class="p-2 hover:bg-gray-100 rounded-xl transition dark:hover:bg-slate-700/50">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-gray-600 dark:text-slate-400" fill="none" viewBox="0 0 24 24"
                             stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
                         </svg>
                     </button>
-                    <h3 class="text-base font-black text-gray-800">Detalles del trabajo</h3>
+                    <h3 class="text-base font-black text-gray-800 dark:text-white">Detalles del trabajo</h3>
                 </div>
                 <div class="p-5 space-y-4">
                     <div>
-                        <p class="text-xs font-extrabold text-blue-500 uppercase tracking-widest mb-1">Título</p>
-                        <p class="text-sm font-bold text-gray-800">{{ $solicitudActual->titulo_problema }}</p>
+                        <p class="text-xs font-extrabold text-blue-500 uppercase tracking-widest mb-1 dark:text-blue-400">Título</p>
+                        <p class="text-sm font-bold text-gray-800 dark:text-gray-100">{{ $solicitudActual->titulo_problema }}</p>
                     </div>
                     @if($solicitudActual->descripcion_detallada)
                         <div>
-                            <p class="text-xs font-extrabold text-blue-500 uppercase tracking-widest mb-1">Descripción del cliente
+                            <p class="text-xs font-extrabold text-blue-500 uppercase tracking-widest mb-1 dark:text-blue-400">Descripción del cliente
                             </p>
-                            <p class="text-sm text-gray-700 leading-relaxed whitespace-pre-wrap">
+                            <p class="text-sm text-gray-700 leading-relaxed whitespace-pre-wrap dark:text-slate-300">
                                 {{ $solicitudActual->descripcion_detallada }}</p>
                         </div>
                     @endif
@@ -805,7 +805,7 @@
                 }
 
                 const bubble = document.createElement('div');
-                bubble.className = `max-w-[80%] rounded-2xl px-4 py-2 shadow-sm relative text-sm ${isMyMessage ? 'bg-blue-600 text-white rounded-br-none' : 'bg-white text-gray-800 border border-gray-200 rounded-bl-none'}`;
+                bubble.className = `max-w-[80%] rounded-2xl px-4 py-2 shadow-sm relative text-sm ${isMyMessage ? 'bg-blue-600 text-white rounded-br-none dark:bg-blue-700' : 'bg-white text-gray-800 border border-gray-200 rounded-bl-none dark:bg-slate-800 dark:text-gray-100 dark:border-slate-700'}`;
 
                 const text = document.createElement('p');
                 text.className = 'whitespace-pre-wrap break-words';
@@ -987,22 +987,22 @@
     @endpush
     {{-- ===== MODAL DENUNCIAR (desde el chat) ===== --}}
     <div id="reportChatModal" class="hidden fixed inset-0 bg-gray-900 bg-opacity-60 z-[200] flex items-center justify-center p-4 backdrop-blur-sm">
-        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md border-t-4 border-red-500 overflow-hidden">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md border-t-4 border-red-500 overflow-hidden dark:bg-slate-800 dark:border-red-600">
             <div class="px-6 pt-5 pb-4">
                 <div class="flex justify-between items-center mb-4">
-                    <h3 class="text-lg font-bold text-gray-900 flex items-center gap-2">
+                    <h3 class="text-lg font-bold text-gray-900 flex items-center gap-2 dark:text-white">
                         <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
-                        Denunciar a <span id="chatReportNombre" class="text-gray-500 ml-1 font-normal"></span>
+                        Denunciar a <span id="chatReportNombre" class="text-gray-500 ml-1 font-normal dark:text-gray-400"></span>
                     </h3>
-                    <button onclick="closeReportChatModal()" class="text-gray-400 hover:text-gray-600 transition">
+                    <button onclick="closeReportChatModal()" class="text-gray-400 hover:text-gray-600 transition dark:hover:text-gray-300">
                         <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                     </button>
                 </div>
-                <p class="text-sm text-gray-500 mb-4">Tu reporte es confidencial. Nuestro equipo lo revisará en las próximas 48 horas.</p>
+                <p class="text-sm text-gray-500 mb-4 dark:text-gray-400">Tu reporte es confidencial. Nuestro equipo lo revisará en las próximas 48 horas.</p>
                 <input type="hidden" id="chatReportUserId">
                 <div class="mb-4">
-                    <label class="block text-sm font-semibold text-gray-700 mb-1.5">Motivo *</label>
-                    <select id="chatReportCategoria" class="w-full border border-gray-300 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-red-400 focus:outline-none">
+                    <label class="block text-sm font-semibold text-gray-700 mb-1.5 dark:text-gray-300">Motivo *</label>
+                    <select id="chatReportCategoria" class="w-full border border-gray-300 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-red-400 focus:outline-none dark:bg-slate-900 dark:border-slate-700 dark:text-white">
                         <option value="">Selecciona un motivo...</option>
                         @if($esChambeador)
                         <option>Cliente no pagó</option>
@@ -1020,14 +1020,14 @@
                     </select>
                 </div>
                 <div class="mb-5">
-                    <label class="block text-sm font-semibold text-gray-700 mb-1.5">Descripción <span class="text-gray-400 font-normal">(opcional)</span></label>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1.5 dark:text-gray-300">Descripción <span class="text-gray-400 font-normal dark:text-slate-500">(opcional)</span></label>
                     <textarea id="chatReportDescripcion" rows="3" maxlength="500" placeholder="Cuéntanos qué pasó..."
-                        class="w-full border border-gray-300 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-red-400 focus:outline-none resize-none"></textarea>
+                        class="w-full border border-gray-300 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-red-400 focus:outline-none resize-none dark:bg-slate-900 dark:border-slate-700 dark:text-white dark:placeholder-slate-500"></textarea>
                 </div>
-                <div id="chatReportError" class="hidden bg-red-50 border border-red-200 text-red-700 text-sm px-4 py-2.5 rounded-lg mb-4"></div>
-                <div id="chatReportSuccess" class="hidden bg-green-50 border border-green-200 text-green-700 text-sm px-4 py-2.5 rounded-lg mb-4"></div>
+                <div id="chatReportError" class="hidden bg-red-50 border border-red-200 text-red-700 text-sm px-4 py-2.5 rounded-lg mb-4 dark:bg-red-900/20 dark:border-red-800 dark:text-red-400"></div>
+                <div id="chatReportSuccess" class="hidden bg-green-50 border border-green-200 text-green-700 text-sm px-4 py-2.5 rounded-lg mb-4 dark:bg-green-900/20 dark:border-green-800 dark:text-green-400"></div>
                 <div class="flex gap-3">
-                    <button onclick="closeReportChatModal()" class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold py-2.5 rounded-xl text-sm transition">Cancelar</button>
+                    <button onclick="closeReportChatModal()" class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold py-2.5 rounded-xl text-sm transition dark:bg-slate-700 dark:text-gray-200 dark:hover:bg-slate-600">Cancelar</button>
                     <button id="chatReportSubmitBtn" onclick="submitReportChat()" class="flex-1 bg-red-500 hover:bg-red-600 text-white font-semibold py-2.5 rounded-xl text-sm transition">Enviar Reporte</button>
                 </div>
             </div>

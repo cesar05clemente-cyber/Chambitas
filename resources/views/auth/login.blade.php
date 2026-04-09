@@ -51,7 +51,7 @@
 @endpush
 
 @section('content')
-    <div class="flex-1 flex items-center justify-center p-4 relative">
+    <div class="flex-1 flex items-center justify-center p-4 relative dark:bg-slate-950 transition-colors duration-300">
 
         <!-- Background for Right Side -->
         <div
@@ -59,12 +59,12 @@
         </div>
 
         <!-- Main Container -->
-        <div class="w-full max-w-5xl min-h-[600px] overflow-hidden flex flex-col md:flex-row relative z-10">
+        <div class="w-full max-w-5xl min-h-[600px] overflow-hidden flex flex-col md:flex-row relative z-10 shadow-2xl dark:shadow-none">
 
             <!-- Left Side: Login Form -->
-            <div class="w-full md:w-1/2 bg-white p-8 md:p-16 flex flex-col justify-center items-center">
+            <div class="w-full md:w-1/2 bg-white p-8 md:p-16 flex flex-col justify-center items-center dark:bg-slate-900 dark:border-r dark:border-slate-800">
                 <h1
-                    class="text-3xl md:text-4xl font-extrabold {{ $role == 'cliente' ? 'text-blue-600' : 'text-chambitas-yellow' }} mb-12 tracking-tight">
+                    class="text-3xl md:text-4xl font-extrabold {{ $role == 'cliente' ? 'text-blue-600' : 'text-chambitas-yellow' }} mb-12 tracking-tight dark:text-white">
                     Iniciar Sesión
                 </h1>
 
@@ -102,7 +102,7 @@
                             </svg>
                         </div>
                         <input type="email" name="email" value="{{ old('email') }}" placeholder="ejemplo@gmail.com" required
-                            class="block w-full pl-12 pr-4 py-4 bg-gray-400/30 border-none rounded-xl text-gray-800 placeholder-gray-600 focus:ring-2 {{ $role == 'cliente' ? 'focus:ring-blue-600' : 'focus:ring-yellow-500' }} outline-none transition-all @error('email') ring-2 ring-red-500 @enderror">
+                            class="block w-full pl-12 pr-4 py-4 bg-gray-400/30 border-none rounded-xl text-gray-800 placeholder-gray-600 focus:ring-2 {{ $role == 'cliente' ? 'focus:ring-blue-600' : 'focus:ring-yellow-500' }} outline-none transition-all @error('email') ring-2 ring-red-500 @enderror dark:bg-slate-800 dark:text-white dark:placeholder-slate-400">
                     </div>
                     @error('email')
                         <p class="text-red-500 text-xs mt-1 w-full text-left pl-2">{{ $message }}</p>
@@ -119,8 +119,8 @@
                         </div>
                         <input type="password" name="password" id="password" placeholder="contraseña" required
                             oninput="this.value = this.value.replace(/\s/g, '')"
-                            class="block w-full pl-12 pr-12 py-4 bg-gray-400/30 border-none rounded-xl text-gray-800 placeholder-gray-600 focus:ring-2 {{ $role == 'cliente' ? 'focus:ring-blue-600' : 'focus:ring-yellow-500' }} outline-none transition-all @error('password') ring-2 ring-red-500 @enderror">
-                        <button type="button" tabindex="-1" onclick="togglePasswordVisibility()" class="absolute inset-y-0 right-0 pr-4 flex items-center text-gray-500 hover:text-gray-900 focus:outline-none !shadow-none !transform-none transition-colors" style="box-shadow: none !important; transform: none !important;">
+                            class="block w-full pl-12 pr-12 py-4 bg-gray-400/30 border-none rounded-xl text-gray-800 placeholder-gray-600 focus:ring-2 {{ $role == 'cliente' ? 'focus:ring-blue-600' : 'focus:ring-yellow-500' }} outline-none transition-all @error('password') ring-2 ring-red-500 @enderror dark:bg-slate-800 dark:text-white dark:placeholder-slate-400">
+                        <button type="button" tabindex="-1" onclick="togglePasswordVisibility()" class="absolute inset-y-0 right-0 pr-4 flex items-center text-gray-500 hover:text-gray-900 focus:outline-none !shadow-none !transform-none transition-colors dark:hover:text-white" style="box-shadow: none !important; transform: none !important;">
                             <svg id="eye-icon-show" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
@@ -153,7 +153,7 @@
 
                     <!-- Forgot Password -->
                     <a href="{{ route('password.request', ['role' => $role]) }}"
-                        class="text-sm font-bold text-gray-800 underline underline-offset-4 hover:text-black transition">
+                        class="text-sm font-bold text-gray-800 underline underline-offset-4 hover:text-black transition dark:text-slate-400 dark:hover:text-yellow-400">
                         Olvide mi contraseña
                     </a>
 
@@ -173,7 +173,7 @@
                         id="btn-google-login"
                         type="button"
                         data-url="{{ route('auth.google', ['role' => $role ?? 'cliente', 'action' => 'login']) }}"
-                        class="w-full bg-white border border-gray-300 hover:bg-gray-50 text-gray-900 font-bold py-3 rounded-xl shadow-sm transform active:scale-95 transition-all flex items-center justify-center gap-2">
+                        class="w-full bg-white border border-gray-300 hover:bg-gray-50 text-gray-900 font-bold py-3 rounded-xl shadow-sm transform active:scale-95 transition-all flex items-center justify-center gap-2 dark:bg-slate-800 dark:border-slate-700 dark:text-white dark:hover:bg-slate-700">
                         <svg class="w-5 h-5" viewBox="0 0 24 24">
                             <path
                                 d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
@@ -201,7 +201,7 @@
                 @if($role == 'chambeador')
                     <div class="mt-6 w-full max-w-sm flex justify-center">
                         <a href="{{ route('landing.chambeador') }}"
-                            class="text-sm font-bold text-gray-500 hover:text-gray-800 transition flex items-center gap-2">
+                            class="text-sm font-bold text-gray-500 hover:text-gray-800 transition flex items-center gap-2 dark:text-slate-400 dark:hover:text-white">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
                                 stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -215,7 +215,7 @@
                 @if($role == 'cliente')
                     <div class="mt-6 w-full max-w-sm flex justify-center">
                         <a href="{{ route('welcome') }}"
-                            class="text-sm font-bold text-gray-500 hover:text-gray-800 transition flex items-center gap-2">
+                            class="text-sm font-bold text-gray-500 hover:text-gray-800 transition flex items-center gap-2 dark:text-slate-400 dark:hover:text-white">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
                                 stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -230,7 +230,7 @@
 
             <!-- Right Side: Welcome Panel -->
             <div
-                class="w-full md:w-1/2 {{ $role == 'cliente' ? 'bg-blue-600' : 'bg-chambitas-yellow' }} curved-panel p-8 md:p-16 flex flex-col justify-center items-center text-center text-white relative">
+                class="w-full md:w-1/2 {{ $role == 'cliente' ? 'bg-blue-600 dark:bg-blue-900/60' : 'bg-chambitas-yellow dark:bg-yellow-900/20' }} curved-panel p-8 md:p-16 flex flex-col justify-center items-center text-center text-white relative">
                 <h2 class="text-3xl md:text-4xl font-black mb-8 tracking-wider">
                     {{ $role == 'cliente' ? '¡HOLA CLIENTE!' : '¡BIENVENIDO CHAMBEADOR!' }}
                 </h2>

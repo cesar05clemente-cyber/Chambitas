@@ -22,13 +22,13 @@
 @endpush
 
 @section('content')
-    <div class="flex-1 flex items-center justify-center p-4 md:p-8">
-        <div class="bg-blue-600 w-full max-w-lg rounded-3xl shadow-2xl p-8 md:p-12">
+    <div class="flex-1 flex items-center justify-center p-4 md:p-8 dark:bg-slate-950 transition-colors duration-300">
+        <div class="bg-blue-600 w-full max-w-lg rounded-3xl shadow-2xl p-8 md:p-12 dark:bg-slate-900 dark:border dark:border-blue-600/30">
 
             <!-- Header -->
             <div class="text-center mb-8">
-                <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-white mb-4">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-blue-600" fill="none" viewBox="0 0 24 24"
+                <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-white mb-4 dark:bg-slate-800">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-blue-600 dark:text-blue-400" fill="none" viewBox="0 0 24 24"
                         stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
@@ -37,7 +37,7 @@
                 <h1 class="text-3xl font-black text-white tracking-tight">
                     Nuevo Cliente
                 </h1>
-                <p class="text-blue-100 mt-2">Regístrate para encontrar profesionales</p>
+                <p class="text-blue-100 mt-2 dark:text-blue-400/80">Regístrate para encontrar profesionales</p>
             </div>
 
             <form method="POST" action="{{ route('register') }}" class="space-y-4">
@@ -47,10 +47,10 @@
 
                 <!-- Full Name -->
                 <div>
-                    <label class="block text-white font-semibold ml-1 mb-1 text-sm">Nombre completo</label>
+                    <label class="block text-white font-semibold ml-1 mb-1 text-sm dark:text-blue-400">Nombre completo</label>
                     <input type="text" name="nombre_completo" id="nombre_completo" value="{{ old('nombre_completo') }}"
                         required
-                        class="w-full px-4 py-3 bg-white rounded-xl border-none focus:ring-2 focus:ring-yellow-400 outline-none shadow-sm text-gray-900 @error('nombre_completo') ring-2 ring-red-500 @enderror"
+                        class="w-full px-4 py-3 bg-white rounded-xl border-none focus:ring-2 focus:ring-yellow-400 outline-none shadow-sm text-gray-900 @error('nombre_completo') ring-2 ring-red-500 @enderror dark:bg-slate-800 dark:text-white dark:placeholder-slate-500"
                         placeholder="Ej: Juan Pérez">
                     <p id="nombre-error" class="text-red-300 text-xs mt-1 ml-1 hidden"></p>
                     @error('nombre_completo')
@@ -60,9 +60,9 @@
 
                 <!-- Email -->
                 <div>
-                    <label class="block text-white font-semibold ml-1 mb-1 text-sm">Correo electrónico</label>
+                    <label class="block text-white font-semibold ml-1 mb-1 text-sm dark:text-blue-400">Correo electrónico</label>
                     <input type="email" name="email" value="{{ old('email') }}" required
-                        class="w-full px-4 py-3 bg-white rounded-xl border-none focus:ring-2 focus:ring-yellow-400 outline-none shadow-sm text-gray-900 @error('email') ring-2 ring-red-500 @enderror"
+                        class="w-full px-4 py-3 bg-white rounded-xl border-none focus:ring-2 focus:ring-yellow-400 outline-none shadow-sm text-gray-900 @error('email') ring-2 ring-red-500 @enderror dark:bg-slate-800 dark:text-white dark:placeholder-slate-500"
                         placeholder="ejemplo@correo.com">
                     @error('email')
                         <p class="text-red-300 text-xs mt-1 ml-1">{{ $message }}</p>
@@ -71,10 +71,10 @@
 
                 <!-- Phone -->
                 <div>
-                    <label class="block text-white font-semibold ml-1 mb-1 text-sm">Teléfono</label>
+                    <label class="block text-white font-semibold ml-1 mb-1 text-sm dark:text-blue-400">Teléfono</label>
                     <input type="tel" name="telefono" value="{{ old('telefono') }}" maxlength="10" minlength="10"
                         pattern="[0-9]{10}" oninput="this.value = this.value.replace(/[^0-9]/g, '')"
-                        class="w-full px-4 py-3 bg-white rounded-xl border-none focus:ring-2 focus:ring-yellow-400 outline-none shadow-sm text-gray-900 @error('telefono') ring-2 ring-red-500 @enderror"
+                        class="w-full px-4 py-3 bg-white rounded-xl border-none focus:ring-2 focus:ring-yellow-400 outline-none shadow-sm text-gray-900 @error('telefono') ring-2 ring-red-500 @enderror dark:bg-slate-800 dark:text-white dark:placeholder-slate-500"
                         placeholder="Solo números (10 dígitos)">
                     @error('telefono')
                         <p class="text-red-300 text-xs mt-1 ml-1">{{ $message }}</p>
@@ -82,14 +82,14 @@
                 </div>
 
                 <!-- Ubicación -->
-                <div class="bg-blue-700/40 p-5 rounded-2xl border border-blue-400/50 space-y-4">
-                    <label class="block text-white font-bold ml-1 mb-1 text-sm uppercase tracking-wider text-blue-100">Ubicación</label>
+                <div class="bg-blue-700/40 p-5 rounded-2xl border border-blue-400/50 space-y-4 dark:bg-slate-800/40 dark:border-slate-700">
+                    <label class="block text-white font-bold ml-1 mb-1 text-sm uppercase tracking-wider text-blue-100 dark:text-blue-400">Ubicación</label>
                     
                     <div class="space-y-1">
-                        <label class="block text-xs font-semibold text-blue-200 ml-1">Nombre del lugar (Automático)</label>
+                        <label class="block text-xs font-semibold text-blue-200 ml-1 dark:text-slate-400">Nombre del lugar (Automático)</label>
                         <input type="text" name="ubicacion_nombre" id="ubicacion_nombre"
                             value="{{ old('ubicacion_nombre') }}" placeholder="Presiona 'Obtener' para llenar"
-                            class="w-full px-4 py-3 bg-white/90 border-none rounded-xl focus:ring-黄-400 outline-none shadow-sm text-gray-900 cursor-not-allowed"
+                            class="w-full px-4 py-3 bg-white/90 border-none rounded-xl focus:ring-yellow-400 outline-none shadow-sm text-gray-900 cursor-not-allowed dark:bg-slate-700 dark:text-white"
                             readonly required>
                         @error('ubicacion_nombre') <p class="text-red-300 text-xs mt-1 ml-1 font-semibold">{{ $message }}</p> @enderror
                     </div>
@@ -99,8 +99,8 @@
                     <input type="hidden" name="coordenada_longitud" id="coordenada_longitud" value="{{ old('coordenada_longitud') }}">
 
                     {{-- Geo Status & Button --}}
-                    <div class="bg-blue-900/40 text-blue-100 p-3 rounded-xl text-sm flex items-center gap-2 border border-blue-400/30" id="geo-status">
-                        <i data-lucide="map-pin" class="w-5 h-5 shrink-0 text-blue-300"></i>
+                    <div class="bg-blue-900/40 text-blue-100 p-3 rounded-xl text-sm flex items-center gap-2 border border-blue-400/30 dark:border-slate-600" id="geo-status">
+                        <i data-lucide="map-pin" class="w-5 h-5 shrink-0 text-blue-300 dark:text-blue-400"></i>
                         <span id="geo-text" class="font-medium text-xs">Obtener mi ubicación actual automáticamente</span>
                         <button type="button" id="geo-btn"
                             class="ml-auto text-xs bg-yellow-400 text-blue-900 px-4 py-2 rounded-lg hover:bg-yellow-300 transition font-bold shrink-0 shadow-md">
@@ -110,12 +110,12 @@
 
                     {{-- Mapa preview + Botón Abrir en Maps --}}
                     <div id="map-container" class="hidden space-y-2">
-                        <div class="border-2 border-blue-400/30 rounded-2xl overflow-hidden w-full h-40 shadow-inner">
+                        <div class="border-2 border-blue-400/30 rounded-2xl overflow-hidden w-full h-40 shadow-inner dark:border-slate-700">
                             <iframe id="map-iframe" src="" width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
                         </div>
                         <a id="maps-btn" href="#" target="_blank"
-                            class="flex items-center justify-center gap-2 w-full py-2.5 bg-white/10 hover:bg-white/20 border border-blue-400/40 text-white text-xs font-bold rounded-xl transition">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-green-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            class="flex items-center justify-center gap-2 w-full py-2.5 bg-white/10 hover:bg-white/20 border border-blue-400/40 text-white text-xs font-bold rounded-xl transition dark:bg-slate-800/40 dark:border-slate-700 dark:text-slate-300">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-green-300 dark:text-green-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/>
                             </svg>
                             Abrir en Maps
@@ -126,11 +126,11 @@
                 <!-- Passwords -->
                 <div class="grid grid-cols-1 gap-4">
                     <div>
-                        <label class="block text-white font-semibold ml-1 mb-1 text-sm">Contraseña</label>
+                        <label class="block text-white font-semibold ml-1 mb-1 text-sm dark:text-blue-400">Contraseña</label>
                         <div class="relative">
                             <input type="password" name="password" id="password" required
                                 oninput="this.value = this.value.replace(/\s/g, '')"
-                                class="w-full px-4 py-3 bg-white rounded-xl border-none focus:ring-2 focus:ring-yellow-400 outline-none shadow-sm text-gray-900 pr-10 @error('password') ring-2 ring-red-500 @enderror">
+                                class="w-full px-4 py-3 bg-white rounded-xl border-none focus:ring-2 focus:ring-yellow-400 outline-none shadow-sm text-gray-900 pr-10 @error('password') ring-2 ring-red-500 @enderror dark:bg-slate-800 dark:text-white dark:placeholder-slate-500"">
                             <button type="button" onclick="togglePassword('password', 'eye-icon-pass')"
                                 class="absolute inset-y-0 right-0 px-3 flex items-center text-gray-500 hover:text-gray-700 focus:outline-none">
                                 <svg id="eye-icon-pass" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none"
@@ -147,11 +147,11 @@
                         @enderror
                     </div>
                     <div>
-                        <label class="block text-white font-semibold ml-1 mb-1 text-sm">Confirmar Contraseña</label>
+                        <label class="block text-white font-semibold ml-1 mb-1 text-sm dark:text-blue-400">Confirmar Contraseña</label>
                         <div class="relative">
                             <input type="password" name="password_confirmation" id="password_confirmation" required
                                 oninput="this.value = this.value.replace(/\s/g, '')"
-                                class="w-full px-4 py-3 bg-white rounded-xl border-none focus:ring-2 focus:ring-yellow-400 outline-none shadow-sm text-gray-900 pr-10">
+                                class="w-full px-4 py-3 bg-white rounded-xl border-none focus:ring-2 focus:ring-yellow-400 outline-none shadow-sm text-gray-900 pr-10 dark:bg-slate-800 dark:text-white dark:placeholder-slate-500"">
                             <button type="button" onclick="togglePassword('password_confirmation', 'eye-icon-conf')"
                                 class="absolute inset-y-0 right-0 px-3 flex items-center text-gray-500 hover:text-gray-700 focus:outline-none">
                                 <svg id="eye-icon-conf" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none"
@@ -175,11 +175,11 @@
                             class="focus:ring-yellow-400 h-4 w-4 text-yellow-500 border-gray-300 rounded @error('terms') ring-2 ring-red-500 @enderror">
                     </div>
                     <div class="ml-3 text-sm">
-                        <label for="terms" class="font-medium text-white">
+                        <label for="terms" class="font-medium text-white dark:text-slate-300">
                             Acepto los <a href="{{ route('legal.terminos-cliente') }}" target="_blank"
-                                class="text-yellow-300 hover:text-yellow-100 underline decoration-yellow-300">Términos</a>
+                                class="text-yellow-300 hover:text-yellow-100 underline decoration-yellow-300 dark:text-yellow-500">Términos</a>
                             y <a href="{{ route('legal.privacidad') }}" target="_blank"
-                                class="text-yellow-300 hover:text-yellow-100 underline decoration-yellow-300">Privacidad</a>
+                                class="text-yellow-300 hover:text-yellow-100 underline decoration-yellow-300 dark:text-yellow-500">Privacidad</a>
                         </label>
                     </div>
                 </div>
@@ -192,14 +192,14 @@
                     </button>
 
                     <div class="relative flex py-2 items-center">
-                        <div class="flex-grow border-t border-blue-400"></div>
-                        <span class="flex-shrink-0 mx-4 text-blue-200 text-sm">O continúa con</span>
-                        <div class="flex-grow border-t border-blue-400"></div>
+                        <div class="flex-grow border-t border-blue-400 dark:border-slate-700"></div>
+                        <span class="flex-shrink-0 mx-4 text-blue-200 text-sm dark:text-slate-400">O continúa con</span>
+                        <div class="flex-grow border-t border-blue-400 dark:border-slate-700"></div>
                     </div>
 
                     <a href="{{ route('auth.google', ['role' => 'cliente', 'action' => 'register']) }}"
                         id="google-register-btn"
-                        class="w-full bg-white hover:bg-gray-50 text-gray-900 font-bold py-4 rounded-xl shadow-lg transform active:scale-95 transition-all flex items-center justify-center gap-3">
+                        class="w-full bg-white hover:bg-gray-50 text-gray-900 font-bold py-4 rounded-xl shadow-lg transform active:scale-95 transition-all flex items-center justify-center gap-3 dark:bg-slate-800 dark:border-slate-700 dark:text-white dark:hover:bg-slate-700">
                         <svg class="w-6 h-6" viewBox="0 0 24 24">
                             <path
                                 d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
@@ -218,7 +218,7 @@
                     </a>
                     <div class="mt-4 flex justify-center">
                         <a href="{{ route('welcome') }}"
-                            class="text-sm font-bold text-blue-200 hover:text-white transition flex items-center gap-2">
+                            class="text-sm font-bold text-blue-200 hover:text-white transition flex items-center gap-2 dark:text-slate-400 dark:hover:text-blue-400">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
                                 stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -232,11 +232,11 @@
                 <!-- Links -->
                 <div class="text-center mt-6 space-y-2">
                     <a href="{{ route('login') }}"
-                        class="block text-sm font-bold text-white hover:text-yellow-300 transition">
+                        class="block text-sm font-bold text-white hover:text-yellow-300 transition dark:text-blue-400/80 dark:hover:text-yellow-500">
                         ¿Ya tienes cuenta? Inicia sesión
                     </a>
                     <a href="{{ route('register.chambeador') }}"
-                        class="block text-xs text-blue-200 hover:text-white transition">
+                        class="block text-xs text-blue-200 hover:text-white transition dark:text-slate-400 dark:hover:text-yellow-500">
                         ¿Buscas trabajo? Regístrate como Chambeador
                     </a>
                 </div>

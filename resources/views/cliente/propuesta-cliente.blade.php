@@ -74,6 +74,70 @@
             background: white;
             color: #dc2626;
         }
+
+        /* --- DARK MODE FIXES FOR FLATPICKR --- */
+        html.dark .flatpickr-calendar {
+            background: #1e293b !important; /* slate-800 */
+            box-shadow: 0 4px 6px rgba(0,0,0,0.5);
+            border: 1px solid #334155; /* slate-700 */
+        }
+        html.dark .flatpickr-month, 
+        html.dark .flatpickr-weekday,
+        html.dark .flatpickr-day {
+            color: #e2e8f0 !important; /* slate-200 */
+        }
+        html.dark .flatpickr-day.inRange, 
+        html.dark .flatpickr-day.prevMonthDay.inRange, 
+        html.dark .flatpickr-day.nextMonthDay.inRange, 
+        html.dark .flatpickr-day.today.inRange, 
+        html.dark .flatpickr-day.prevMonthDay.today.inRange, 
+        html.dark .flatpickr-day.nextMonthDay.today.inRange, 
+        html.dark .flatpickr-day:hover, 
+        html.dark .flatpickr-day.prevMonthDay:hover, 
+        html.dark .flatpickr-day.nextMonthDay:hover, 
+        html.dark .flatpickr-day:focus, 
+        html.dark .flatpickr-day.prevMonthDay:focus, 
+        html.dark .flatpickr-day.nextMonthDay:focus {
+            background: #334155 !important;
+            border-color: #334155 !important;
+        }
+        html.dark .flatpickr-day.selected {
+            background: #2563eb !important;
+            border-color: #2563eb !important;
+            color: white !important;
+        }
+        html.dark .flatpickr-day.disabled {
+            color: #475569 !important; /* slate-600 */
+        }
+        html.dark .flatpickr-time .flatpickr-hour, 
+        html.dark .flatpickr-time .flatpickr-minute,
+        html.dark .flatpickr-time .flatpickr-am-pm {
+            color: #e2e8f0 !important;
+        }
+        html.dark .flatpickr-time .flatpickr-hour:focus, 
+        html.dark .flatpickr-time .flatpickr-minute:focus,
+        html.dark .flatpickr-time .flatpickr-am-pm:focus {
+            background: #475569 !important; 
+        }
+        html.dark .flatpickr-time .numInputWrapper:hover, 
+        html.dark .flatpickr-time .flatpickr-am-pm:hover {
+            background: #334155 !important;
+        }
+        html.dark .flatpickr-time .arrowUp, 
+        html.dark .flatpickr-time .arrowDown {
+            color: #64748b !important;
+        }
+        html.dark .flatpickr-confirm {
+            border-top: 1px solid #334155 !important;
+        }
+        html.dark .flatpickr-close-btn {
+            background: rgba(30,41,59,0.8);
+            color: #f87171;
+        }
+        html.dark .flatpickr-close-btn:hover {
+            background: #1e293b;
+            color: #ef4444;
+        }
     </style>
 @endpush
 
@@ -83,24 +147,24 @@
         <!-- Header -->
         <div class="mb-8">
             <a href="{{ route('cliente.chambeador-perfil', $oferta['chambeador']['id']) }}"
-                class="inline-flex items-center text-gray-500 hover:text-gray-700 mb-4 transition-colors">
+                class="inline-flex items-center text-gray-500 hover:text-gray-700 mb-4 transition-colors dark:text-slate-400 dark:hover:text-slate-300">
                 <i data-lucide="arrow-left" class="w-5 h-5 mr-1"></i>
                 Volver
             </a>
-            <h1 class="text-gray-900 text-3xl font-black text-left leading-tight">
+            <h1 class="text-gray-900 text-3xl font-black text-left leading-tight dark:text-white">
                 Propuesta directa para <br>
-                <span class="text-blue-600">{{ $oferta['chambeador']['nombre'] }}</span>
+                <span class="text-blue-600 dark:text-blue-400">{{ $oferta['chambeador']['nombre'] }}</span>
             </h1>
         </div>
 
         <!-- Formulario -->
         <form action="{{ route('cliente.oferta.store') }}" method="POST" id="propuesta-form"
-            class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 md:p-8 space-y-6">
+            class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 md:p-8 space-y-6 dark:bg-slate-800 dark:border-slate-700">
             @csrf
             <input type="hidden" name="chambeador_id" value="{{ $oferta['chambeador']['id'] }}">
 
-            <div class="p-4 bg-blue-50 border border-blue-100 rounded-xl mb-6">
-                <p class="text-sm text-blue-800 flex gap-2">
+            <div class="p-4 bg-blue-50 border border-blue-100 rounded-xl mb-6 dark:bg-blue-900/20 dark:border-blue-800/50">
+                <p class="text-sm text-blue-800 flex gap-2 dark:text-blue-400">
                     <i data-lucide="info" class="w-5 h-5 shrink-0"></i>
                     Envía una propuesta directa con el precio, tiempo y detalles del trabajo que necesitas.
                 </p>
@@ -108,10 +172,10 @@
 
             <!-- Título del Servicio -->
             <div>
-                <label for="titulo" class="block text-gray-800 font-bold mb-2 ml-1">¿Qué necesitas que hagan?
+                <label for="titulo" class="block text-gray-800 font-bold mb-2 ml-1 dark:text-gray-200">¿Qué necesitas que hagan?
                     (Título)</label>
                 <input type="text" name="titulo" id="titulo" placeholder="Ej: Reparación de tubería en cocina" maxlength="40"
-                    class="w-full bg-white border border-gray-200 rounded-xl p-4 text-gray-900 outline-none focus:ring-2 focus:ring-blue-500"
+                    class="w-full bg-white border border-gray-200 rounded-xl p-4 text-gray-900 outline-none focus:ring-2 focus:ring-blue-500 dark:bg-slate-900 dark:border-slate-700 dark:text-white dark:focus:ring-blue-600"
                     required>
                 <p id="error-titulo" class="text-red-500 text-xs mt-1 hidden font-bold">El título debe tener al menos 3
                     palabras reales.</p>
@@ -119,14 +183,14 @@
 
             <!-- Precio Ofrecido -->
             <div>
-                <label for="precio" class="block text-gray-800 font-bold mb-2 ml-1">Tu Presupuesto (MXN)</label>
+                <label for="precio" class="block text-gray-800 font-bold mb-2 ml-1 dark:text-gray-200">Tu Presupuesto (MXN)</label>
                 <div class="relative">
                     <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                        <span class="text-gray-500 font-bold">$</span>
+                        <span class="text-gray-500 font-bold dark:text-slate-400">$</span>
                     </div>
                     <input type="text" name="precio" id="precio" placeholder="0.00" maxlength="6"
                         oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1'); if(this.value.length > 6) this.value = this.value.slice(0, 6);"
-                        class="w-full pl-12 pr-4 py-4 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 text-lg font-bold outline-none text-gray-900"
+                        class="w-full pl-12 pr-4 py-4 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 text-lg font-bold outline-none text-gray-900 dark:bg-slate-900 dark:border-slate-700 dark:text-white dark:focus:ring-blue-600"
                         required>
                 </div>
                 <p id="error-precio" class="text-red-500 text-xs mt-1 hidden font-bold">Ingresa un monto válido (solo
@@ -135,23 +199,23 @@
 
             <!-- Fecha y Hora Requerida -->
             <div>
-                <label class="block text-gray-800 font-bold mb-2 ml-1">¿Para cuándo lo necesitas?</label>
+                <label class="block text-gray-800 font-bold mb-2 ml-1 dark:text-gray-200">¿Para cuándo lo necesitas?</label>
                 <div class="relative">
                     <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                        <i data-lucide="calendar" class="w-5 h-5 text-gray-400"></i>
+                        <i data-lucide="calendar" class="w-5 h-5 text-gray-400 dark:text-slate-500"></i>
                     </div>
                     <input type="text" name="fecha_llegada" id="fecha_llegada" placeholder="Selecciona día y hora..."
-                        class="w-full pl-12 pr-4 py-4 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition-all font-medium text-gray-900 cursor-pointer"
+                        class="w-full pl-12 pr-4 py-4 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition-all font-medium text-gray-900 cursor-pointer dark:bg-slate-900 dark:border-slate-700 dark:text-white dark:focus:ring-blue-600"
                         required readonly>
                 </div>
-                <p class="text-xs text-gray-500 mt-2 ml-1">Selecciona el momento exacto en que requieres el servicio.</p>
+                <p class="text-xs text-gray-500 mt-2 ml-1 dark:text-slate-400">Selecciona el momento exacto en que requieres el servicio.</p>
             </div>
 
             <!-- Mensaje -->
             <div>
-                <label for="descripcion" class="block text-gray-800 font-bold mb-2 ml-1">Detalles del trabajo</label>
+                <label for="descripcion" class="block text-gray-800 font-bold mb-2 ml-1 dark:text-gray-200">Detalles del trabajo</label>
                 <textarea name="descripcion" id="descripcion" rows="4" maxlength="450" placeholder="Explica detalladamente qué necesitas..."
-                    class="w-full bg-white border border-gray-200 rounded-xl p-4 shadow-sm focus:ring-2 focus:ring-blue-500 outline-none text-gray-700 resize-none"
+                    class="w-full bg-white border border-gray-200 rounded-xl p-4 shadow-sm focus:ring-2 focus:ring-blue-500 outline-none text-gray-700 resize-none dark:bg-slate-900 dark:border-slate-700 dark:text-white dark:focus:ring-blue-600 dark:placeholder-slate-500"
                     required></textarea>
                 <div class="flex justify-end mt-1">
                     <span id="char-count" class="text-[10px] font-bold text-gray-400">0 / 450</span>

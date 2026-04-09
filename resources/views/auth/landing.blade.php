@@ -59,20 +59,57 @@
         .feature-card-white:hover h3,
         .feature-card-white:hover p,
         .feature-card-white:hover div {
-            color: #FFFFFF;
+            color: #FFFFFF !important;
         }
-        
+
+        .dark .feature-card-white {
+            background-color: #1e293b;
+            border-color: #334155;
+        }
+
+        .dark .feature-card-white h3 {
+            color: #f8fafc;
+        }
+
+        .dark .feature-card-white p {
+            color: #94a3b8;
+        }
+
+        .dark .feature-card-white div {
+            background-color: #334155;
+            color: #3b82f6;
+        }
+
         .feature-card-white:hover p {
-            color: #E0E7FF;
+            color: #E0E7FF !important;
         }
-        
+
         .feature-card-white:hover div {
-             background-color: rgba(255, 255, 255, 0.2);
+            background-color: rgba(255, 255, 255, 0.2) !important;
         }
 
         .feature-card-yellow:hover h3 {
             color: #1E3A8A;
             text-shadow: 0 2px 10px rgba(30, 58, 138, 0.3);
+        }
+
+        /* Dark mode step cards */
+        .dark .step-card {
+            background-color: #1e293b;
+            border-color: #334155;
+        }
+
+        .dark .step-card .step-title {
+            color: #f8fafc;
+        }
+
+        .dark .step-card .step-description {
+            color: #cbd5e1;
+        }
+
+        .dark .step-card i {
+            color: #3b82f6;
+            opacity: 0.2;
         }
 
         /* Efectos hover para pasos de uso */
@@ -134,9 +171,9 @@
 @endpush
 
 @section('content')
-    <div class="bg-white text-gray-900 pb-safe">
+    <div class="bg-white text-gray-900 pb-safe dark:bg-slate-900 dark:text-slate-100 transition-colors duration-300">
         <!-- Header / Navbar -->
-        <header class="bg-white px-6 md:px-12 flex items-center justify-between sticky-header shadow-sm">
+        <header class="bg-white px-6 md:px-12 flex items-center justify-between sticky-header shadow-sm dark:bg-slate-900 dark:border-b dark:border-slate-800">
             <div class="flex items-center gap-2">
                 <!-- Mockup Logo -->
                 <div class="flex flex-col items-start leading-none">
@@ -146,19 +183,19 @@
                     </div>
                 </div>
                 <div class="flex flex-col">
-                    <span class="font-black text-gray-900 leading-none">CHAMBITAS</span>
-                    <span class="text-[0.65rem] font-bold text-blue-600 uppercase tracking-widest leading-none">Soy
+                    <span class="font-black text-gray-900 leading-none dark:text-white">CHAMBITAS</span>
+                    <span class="text-[0.65rem] font-bold text-blue-600 uppercase tracking-widest leading-none dark:text-blue-400">Soy
                         Cliente</span>
                 </div>
             </div>
 
-            <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-gray-600">
-                <a href="#" class="bg-blue-600 text-white px-4 py-1 rounded-md">Inicio</a>
+            <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-gray-600 dark:text-slate-400">
+                <a href="#" class="bg-blue-600 text-white px-4 py-1 rounded-md dark:bg-blue-500">Inicio</a>
                 <a href="{{ route('landing.chambeador') }}"
-                    class="text-yellow-600 font-bold hover:text-yellow-700 transition">Quiero ser Chambeador</a>
-                <a href="#como-usar" class="hover:text-blue-600 transition">Como usar Chambitas</a>
-                <a href="#nosotros" class="hover:text-blue-600 transition">Nosotros</a>
-                <a href="#" class="hover:text-blue-600 transition">Descargar la app</a>
+                    class="text-yellow-600 font-bold hover:text-yellow-700 transition dark:text-yellow-500 dark:hover:text-yellow-400">Quiero ser Chambeador</a>
+                <a href="#como-usar" class="hover:text-blue-600 transition dark:hover:text-blue-400">Como usar Chambitas</a>
+                <a href="#nosotros" class="hover:text-blue-600 transition dark:hover:text-blue-400">Nosotros</a>
+                <a href="#" class="hover:text-blue-600 transition dark:hover:text-blue-400">Descargar la app</a>
             </nav>
 
             <div class="md:hidden">
@@ -173,23 +210,21 @@
 
         <!-- Mobile Menu (Hidden by default) -->
         <div id="mobile-menu"
-            class="hidden md:hidden bg-white border-t border-gray-100 absolute top-16 left-0 w-full z-40 shadow-lg">
-            <nav class="flex flex-col p-4 space-y-3 font-medium text-gray-600">
-                <a href="#" class="hover:text-blue-600">Inicio</a>
-                <a href="{{ route('landing.chambeador') }}" class="text-yellow-600 font-bold hover:text-yellow-700">Quiero ser Chambeador</a>
-                <a href="#como-usar" class="hover:text-blue-600">Como usar Chambitas</a>
-                <a href="#nosotros" class="hover:text-blue-600">Nosotros</a>
+            class="hidden md:hidden bg-white border-t border-gray-100 absolute top-16 left-0 w-full z-40 shadow-lg dark:bg-slate-900 dark:border-slate-800">
+            <nav class="flex flex-col p-4 space-y-3 font-medium text-gray-600 dark:text-slate-400">
+                <a href="#" class="hover:text-blue-600 dark:hover:text-blue-400">Inicio</a>
+                <a href="{{ route('landing.chambeador') }}" class="text-yellow-600 font-bold hover:text-yellow-700 dark:text-yellow-500 dark:hover:text-yellow-400">Quiero ser Chambeador</a>
+                <a href="#como-usar" class="hover:text-blue-600 dark:hover:text-blue-400">Como usar Chambitas</a>
+                <a href="#nosotros" class="hover:text-blue-600 dark:hover:text-blue-400">Nosotros</a>
                 <button id="install-app-btn"
-                    class="bg-blue-600 text-white px-4 py-2 rounded-md font-bold text-center block w-full mt-2">
+                    class="bg-blue-600 text-white px-4 py-2 rounded-md font-bold text-center block w-full mt-2 dark:bg-blue-500">
                     Descargar la App
                 </button>
             </nav>
         </div>
 
         <!-- Hero Section -->
-        <!-- Hero Section -->
-        <!-- Hero Section -->
-        <section class="bg-blue-600 relative overflow-hidden">
+        <section class="bg-blue-600 relative overflow-hidden dark:bg-slate-950">
             <div class="container mx-auto px-6 py-16 md:py-24 flex flex-col md:flex-row items-center">
                 <div class="md:w-1/2 z-10">
                     <h1 class="text-5xl md:text-7xl font-extrabold text-white mb-6 tracking-tight">Encuentra trabajadores rápido</h1>
@@ -210,8 +245,8 @@
 
                 <div class="md:w-1/2 mt-12 md:mt-0 relative flex flex-col items-center justify-center">
                     <!-- Decorative Elements -->
-                    <div class="absolute top-0 right-0 w-64 h-64 bg-blue-400 rounded-3xl rotate-12 opacity-50 -z-0"></div>
-                    <div class="absolute bottom-10 left-10 w-48 h-48 bg-blue-500 rounded-3xl -rotate-6 opacity-30 -z-0">
+                    <div class="absolute top-0 right-0 w-64 h-64 bg-blue-400 rounded-3xl rotate-12 opacity-50 -z-0 dark:bg-blue-900/30"></div>
+                    <div class="absolute bottom-10 left-10 w-48 h-48 bg-blue-500 rounded-3xl -rotate-6 opacity-30 -z-0 dark:bg-blue-800/20">
                     </div>
 
                     <!-- Hero Image (Worker) -->
@@ -224,9 +259,9 @@
         </section>
 
         <!-- Why Choose Us Section -->
-        <section class="bg-gray-200 py-20">
+        <section class="bg-gray-200 py-20 dark:bg-slate-800">
             <div class="container mx-auto px-6">
-                <h2 class="text-3xl md:text-4xl font-bold text-center text-black mb-16">¿Por qué elegir Chambitas?</h2>
+                <h2 class="text-3xl md:text-4xl font-bold text-center text-black mb-16 dark:text-white">¿Por qué elegir Chambitas?</h2>
 
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
                     <!-- Card 1 -->
@@ -256,12 +291,12 @@
 
                     <!-- Card 3 -->
                     <div
-                        class="feature-card feature-card-white bg-white rounded-2xl p-8 shadow-xl flex flex-col items-center text-center cursor-pointer">
-                        <h3 class="text-xl font-bold mb-4 transition-colors duration-300">Reseñas auténticas</h3>
-                        <p class="text-gray-600 text-sm mb-8">
+                        class="feature-card feature-card-white bg-white rounded-2xl p-8 shadow-xl flex flex-col items-center text-center cursor-pointer dark:bg-slate-900 border dark:border-slate-800">
+                        <h3 class="text-xl font-bold mb-4 transition-colors duration-300 dark:text-white">Reseñas auténticas</h3>
+                        <p class="text-gray-600 text-sm mb-8 dark:text-slate-400">
                             Lee opiniones reales de otros vecinos para elegir con confianza al mejor profesional para tu hogar.
                         </p>
-                        <div class="w-16 h-16 bg-blue-100 rounded-md mt-auto flex items-center justify-center text-blue-600">
+                        <div class="w-16 h-16 bg-blue-100 rounded-md mt-auto flex items-center justify-center text-blue-600 dark:bg-blue-900/40 dark:text-blue-400">
                             <i data-lucide="star" class="w-8 h-8"></i>
                         </div>
                     </div>
@@ -270,9 +305,9 @@
         </section>
 
         <!-- How to use Section -->
-        <section id="como-usar" class="bg-blue-600 py-20">
+        <section id="como-usar" class="bg-blue-600 py-20 dark:bg-slate-950">
             <div class="container mx-auto px-6">
-                <h2 class="text-3xl md:text-4xl font-bold text-center text-white mb-16">¿Como usar Chambitas?</h2>
+                <h2 class="text-3xl md:text-4xl font-bold text-center text-white mb-16 dark:text-blue-400">¿Como usar Chambitas?</h2>
 
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                         <!-- Step 1: Crea tu Cuenta -->
@@ -337,31 +372,31 @@
 
                         <!-- Step 6: Califica -->
                         <div
-                            class="step-card bg-white border border-gray-100 rounded-lg p-6 h-40 flex items-center justify-center cursor-pointer shadow-lg hover:shadow-xl hover:border-blue-400 transition-all">
-                            <span class="step-title text-blue-900 font-bold text-lg text-center">6. Califica</span>
+                            class="step-card bg-white border border-gray-100 rounded-lg p-6 h-40 flex items-center justify-center cursor-pointer shadow-lg hover:shadow-xl hover:border-blue-400 transition-all dark:bg-slate-900 dark:border-slate-800">
+                            <span class="step-title text-blue-900 font-bold text-lg text-center dark:text-blue-400">6. Califica</span>
                             <p
-                                class="step-description text-blue-900 font-medium text-sm leading-relaxed px-2 text-center absolute">
+                                class="step-description text-blue-900 font-medium text-sm leading-relaxed px-2 text-center absolute dark:text-slate-300">
                                 Al terminar, califica al proveedor para ayudar a mantener la calidad de la comunidad.
                             </p>
                             <i data-lucide="star"
-                                class="absolute bottom-4 right-4 w-10 h-10 text-blue-900 opacity-10 hover:opacity-50 transition-opacity"></i>
+                                class="absolute bottom-4 right-4 w-10 h-10 text-blue-900 opacity-10 hover:opacity-50 transition-opacity dark:text-blue-400 dark:opacity-20"></i>
                         </div>
                     </div>
             </div>
         </section>
 
         <!-- About Us Section -->
-        <section id="nosotros" class="bg-gray-100 py-16">
+        <section id="nosotros" class="bg-gray-100 py-16 dark:bg-slate-800">
             <div class="container mx-auto px-6">
-                <h2 class="text-3xl md:text-4xl font-bold text-center text-black mb-4">Acerca de Nosotros</h2>
-                <div class="w-24 h-1 bg-chambitas-yellow mx-auto mb-12"></div>
+                <h2 class="text-3xl md:text-4xl font-bold text-center text-black mb-4 dark:text-white">Acerca de Nosotros</h2>
+                <div class="w-24 h-1 bg-chambitas-yellow mx-auto mb-12 dark:bg-yellow-500"></div>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-6xl mx-auto">
                     <!-- Left Column - Company Description -->
-                    <div class="bg-white rounded-lg p-8 shadow-lg">
-                        <h3 class="text-2xl font-bold text-gray-800 mb-6">Transformando el trabajo independiente en México
+                    <div class="bg-white rounded-lg p-8 shadow-lg dark:bg-slate-900 dark:border dark:border-slate-700">
+                        <h3 class="text-2xl font-bold text-gray-800 mb-6 dark:text-white">Transformando el trabajo independiente en México
                         </h3>
-                        <div class="space-y-4 text-gray-700 text-sm leading-relaxed">
+                        <div class="space-y-4 text-gray-700 text-sm leading-relaxed dark:text-slate-300">
                             <p>
                                 En Chambitas, creemos que el talento no debería tener barreras y que encontrar profesionales
                                 adecuados para tus proyectos debería ser algo sencillo, seguro y eficiente.
@@ -373,7 +408,7 @@
                                 cartera de clientes, Chambitas es el puente que conecta ambas puntas de la cadena
                                 productiva.
                             </p>
-                            <p class="font-semibold text-gray-900 mt-6">Nuestra Misión</p>
+                            <p class="font-semibold text-gray-900 mt-6 dark:text-blue-400">Nuestra Misión</p>
                             <p>
                                 Facilitar el crecimiento profesional y económico de los trabajadores independientes mediante
                                 una plataforma integral que centraliza la gestión de tareas, la comunicación efectiva y la
@@ -419,13 +454,13 @@
             </div>
         </section>
 
-        <footer class="bg-gray-800 text-white py-8 text-center text-sm">
+        <footer class="bg-gray-800 text-white py-8 text-center text-sm dark:bg-slate-950 dark:border-t dark:border-slate-800">
             <div class="flex justify-center gap-6 mb-4">
-                <a href="{{ route('legal.terminos-cliente') }}" class="hover:text-yellow-400 transition">Términos y
+                <a href="{{ route('legal.terminos-cliente') }}" class="hover:text-yellow-400 transition dark:text-slate-400 dark:hover:text-yellow-500">Términos y
                     Condiciones</a>
-                <a href="{{ route('legal.privacidad') }}" class="hover:text-yellow-400 transition">Política de Privacidad</a>
+                <a href="{{ route('legal.privacidad') }}" class="hover:text-yellow-400 transition dark:text-slate-400 dark:hover:text-yellow-500">Política de Privacidad</a>
             </div>
-            <p>&copy; 2025 Chambitas. Todos los derechos reservados.</p>
+            <p class="dark:text-slate-500">&copy; 2025 Chambitas. Todos los derechos reservados.</p>
         </footer>
     </div>
 @endsection

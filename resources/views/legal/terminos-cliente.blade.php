@@ -4,34 +4,34 @@
 
 @section('content')
     <!-- Header -->
-    <div class="bg-gradient-to-r from-blue-700 to-blue-900 py-16 text-center text-white relative overflow-hidden">
+    <div class="bg-gradient-to-r from-blue-700 to-blue-900 py-16 text-center text-white relative overflow-hidden dark:from-blue-900 dark:to-slate-950">
         <!-- Decorative Background -->
         <div class="absolute top-0 right-0 -mr-20 -mt-20 w-64 h-64 rounded-full bg-white/10 blur-3xl"></div>
         <div class="absolute bottom-0 left-0 -ml-20 -mb-20 w-40 h-40 rounded-full bg-black/10 blur-2xl"></div>
 
         <h1 class="text-4xl md:text-5xl font-black mb-4 relative z-10">Términos y Condiciones</h1>
-        <p class="text-blue-200 text-lg font-medium relative z-10">Para Clientes de Chambitas</p>
+        <p class="text-blue-200 text-lg font-medium relative z-10 dark:text-blue-400">Para Clientes de Chambitas</p>
     </div>
 
     <div class="max-w-4xl mx-auto px-4 -mt-10 pb-20 relative z-20">
-        <div class="bg-white rounded-3xl shadow-xl p-8 md:p-12 border border-blue-50">
-            <div class="flex items-center justify-between mb-8 border-b border-gray-100 pb-4">
+        <div class="bg-white rounded-3xl shadow-xl p-8 md:p-12 border border-blue-50 dark:bg-slate-800 dark:border-slate-700 transition-colors duration-300">
+            <div class="flex items-center justify-between mb-8 border-b border-gray-100 pb-4 dark:border-slate-700">
                 <span
-                    class="bg-blue-100 text-blue-700 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wide">Legal</span>
-                <p class="text-gray-400 text-sm font-medium">Última actualización: {{ date('d/m/Y') }}</p>
+                    class="bg-blue-100 text-blue-700 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wide dark:bg-blue-900/40 dark:text-blue-400">Legal</span>
+                <p class="text-gray-400 text-sm font-medium dark:text-slate-500">Última actualización: {{ date('d/m/Y') }}</p>
             </div>
 
-            <div class="space-y-10 text-gray-700 leading-relaxed">
+            <div class="space-y-10 text-gray-700 leading-relaxed dark:text-slate-300">
 
                 <section>
                     <div class="flex items-start gap-4">
                         <div
-                            class="w-10 h-10 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center flex-shrink-0 mt-1">
+                            class="w-10 h-10 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center flex-shrink-0 mt-1 dark:bg-blue-950/30 dark:text-blue-400">
                             <i data-lucide="info" class="w-5 h-5"></i>
                         </div>
                         <div>
-                            <h2 class="text-xl font-bold text-gray-900 mb-2">1. Aviso Legal</h2>
-                            <h3 class="font-bold text-gray-800 mt-4 mb-2">1.1. Información General del Titular</h3>
+                            <h2 class="text-xl font-bold text-gray-900 mb-2 dark:text-white">1. Aviso Legal</h2>
+                            <h3 class="font-bold text-gray-800 mt-4 mb-2 dark:text-blue-100/80">1.1. Información General del Titular</h3>
                             <p class="mb-2">En cumplimiento con las normativas vigentes de comercio electrónico y servicios
                                 digitales, se informa que la plataforma de software como servicio (SaaS) denominada
                                 Chambitas (en adelante, "la Plataforma") es operada desde Tehuacán, Puebla, México.</p>
@@ -48,14 +48,14 @@
                 <section>
                     <div class="flex items-start gap-4">
                         <div
-                            class="w-10 h-10 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center flex-shrink-0 mt-1">
+                            class="w-10 h-10 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center flex-shrink-0 mt-1 dark:bg-blue-950/30 dark:text-blue-400">
                             <i data-lucide="file-text" class="w-5 h-5"></i>
                         </div>
                         <div>
-                            <h2 class="text-xl font-bold text-gray-900 mb-2">2. Términos y Condiciones de Uso (Perfil:
+                            <h2 class="text-xl font-bold text-gray-900 mb-2 dark:text-white">2. Términos y Condiciones de Uso (Perfil:
                                 Cliente)</h2>
 
-                            <h3 class="font-bold text-gray-800 mt-4 mb-2">2.1. Aceptación de los Términos</h3>
+                            <h3 class="font-bold text-gray-800 mt-4 mb-2 dark:text-blue-100/80">2.1. Aceptación de los Términos</h3>
                             <p class="mb-4">Al registrarse, acceder o utilizar la Plataforma bajo el perfil de "Cliente",
                                 usted acepta someterse a los presentes Términos y Condiciones. Si no está de acuerdo, debe
                                 abstenerse de utilizar el servicio.</p>
@@ -101,13 +101,13 @@
                 <section>
                     <div class="flex items-start gap-4">
                         <div
-                            class="w-10 h-10 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center flex-shrink-0 mt-1">
+                            class="w-10 h-10 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center flex-shrink-0 mt-1 dark:bg-blue-950/30 dark:text-blue-400">
                             <i data-lucide="shield" class="w-5 h-5"></i>
                         </div>
                         <div>
-                            <h2 class="text-xl font-bold text-gray-900 mb-2">3. Política de Privacidad</h2>
+                            <h2 class="text-xl font-bold text-gray-900 mb-2 dark:text-white">3. Política de Privacidad</h2>
 
-                            <h3 class="font-bold text-gray-800 mt-4 mb-2">3.1. Datos Personales Recabados</h3>
+                            <h3 class="font-bold text-gray-800 mt-4 mb-2 dark:text-blue-100/80">3.1. Datos Personales Recabados</h3>
                             <p class="mb-2">Para el funcionamiento del SaaS, recopilamos:</p>
                             <ul class="list-disc pl-5 space-y-2 marker:text-blue-500 mb-4">
                                 <li><strong>Datos de Interacción:</strong> Calificaciones otorgadas y recibidas, historial
@@ -135,11 +135,11 @@
                 <section>
                     <div class="flex items-start gap-4">
                         <div
-                            class="w-10 h-10 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center flex-shrink-0 mt-1">
+                            class="w-10 h-10 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center flex-shrink-0 mt-1 dark:bg-blue-950/30 dark:text-blue-400">
                             <i data-lucide="cookie" class="w-5 h-5"></i>
                         </div>
                         <div>
-                            <h2 class="text-xl font-bold text-gray-900 mb-2">4. Política de Cookies</h2>
+                            <h2 class="text-xl font-bold text-gray-900 mb-2 dark:text-white">4. Política de Cookies</h2>
                             <p class="mb-4">Chambitas utiliza cookies y tecnologías similares para garantizar el
                                 funcionamiento del SaaS y mejorar la experiencia del usuario.</p>
                             <ul class="list-disc pl-5 space-y-2 marker:text-blue-500">
@@ -155,11 +155,11 @@
                 <section>
                     <div class="flex items-start gap-4">
                         <div
-                            class="w-10 h-10 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center flex-shrink-0 mt-1">
+                            class="w-10 h-10 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center flex-shrink-0 mt-1 dark:bg-blue-950/30 dark:text-blue-400">
                             <i data-lucide="alert-circle" class="w-5 h-5"></i>
                         </div>
                         <div>
-                            <h2 class="text-xl font-bold text-gray-900 mb-2">5. Reglas de la Plataforma y Política de Uso
+                            <h2 class="text-xl font-bold text-gray-900 mb-2 dark:text-white">5. Reglas de la Plataforma y Política de Uso
                                 Aceptable</h2>
                             <p class="mb-4">Para garantizar un entorno seguro, todos los usuarios bajo el perfil de
                                 "Cliente" deben adherirse a las siguientes normas.</p>
@@ -227,11 +227,11 @@
                 <section>
                     <div class="flex items-start gap-4">
                         <div
-                            class="w-10 h-10 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center flex-shrink-0 mt-1">
+                            class="w-10 h-10 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center flex-shrink-0 mt-1 dark:bg-blue-950/30 dark:text-blue-400">
                             <i data-lucide="eye" class="w-5 h-5"></i>
                         </div>
                         <div>
-                            <h2 class="text-xl font-bold text-gray-900 mb-2">6. Monitoreo, Auditoría y Moderación de la
+                            <h2 class="text-xl font-bold text-gray-900 mb-2 dark:text-white">6. Monitoreo, Auditoría y Moderación de la
                                 Plataforma</h2>
 
                             <h3 class="font-bold text-gray-800 mt-4 mb-2">6.1. Consentimiento de Monitoreo</h3>
@@ -256,11 +256,11 @@
                 <section>
                     <div class="flex items-start gap-4">
                         <div
-                            class="w-10 h-10 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center flex-shrink-0 mt-1">
+                            class="w-10 h-10 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center flex-shrink-0 mt-1 dark:bg-blue-950/30 dark:text-blue-400">
                             <i data-lucide="alert-triangle" class="w-5 h-5"></i>
                         </div>
                         <div>
-                            <h2 class="text-xl font-bold text-gray-900 mb-2">7. Deslinde y Limitación de Responsabilidades
+                            <h2 class="text-xl font-bold text-gray-900 mb-2 dark:text-white">7. Deslinde y Limitación de Responsabilidades
                                 (Exención de Responsabilidad)</h2>
 
                             <h3 class="font-bold text-gray-800 mt-4 mb-2">7.1. Naturaleza del Servicio y Relación entre
@@ -285,29 +285,30 @@
                                 en la contratación resultantes de caídas del servidor, bugs, mantenimientos o ciberataques.
                             </p>
 
-                        <div class="w-10 h-10 rounded-lg bg-red-50 text-red-600 flex items-center justify-center flex-shrink-0 mt-8">
+                        <div class="w-10 h-10 rounded-lg bg-red-50 text-red-600 flex items-center justify-center flex-shrink-0 mt-8 dark:bg-red-950/30 dark:text-red-400">
                             <i data-lucide="shield-alert" class="w-5 h-5"></i>
                         </div>
                         <div>
-                            <h2 class="text-xl font-bold text-gray-900 mb-2 mt-4">6. Infracciones y Causales de Suspensión</h2>
-                            <p class="mb-4">Chambitas se reserva el derecho de suspender temporal o permanentemente cuentas que violen nuestras políticas. Las siguientes cláusulas determinan motivos de bloqueo o emisión de un "Strike" (3 Strikes resultan en cierre automático):</p>
-                            
-                            <div class="space-y-4">
-                                <div class="bg-gray-50 p-4 rounded-xl border border-gray-100">
-                                    <h3 class="font-bold text-gray-900 text-sm mb-1">Cláusula 6.1: Fraude o Manipulación del Sistema</h3>
-                                    <p class="text-sm text-gray-600">Crear cuentas múltiples para auto-calificarse, usar documentos falsos o cancelar servicios intencionadamente después de que el trabajo fue realizado para evitar pagar.</p>
+                            <h2 class="text-xl font-bold text-gray-900 mb-2 mt-4 dark:text-white">6. Infracciones y Causales de Suspensión</h2>
+                            <p class="mb-4">Chambitas se reserva el derecho de suspender temporal o permanentemente cuentas que violen nuestras políticas. Las siguientes cláusulas determinan motiv                            <div class="space-y-4">
+                                <div class="bg-gray-50 p-4 rounded-xl border border-gray-100 dark:bg-slate-900/50 dark:border-slate-700">
+                                    <h3 class="font-bold text-gray-900 text-sm mb-1 dark:text-blue-100">Cláusula 6.1: Fraude o Manipulación del Sistema</h3>
+                                    <p class="text-sm text-gray-600 dark:text-slate-400">Crear cuentas múltiples para auto-calificarse, usar documentos falsos o cancelar servicios intencionadamente después de que el trabajo fue realizado para evitar pagar.</p>
                                 </div>
-                                <div class="bg-gray-50 p-4 rounded-xl border border-gray-100">
-                                    <h3 class="font-bold text-gray-900 text-sm mb-1">Cláusula 6.2: Acoso, Discriminación y Violencia</h3>
-                                    <p class="text-sm text-gray-600">Proferir insultos, acosar verbal o físicamente a los Chambeadores, o tener cualquier tipo de trato discriminatorio por raza, género o religión.</p>
+                                <div class="bg-gray-50 p-4 rounded-xl border border-gray-100 dark:bg-slate-900/50 dark:border-slate-700">
+                                    <h3 class="font-bold text-gray-900 text-sm mb-1 dark:text-blue-100">Cláusula 6.2: Acoso, Discriminación y Violencia</h3>
+                                    <p class="text-sm text-gray-600 dark:text-slate-400">Proferir insultos, acosar verbal o físicamente a los Chambeadores, o tener cualquier tipo de trato discriminatorio por raza, género o religión.</p>
                                 </div>
-                                <div class="bg-gray-50 p-4 rounded-xl border border-gray-100">
-                                    <h3 class="font-bold text-gray-900 text-sm mb-1">Cláusula 6.3: Uso Ilegal de la Plataforma</h3>
-                                    <p class="text-sm text-gray-600">Solicitar o ejecutar servicios que contravengan las leyes locales, lavado de dinero o cualquier actividad ilícita.</p>
+                                <div class="bg-gray-50 p-4 rounded-xl border border-gray-100 dark:bg-slate-900/50 dark:border-slate-700">
+                                    <h3 class="font-bold text-gray-900 text-sm mb-1 dark:text-blue-100">Cláusula 6.3: Uso Ilegal de la Plataforma</h3>
+                                    <p class="text-sm text-gray-600 dark:text-slate-400">Solicitar o ejecutar servicios que contravengan las leyes locales, lavado de dinero o cualquier actividad ilícita.</p>
                                 </div>
-                                <div class="bg-gray-50 p-4 rounded-xl border border-gray-100">
-                                    <h3 class="font-bold text-gray-900 text-sm mb-1">Cláusula 6.4: Evadir el Sistema (Acuerdos por Fuera)</h3>
-                                    <p class="text-sm text-gray-600">Incitar a los Chambeadores a realizar los pagos o acuerdos por fuera de la plataforma ignorando los reportes o las comisiones de seguridad de la plataforma intencionalmente.</p>
+                                <div class="bg-gray-50 p-4 rounded-xl border border-gray-100 dark:bg-slate-900/50 dark:border-slate-700">
+                                    <h3 class="font-bold text-gray-900 text-sm mb-1 dark:text-blue-100">Cláusula 6.4: Evadir el Sistema (Acuerdos por Fuera)</h3>
+                                    <p class="text-sm text-gray-600 dark:text-slate-400">Incitar a los Chambeadores a realizar los pagos o acuerdos por fuera de la plataforma ignorando los reportes o las comisiones de seguridad de la plataforma intencionalmente.</p>
+                                </div>
+                            </div>
+es de seguridad de la plataforma intencionalmente.</p>
                                 </div>
                             </div>
                             
@@ -326,7 +327,7 @@
 
             </div>
 
-            <div class="mt-12 pt-8 border-t border-gray-100 flex justify-center">
+            <div class="mt-12 pt-8 border-t border-gray-100 flex justify-center dark:border-slate-700">
                 @if(Auth::check())
                 <a href="{{ Auth::user()->id_rol == 3 ? route('cliente.dashboard') : url('/') }}" class="px-8 py-3 bg-yellow-400 hover:bg-yellow-300 text-blue-900 font-black rounded-xl shadow-lg transition transform hover:-translate-y-1">
                     Entendido, Ir a mi Panel
@@ -339,7 +340,7 @@
             </div>
 
             <div class="mt-4 text-center">
-                <a href="{{ route('welcome') }}" class="text-sm text-gray-400 hover:text-blue-600 font-medium">Volver a la Página Principal</a>
+                <a href="{{ route('welcome') }}" class="text-sm text-gray-400 hover:text-blue-600 font-medium dark:text-slate-500 dark:hover:text-blue-400">Volver a la Página Principal</a>
             </div>
 
         </div>
