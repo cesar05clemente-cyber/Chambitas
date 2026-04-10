@@ -49,7 +49,7 @@
     </div>
 
     <!-- Resultados -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 pb-32 md:pb-12">
         @forelse($chambeadores as $chambeador)
             <div class="flex flex-col bg-white p-4 rounded-2xl shadow-sm border border-gray-100 hover:shadow-xl transition-all duration-300 group cursor-pointer dark:bg-slate-800 dark:border-slate-700" 
                  onclick="if(!event.target.closest('a')) window.location='{{ route('cliente.chambeador-perfil', ['id' => $chambeador->id_usuario]) }}'">

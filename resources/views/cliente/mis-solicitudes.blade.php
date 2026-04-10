@@ -16,7 +16,7 @@
     </div>
 
     <!-- Cuadrícula de Tarjetas de Solicitud -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 pb-32 md:pb-12">
 
         @forelse ($solicitudes as $solicitud)
             @php

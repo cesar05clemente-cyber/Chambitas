@@ -168,7 +168,7 @@
     </div>
 
     {{-- Grid de tarjetas --}}
-    <div id="cards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    <div id="cards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pb-28 md:pb-12">
         @forelse($solicitudes as $solicitud)
             @php
                 $catNombre = $solicitud->categoria->nombre_servicio ?? 'General';

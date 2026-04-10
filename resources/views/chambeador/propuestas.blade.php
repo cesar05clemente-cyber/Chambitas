@@ -6,7 +6,7 @@
 
 @section('content')
     <!-- Grid de Propuestas -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 pb-32 md:pb-12">
 
         <!-- Propuesta 1 -->
         <div class="flex flex-col">

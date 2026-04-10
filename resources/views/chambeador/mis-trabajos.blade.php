@@ -13,7 +13,7 @@
 @endpush
 
 @section('content')
-<div class="max-w-7xl mx-auto space-y-10">
+<div class="max-w-7xl mx-auto space-y-10 pb-28 md:pb-12">
 
     {{-- Sección 1: Trabajos en Curso --}}
     <section class="space-y-4">
