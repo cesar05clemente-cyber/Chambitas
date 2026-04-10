@@ -308,16 +308,22 @@
     <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/plugins/confirmDate/confirmDate.js"></script>
     <script>
         // ✅ FIX: Abre el mapa de forma compatible con Capacitor y navegadores web
-        function abrirMapa(e, url) {
-            e.preventDefault();
-            if (window.Capacitor || window.capacitor) {
-                // En Capacitor usamos _system para que Android lo maneje como intent externo
-                window.open(url, '_system');
-            } else {
-                // En web normal abre en nueva pestaña
-                window.open(url, '_blank');
-            }
-        }
+        // ✅ Reemplaza la función abrirMapa en generarpropuesta.blade.php
+function abrirMapa(e, url) {
+    e.preventDefault();
+    // Detectamos si es WebView de Android/iOS por el user agent
+    const isNative = /wv|WebView/i.test(navigator.userAgent) 
+        || window.Capacitor 
+        || window.capacitor
+        || navigator.userAgent.includes('chambitas');
+    
+    if (isNative) {
+        // En WebView nativo usamos location.href que Capacitor intercepta correctamente
+        window.location.href = url;
+    } else {
+        window.open(url, '_blank');
+    }
+}
 
         document.addEventListener('DOMContentLoaded', function () {
 

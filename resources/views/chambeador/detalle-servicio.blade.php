@@ -246,13 +246,18 @@
     <script>
         // ✅ FIX: Abre links externos de forma compatible con Capacitor y web
         function abrirImagen(e, url) {
-            e.preventDefault();
-            if (window.Capacitor || window.capacitor) {
-                window.open(url, '_system');
-            } else {
-                window.open(url, '_blank');
-            }
-        }
+    e.preventDefault();
+    const isNative = /wv|WebView/i.test(navigator.userAgent)
+        || window.Capacitor
+        || window.capacitor
+        || navigator.userAgent.includes('chambitas');
+
+    if (isNative) {
+        window.location.href = url;
+    } else {
+        window.open(url, '_blank');
+    }
+}
 
         document.querySelectorAll('.form-cancelar-propuesta').forEach(form => {
             form.addEventListener('submit', function (e) {
