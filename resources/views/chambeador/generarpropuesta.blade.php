@@ -303,19 +303,23 @@
             </div>
 
             <!-- Ubicación del Servicio -->
+            <!-- Ubicación del Servicio (Corregido para App) -->
             @php
                 $lat = $solicitud['latitud'] ?? 19.4270245;
                 $lon = $solicitud['longitud'] ?? -99.1676647;
-                $mapUrl = "https://maps.google.com/maps?q={$lat},{$lon}&z=15&output=embed";
+                // Enlace seguro que no crashea en Android
+                $mapUrlSeguro = "https://www.google.com/maps/search/?api=1&query={$lat},{$lon}";
             @endphp
             <div>
                 <label class="block text-gray-800 dark:text-white font-bold mb-2 ml-1">Ubicación del Servicio</label>
-                <div class="w-full h-48 bg-gray-200 rounded-xl overflow-hidden relative shadow-inner dark:bg-slate-700">
-                    <iframe
-                        src="{{ $mapUrl }}"
-                        width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy" class="dark:opacity-90">
-                    </iframe>
-                </div>
+                
+                <!-- Botón en lugar de iframe -->
+                <a href="{{ $mapUrlSeguro }}" target="_blank" 
+                   class="w-full h-24 bg-blue-50 border-2 border-dashed border-blue-300 rounded-xl flex flex-col items-center justify-center hover:bg-blue-100 transition-colors dark:bg-slate-800 dark:border-slate-600 dark:hover:bg-slate-700">
+                    <i data-lucide="map" class="w-6 h-6 text-blue-600 dark:text-blue-400 mb-1"></i>
+                    <span class="font-bold text-blue-700 dark:text-blue-300 text-sm">Ver mapa en Google Maps</span>
+                </a>
+                
                 <p class="text-sm text-gray-500 dark:text-slate-400 mt-2 ml-1 flex items-center">
                     <i data-lucide="map-pin" class="w-4 h-4 mr-1 text-blue-600 dark:text-blue-400"></i>
                     {{ $solicitud['ubicacion_nombre'] ?? 'Ubicación aproximada del cliente' }}
