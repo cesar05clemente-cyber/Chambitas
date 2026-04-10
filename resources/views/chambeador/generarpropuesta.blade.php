@@ -308,7 +308,7 @@
                 $lat = $solicitud['latitud'] ?? 19.4270245;
                 $lon = $solicitud['longitud'] ?? -99.1676647;
                 // AQUI ESTABA EL ERROR: Le faltaba el $ a mapUrlSeguro
-                $mapUrlSeguro = "geo:{$lat},{$lon}?q={$lat},{$lon}";
+                $mapUrlSeguro = "https://www.google.com/maps/search/?api=1&query={$lat},{$lon}";
             @endphp
             <div>
                 <label class="block text-gray-800 dark:text-white font-bold mb-2 ml-1">Ubicación del Servicio</label>

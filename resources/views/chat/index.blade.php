@@ -52,7 +52,9 @@
                                             {{ strtoupper(substr($otroUsuario->nombre_completo ?? '?', 0, 1)) }}
                                         @endif
                                     </div>
-                                    <div class="absolute bottom-0.5 right-0.5 w-3.5 h-3.5 bg-green-500 border-2 border-white rounded-full shadow-sm"></div>
+                                    @if($otroUsuario && \Illuminate\Support\Facades\Cache::has('user-is-online-' . $otroUsuario->id_usuario))
+                                        <div class="absolute bottom-0.5 right-0.5 w-3.5 h-3.5 bg-green-500 border-2 border-white rounded-full shadow-sm"></div>
+                                    @endif
                                 </div>
 
                                 <div class="flex-1 min-w-0">

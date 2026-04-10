@@ -317,7 +317,7 @@
             document.getElementById('modalFecha').innerHTML = `<i data-lucide="calendar" class="w-3.5 h-3.5 text-gray-400 group-hover:text-blue-500 transition-colors"></i> ${fecha}`;
             document.getElementById('modalEstatus').textContent = estatus;
             document.getElementById('modalCategoria').textContent = categoria;
-            document.getElementById('modalMapLink').href = `geo:${lat},${lng}?q=${lat},${lng}`;
+            document.getElementById('modalMapLink').href = `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
 
             const modal = document.getElementById('modalDetalles');
             modal.classList.remove('hidden');

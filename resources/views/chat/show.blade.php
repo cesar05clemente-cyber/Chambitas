@@ -106,10 +106,17 @@
                             {{ $otroUsuario->nombre_completo ?? 'Usuario' }}
                         </h2>
                         <div class="flex items-center gap-2">
-                             <span class="text-[10px] text-green-600 font-semibold uppercase tracking-wider flex items-center gap-1">
-                                <span class="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse"></span>
-                                En línea
-                             </span>
+                             @if($otroUsuario && \Illuminate\Support\Facades\Cache::has('user-is-online-' . $otroUsuario->id_usuario))
+                                 <span class="text-[10px] text-green-600 font-semibold uppercase tracking-wider flex items-center gap-1">
+                                    <span class="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse"></span>
+                                    En línea
+                                 </span>
+                             @else
+                                 <span class="text-[10px] text-gray-400 font-semibold uppercase tracking-wider flex items-center gap-1">
+                                    <span class="w-1.5 h-1.5 bg-gray-400 rounded-full"></span>
+                                    Desconectado
+                                 </span>
+                             @endif
                              <span class="text-gray-300 dark:text-slate-600">|</span>
                              <span class="text-[10px] text-gray-500 font-medium dark:text-slate-400">{{ $otroUsuario->email ?? '' }}</span>
                         </div>

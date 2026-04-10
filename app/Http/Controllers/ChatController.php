@@ -8,6 +8,7 @@ use App\Modules\ServicesAndProposals\Models\SolicitudServicio;
 use App\Modules\ServicesAndProposals\Models\PropuestaCotizacion;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 
 class ChatController extends Controller
 {
@@ -223,6 +224,9 @@ class ChatController extends Controller
         if (!$this->verificarAcceso($canal, $userId)) {
             return response()->json(['error' => 'Unauthorized'], 403);
         }
+
+        // Lógica del "Latido": Mantiene al usuario "En línea" por 1 minuto
+        \Illuminate\Support\Facades\Cache::put('user-is-online-' . $userId, true, now()->addMinutes(1));
 
         $lastId = $request->query('last_id', 0);
 
