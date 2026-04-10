@@ -311,15 +311,8 @@
         // ✅ Reemplaza la función abrirMapa en generarpropuesta.blade.php
 function abrirMapa(e, url) {
     e.preventDefault();
-    // Detectamos si es WebView de Android/iOS por el user agent
-    const isNative = /wv|WebView/i.test(navigator.userAgent) 
-        || window.Capacitor 
-        || window.capacitor
-        || navigator.userAgent.includes('chambitas');
-    
-    if (isNative) {
-        // En WebView nativo usamos location.href que Capacitor intercepta correctamente
-        window.location.href = url;
+    if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Browser) {
+        window.Capacitor.Plugins.Browser.open({ url: url });
     } else {
         window.open(url, '_blank');
     }

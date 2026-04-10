@@ -247,13 +247,8 @@
         // ✅ FIX: Abre links externos de forma compatible con Capacitor y web
         function abrirImagen(e, url) {
     e.preventDefault();
-    const isNative = /wv|WebView/i.test(navigator.userAgent)
-        || window.Capacitor
-        || window.capacitor
-        || navigator.userAgent.includes('chambitas');
-
-    if (isNative) {
-        window.location.href = url;
+    if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Browser) {
+        window.Capacitor.Plugins.Browser.open({ url: url });
     } else {
         window.open(url, '_blank');
     }

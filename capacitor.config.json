@@ -5,6 +5,6 @@
   "server": {
     "url": "https://chambitas.site",
     "cleartext": true,
-    "allowNavigation": ["chambitas.site", "*.google.com"]
+    "allowNavigation": ["chambitas.site"]
   }
 }
