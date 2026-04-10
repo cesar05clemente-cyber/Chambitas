@@ -14,13 +14,12 @@
             background-color: #f9fafb !important;
         }
         .dark .flatpickr-input {
-            background-color: #0f172a !important; /* bg-slate-900 */
+            background-color: #0f172a !important;
             color: #ffffff !important;
             border-color: #334155 !important;
         }
-        /* OK button styling */
         .flatpickr-confirm {
-            background: #2563eb !important; /* blue-600 */
+            background: #2563eb !important;
             color: white !important;
             padding: 10px !important;
             text-transform: uppercase;
@@ -28,11 +27,8 @@
             font-size: 12px;
             border-top: 1px solid #e5e7eb;
         }
-        .flatpickr-confirm svg {
-            display: none !important;
-        }
-        /* Time inputs styling */
-        .flatpickr-time .flatpickr-hour, 
+        .flatpickr-confirm svg { display: none !important; }
+        .flatpickr-time .flatpickr-hour,
         .flatpickr-time .flatpickr-minute,
         .flatpickr-time .flatpickr-am-pm {
             background-color: transparent !important;
@@ -41,48 +37,30 @@
             font-weight: bold;
             transition: all 0.2s;
         }
-        .flatpickr-time .flatpickr-hour:focus, 
+        .flatpickr-time .flatpickr-hour:focus,
         .flatpickr-time .flatpickr-minute:focus,
         .flatpickr-time .flatpickr-am-pm:focus {
             background-color: #2563eb !important;
             color: white !important;
         }
-        .flatpickr-time .numInputWrapper:hover, 
-        .flatpickr-time .flatpickr-am-pm:hover {
-            background-color: #f3f4f6 !important;
-        }
-        .flatpickr-time .arrowUp, .flatpickr-time .arrowDown {
-            color: #9ca3af !important;
-        }
-        /* Close button styling */
+        .flatpickr-time .numInputWrapper:hover,
+        .flatpickr-time .flatpickr-am-pm:hover { background-color: #f3f4f6 !important; }
+        .flatpickr-time .arrowUp, .flatpickr-time .arrowDown { color: #9ca3af !important; }
         .flatpickr-close-btn {
-            position: absolute;
-            top: 5px;
-            right: 5px;
-            cursor: pointer;
-            font-size: 20px;
-            font-weight: bold;
-            color: #ef4444; /* red-500 */
-            line-height: 1;
-            z-index: 100;
-            padding: 5px;
-            background: rgba(255,255,255,0.8);
-            border-radius: 50%;
-            width: 30px;
-            height: 30px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+            position: absolute; top: 5px; right: 5px; cursor: pointer;
+            font-size: 20px; font-weight: bold; color: #ef4444;
+            line-height: 1; z-index: 100; padding: 5px;
+            background: rgba(255,255,255,0.8); border-radius: 50%;
+            width: 30px; height: 30px; display: flex;
+            align-items: center; justify-content: center;
             box-shadow: 0 2px 4px rgba(0,0,0,0.1);
         }
-        .flatpickr-close-btn:hover {
-            background: white;
-            color: #dc2626;
-        }
+        .flatpickr-close-btn:hover { background: white; color: #dc2626; }
+
         /* ===== FLATPICKR DARK MODE OVERRIDES ===== */
         html.dark .flatpickr-calendar {
-            background: #1e293b !important; /* bg-slate-800 */
-            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5) !important;
+            background: #1e293b !important;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.5) !important;
             border: 1px solid #334155 !important;
         }
         html.dark .flatpickr-months .flatpickr-month,
@@ -104,65 +82,55 @@
         }
         html.dark span.flatpickr-weekday {
             background: #1e293b !important;
-            color: #94a3b8 !important; /* text-slate-400 */
+            color: #94a3b8 !important;
         }
-        html.dark .flatpickr-day {
-            color: #cbd5e1 !important;
-        }
-        html.dark .flatpickr-day.inRange, 
-        html.dark .flatpickr-day.prevMonthDay.inRange, 
-        html.dark .flatpickr-day.nextMonthDay.inRange, 
-        html.dark .flatpickr-day:hover, 
-        html.dark .flatpickr-day.prevMonthDay:hover, 
-        html.dark .flatpickr-day.nextMonthDay:hover, 
+        html.dark .flatpickr-day { color: #cbd5e1 !important; }
+        html.dark .flatpickr-day.inRange,
+        html.dark .flatpickr-day.prevMonthDay.inRange,
+        html.dark .flatpickr-day.nextMonthDay.inRange,
+        html.dark .flatpickr-day:hover,
+        html.dark .flatpickr-day.prevMonthDay:hover,
+        html.dark .flatpickr-day.nextMonthDay:hover,
         html.dark .flatpickr-day:focus {
             background: #334155 !important;
             border-color: #334155 !important;
             color: #fff !important;
         }
-        html.dark .flatpickr-day.today {
-            border-color: #3b82f6 !important;
-        }
-        html.dark .flatpickr-day.selected, 
-        html.dark .flatpickr-day.startRange, 
+        html.dark .flatpickr-day.today { border-color: #3b82f6 !important; }
+        html.dark .flatpickr-day.selected,
+        html.dark .flatpickr-day.startRange,
         html.dark .flatpickr-day.endRange,
-        html.dark .flatpickr-day.selected.inRange, 
-        html.dark .flatpickr-day.startRange.inRange, 
-        html.dark .flatpickr-day.endRange.inRange, 
-        html.dark .flatpickr-day.selected:focus, 
-        html.dark .flatpickr-day.startRange:focus, 
-        html.dark .flatpickr-day.endRange:focus, 
-        html.dark .flatpickr-day.selected:hover, 
-        html.dark .flatpickr-day.startRange:hover, 
-        html.dark .flatpickr-day.endRange:hover, 
-        html.dark .flatpickr-day.selected.prevMonthDay, 
-        html.dark .flatpickr-day.startRange.prevMonthDay, 
-        html.dark .flatpickr-day.endRange.prevMonthDay, 
-        html.dark .flatpickr-day.selected.nextMonthDay, 
-        html.dark .flatpickr-day.startRange.nextMonthDay, 
+        html.dark .flatpickr-day.selected.inRange,
+        html.dark .flatpickr-day.startRange.inRange,
+        html.dark .flatpickr-day.endRange.inRange,
+        html.dark .flatpickr-day.selected:focus,
+        html.dark .flatpickr-day.startRange:focus,
+        html.dark .flatpickr-day.endRange:focus,
+        html.dark .flatpickr-day.selected:hover,
+        html.dark .flatpickr-day.startRange:hover,
+        html.dark .flatpickr-day.endRange:hover,
+        html.dark .flatpickr-day.selected.prevMonthDay,
+        html.dark .flatpickr-day.startRange.prevMonthDay,
+        html.dark .flatpickr-day.endRange.prevMonthDay,
+        html.dark .flatpickr-day.selected.nextMonthDay,
+        html.dark .flatpickr-day.startRange.nextMonthDay,
         html.dark .flatpickr-day.endRange.nextMonthDay {
             background: #2563eb !important;
             border-color: #2563eb !important;
             color: #fff !important;
         }
-        html.dark .flatpickr-day.flatpickr-disabled {
-            color: #475569 !important;
-        }
+        html.dark .flatpickr-day.flatpickr-disabled { color: #475569 !important; }
         html.dark .flatpickr-time {
             border-top: 1px solid #334155 !important;
             background: #1e293b !important;
         }
         html.dark .flatpickr-time .numInput,
         html.dark .flatpickr-time .flatpickr-am-pm,
-        html.dark .flatpickr-time .flatpickr-time-separator {
-            color: #f8fafc !important;
-        }
-        html.dark .flatpickr-time .numInputWrapper:hover, 
-        html.dark .flatpickr-time .flatpickr-am-pm:hover {
-            background: #334155 !important;
-        }
+        html.dark .flatpickr-time .flatpickr-time-separator { color: #f8fafc !important; }
+        html.dark .flatpickr-time .numInputWrapper:hover,
+        html.dark .flatpickr-time .flatpickr-am-pm:hover { background: #334155 !important; }
         html.dark .flatpickr-confirm {
-            background: #1d4ed8 !important; /* bg-blue-700 */
+            background: #1d4ed8 !important;
             border-top: 1px solid #334155 !important;
         }
         html.dark .flatpickr-close-btn {
@@ -174,14 +142,10 @@
             background: #1e293b !important;
             color: #ef4444 !important;
         }
-        html.dark .flatpickr-months .flatpickr-prev-month svg, 
-        html.dark .flatpickr-months .flatpickr-next-month svg {
-            fill: #94a3b8 !important;
-        }
-        html.dark .flatpickr-months .flatpickr-prev-month:hover svg, 
-        html.dark .flatpickr-months .flatpickr-next-month:hover svg {
-            fill: #f8fafc !important;
-        }
+        html.dark .flatpickr-months .flatpickr-prev-month svg,
+        html.dark .flatpickr-months .flatpickr-next-month svg { fill: #94a3b8 !important; }
+        html.dark .flatpickr-months .flatpickr-prev-month:hover svg,
+        html.dark .flatpickr-months .flatpickr-next-month:hover svg { fill: #f8fafc !important; }
     </style>
 @endpush
 
@@ -202,14 +166,13 @@
         </div>
 
         @php
-            // Verificar cuántas propuestas ha enviado este chambeador a esta solicitud
             $propuestasEnviadas = \App\Modules\ServicesAndProposals\Models\PropuestaCotizacion::where('id_solicitud', $solicitud['id'])
                 ->where('id_tecnico_usuario', Auth::id())
                 ->get();
 
-            $totalEnviadas  = $propuestasEnviadas->count();
-            $tieneActiva    = $propuestasEnviadas->whereIn('id_estatus_propuesta', [1, 2, 4, 5])->count() > 0;
-            $bloqueado      = $totalEnviadas >= 2 || $tieneActiva;
+            $totalEnviadas    = $propuestasEnviadas->count();
+            $tieneActiva      = $propuestasEnviadas->whereIn('id_estatus_propuesta', [1, 2, 4, 5])->count() > 0;
+            $bloqueado        = $totalEnviadas >= 2 || $tieneActiva;
             $esSegundoIntento = $totalEnviadas === 1 && !$tieneActiva;
         @endphp
 
@@ -220,7 +183,7 @@
             </div>
         @endif
 
-        {{-- ✅ Aviso de segundo intento --}}
+        {{-- Aviso de segundo intento --}}
         @if($esSegundoIntento)
             <div class="mb-6 p-4 bg-yellow-50 border border-yellow-300 text-yellow-800 dark:bg-yellow-900/30 dark:border-yellow-700 dark:text-yellow-400 rounded-xl flex items-start gap-3">
                 <i data-lucide="alert-triangle" class="w-5 h-5 shrink-0 mt-0.5 text-yellow-600 dark:text-yellow-500"></i>
@@ -231,7 +194,7 @@
             </div>
         @endif
 
-        {{-- ✅ Bloqueado — ya usó los 2 intentos --}}
+        {{-- Bloqueado — ya usó los 2 intentos --}}
         @if($bloqueado && $totalEnviadas >= 2)
             <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-10 text-center dark:bg-slate-800 dark:border-slate-700">
                 <i data-lucide="ban" class="w-12 h-12 mx-auto text-red-300 dark:text-red-500/50 mb-3"></i>
@@ -243,7 +206,7 @@
                 </a>
             </div>
 
-        {{-- ✅ Bloqueado — tiene una propuesta activa --}}
+        {{-- Bloqueado — tiene una propuesta activa --}}
         @elseif($bloqueado && $tieneActiva)
             <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-10 text-center dark:bg-slate-800 dark:border-slate-700">
                 <i data-lucide="clock" class="w-12 h-12 mx-auto text-yellow-300 dark:text-yellow-500/50 mb-3"></i>
@@ -303,23 +266,22 @@
             </div>
 
             <!-- Ubicación del Servicio -->
-            <!-- Ubicación del Servicio (Corregido para App) -->
             @php
                 $lat = $solicitud['latitud'] ?? 19.4270245;
                 $lon = $solicitud['longitud'] ?? -99.1676647;
-                // AQUI ESTABA EL ERROR: Le faltaba el $ a mapUrlSeguro
-                $mapUrlSeguro = "https://www.google.com/maps/search/?api=1&query={$lat},{$lon}";
+                $mapUrl = "https://www.google.com/maps/search/?api=1&query={$lat},{$lon}";
             @endphp
             <div>
                 <label class="block text-gray-800 dark:text-white font-bold mb-2 ml-1">Ubicación del Servicio</label>
-                
-                <!-- Botón en lugar de iframe -->
-                <a href="{{ $mapUrlSeguro }}" target="_blank" 
+
+                {{-- ✅ FIX: onclick maneja Capacitor vs web. Sin target="_blank" que rompe el WebView --}}
+                <a href="{{ $mapUrl }}"
+                   onclick="abrirMapa(event, '{{ $mapUrl }}')"
                    class="w-full h-24 bg-blue-50 border-2 border-dashed border-blue-300 rounded-xl flex flex-col items-center justify-center hover:bg-blue-100 transition-colors dark:bg-slate-800 dark:border-slate-600 dark:hover:bg-slate-700">
                     <i data-lucide="map" class="w-6 h-6 text-blue-600 dark:text-blue-400 mb-1"></i>
                     <span class="font-bold text-blue-700 dark:text-blue-300 text-sm">Ver mapa en Google Maps</span>
                 </a>
-                
+
                 <p class="text-sm text-gray-500 dark:text-slate-400 mt-2 ml-1 flex items-center">
                     <i data-lucide="map-pin" class="w-4 h-4 mr-1 text-blue-600 dark:text-blue-400"></i>
                     {{ $solicitud['ubicacion_nombre'] ?? 'Ubicación aproximada del cliente' }}
@@ -345,19 +307,29 @@
     <script src="https://npmcdn.com/flatpickr/dist/l10n/es.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/plugins/confirmDate/confirmDate.js"></script>
     <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            // Extraer fecha requerida de la descripción (si existe)
+        // ✅ FIX: Abre el mapa de forma compatible con Capacitor y navegadores web
+        function abrirMapa(e, url) {
+            e.preventDefault();
+            if (window.Capacitor || window.capacitor) {
+                // En Capacitor usamos _system para que Android lo maneje como intent externo
+                window.open(url, '_system');
+            } else {
+                // En web normal abre en nueva pestaña
+                window.open(url, '_blank');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+
             @php
-                // Nota: $solicitud['descripcion'] es el campo que suele venir del controlador
-                $rawDesc = $solicitud['descripcion'] ?? $solicitud['descripcion_detallada'] ?? '';
+                $rawDesc     = $solicitud['descripcion'] ?? $solicitud['descripcion_detallada'] ?? '';
                 $fechaReqRaw = \Illuminate\Support\Str::after($rawDesc, "Fecha requerida: ");
                 $hasFechaReq = !empty($fechaReqRaw) && $fechaReqRaw !== $rawDesc;
-                $defaultDate = "new Date()"; // Por defecto hoy
+                $defaultDate = "new Date()";
 
                 if ($hasFechaReq) {
                     try {
-                        // El formato guardado es Y-m-d H:i, Carbon lo entiende directo
-                        $carbonDate = \Carbon\Carbon::parse($fechaReqRaw);
+                        $carbonDate  = \Carbon\Carbon::parse($fechaReqRaw);
                         $defaultDate = "'" . $carbonDate->format('Y-m-d H:i') . "'";
                     } catch (\Exception $e) {
                         $defaultDate = "new Date()";
@@ -365,7 +337,6 @@
                 }
             @endphp
 
-            // Inicializar Flatpickr
             flatpickr("#fecha_llegada", {
                 enableTime: true,
                 dateFormat: "Y-m-d H:i",
@@ -384,52 +355,39 @@
                         theme: "material_blue"
                     })
                 ],
-                onReady: function(selectedDates, dateStr, instance) {
+                onReady: function (selectedDates, dateStr, instance) {
                     const closeBtn = document.createElement("div");
                     closeBtn.innerHTML = "&times;";
                     closeBtn.className = "flatpickr-close-btn";
                     closeBtn.title = "Cerrar";
-                    closeBtn.onclick = function() {
-                        instance.close();
-                    };
+                    closeBtn.onclick = () => instance.close();
                     instance.calendarContainer.appendChild(closeBtn);
                 }
             });
 
-            // Restricción para el campo de precio (evitar e, +, -, .)
+            // Restricción precio
             const precioInput = document.querySelector('input[name="precio"]');
             if (precioInput) {
                 precioInput.addEventListener('keydown', (e) => {
-                    if (['e', 'E', '+', '-'].includes(e.key)) {
-                        e.preventDefault();
-                    }
+                    if (['e', 'E', '+', '-'].includes(e.key)) e.preventDefault();
                 });
                 precioInput.addEventListener('input', () => {
-                    if (precioInput.value.length > 6) {
-                        precioInput.value = precioInput.value.slice(0, 6);
-                    }
+                    if (precioInput.value.length > 6) precioInput.value = precioInput.value.slice(0, 6);
                     precioInput.value = precioInput.value.replace(/[eE\+\-]/g, '');
                 });
             }
 
             // Character Counter
-            const descArea = document.getElementById('descripcion');
+            const descArea  = document.getElementById('descripcion');
             const countSpan = document.getElementById('char-count');
-            
+
             function updateCounter() {
                 const len = descArea.value.length;
                 countSpan.textContent = `${len} / 450`;
-                
-                // Reiniciar clases limpiando ambas paletas
                 countSpan.classList.remove('text-gray-400', 'text-orange-500', 'text-red-500', 'dark:text-slate-500', 'dark:text-orange-400', 'dark:text-red-400');
-                
-                if (len >= 450) {
-                    countSpan.classList.add('text-red-500', 'dark:text-red-400');
-                } else if (len >= 420) {
-                    countSpan.classList.add('text-orange-500', 'dark:text-orange-400');
-                } else {
-                    countSpan.classList.add('text-gray-400', 'dark:text-slate-500');
-                }
+                if (len >= 450)      countSpan.classList.add('text-red-500', 'dark:text-red-400');
+                else if (len >= 420) countSpan.classList.add('text-orange-500', 'dark:text-orange-400');
+                else                 countSpan.classList.add('text-gray-400', 'dark:text-slate-500');
             }
             descArea.addEventListener('input', updateCounter);
             updateCounter();

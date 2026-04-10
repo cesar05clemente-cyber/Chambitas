@@ -8,8 +8,8 @@
         <!-- Header Navigation -->
         <div class="mb-6">
             @php
-                $backUrl = request('from') === 'mis-trabajos' 
-                    ? route('chambeador.mis-trabajos') 
+                $backUrl = request('from') === 'mis-trabajos'
+                    ? route('chambeador.mis-trabajos')
                     : route('chambeador.servicios', ['cat' => request('cat')]);
             @endphp
             <a href="{{ $backUrl }}"
@@ -21,12 +21,11 @@
 
         <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden dark:bg-slate-800 dark:border-slate-700">
 
-            <!-- Job Header / Map Placeholder -->
+            <!-- Job Header -->
             <div class="h-48 bg-yellow-500 relative">
                 <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent flex items-end p-6">
                     <div>
-                        <span
-                            class="inline-block px-3 py-1 bg-white/20 backdrop-blur-md text-white text-xs font-bold rounded-full mb-2 border border-white/30">
+                        <span class="inline-block px-3 py-1 bg-white/20 backdrop-blur-md text-white text-xs font-bold rounded-full mb-2 border border-white/30">
                             {{ $solicitud->categoria->nombre_servicio ?? 'General' }}
                         </span>
                         <h1 class="text-2xl md:text-3xl font-black text-white leading-tight">
@@ -39,16 +38,20 @@
             <div class="p-6 md:p-8">
 
                 <!-- Client Info -->
-                <a href="{{ route('chambeador.cliente.perfil', ['id' => $solicitud->cliente->id_usuario ?? 0, 'solicitud' => $solicitud->id_solicitud, 'from' => request('from')]) }}" class="flex items-center gap-4 mb-8 pb-8 border-b border-gray-100 group hover:bg-gray-50 p-4 -ml-4 rounded-xl transition-colors cursor-pointer dark:border-slate-700 dark:hover:bg-slate-700/50">
+                <a href="{{ route('chambeador.cliente.perfil', ['id' => $solicitud->cliente->id_usuario ?? 0, 'solicitud' => $solicitud->id_solicitud, 'from' => request('from')]) }}"
+                    class="flex items-center gap-4 mb-8 pb-8 border-b border-gray-100 group hover:bg-gray-50 p-4 -ml-4 rounded-xl transition-colors cursor-pointer dark:border-slate-700 dark:hover:bg-slate-700/50">
                     @if($solicitud->cliente->avatar ?? false)
-                        <img src="{{ $solicitud->cliente->avatar }}" alt="Avatar" class="w-14 h-14 rounded-full object-cover border border-gray-100 dark:border-slate-600">
+                        <img src="{{ $solicitud->cliente->avatar }}" alt="Avatar"
+                            class="w-14 h-14 rounded-full object-cover border border-gray-100 dark:border-slate-600">
                     @else
                         <div class="w-14 h-14 bg-gray-200 rounded-full flex items-center justify-center text-xl font-bold text-gray-500 dark:bg-slate-700 dark:text-slate-400 border border-gray-100 dark:border-slate-600">
                             {{ substr($solicitud->cliente->nombre_completo ?? 'C', 0, 1) }}
                         </div>
                     @endif
                     <div class="flex-1">
-                        <h3 class="font-bold text-lg text-gray-900 group-hover:text-blue-600 transition-colors dark:text-white dark:group-hover:text-blue-400">{{ $solicitud->cliente->nombre_completo ?? 'Cliente Anónimo' }}</h3>
+                        <h3 class="font-bold text-lg text-gray-900 group-hover:text-blue-600 transition-colors dark:text-white dark:group-hover:text-blue-400">
+                            {{ $solicitud->cliente->nombre_completo ?? 'Cliente Anónimo' }}
+                        </h3>
                         <div class="flex items-center text-sm text-gray-500 dark:text-slate-400">
                             <i data-lucide="map-pin" class="w-4 h-4 mr-1"></i>
                             <span>{{ $solicitud->cliente->ubicacion_nombre ?? 'Ubicación proporcionada' }}</span>
@@ -57,10 +60,10 @@
                         </div>
                     </div>
                     @if(!$tienePropuesta)
-                    <div class="ml-auto text-right flex-shrink-0">
-                        <p class="text-sm text-gray-500 dark:text-slate-400">Presupuesto</p>
-                        <p class="text-2xl font-black text-green-600 dark:text-green-400">${{ number_format($solicitud->presupuesto_estimado, 2) }}</p>
-                    </div>
+                        <div class="ml-auto text-right flex-shrink-0">
+                            <p class="text-sm text-gray-500 dark:text-slate-400">Presupuesto</p>
+                            <p class="text-2xl font-black text-green-600 dark:text-green-400">${{ number_format($solicitud->presupuesto_estimado, 2) }}</p>
+                        </div>
                     @else
                         <i data-lucide="chevron-right" class="w-6 h-6 text-gray-300 group-hover:text-blue-500 transition-colors ml-auto mr-4 dark:text-slate-600 dark:group-hover:text-blue-400"></i>
                     @endif
@@ -69,9 +72,8 @@
                 <!-- Job Description -->
                 @php
                     $descripcionPura = Str::before($solicitud->descripcion_detallada, "\n\nFecha requerida:");
-                    $fechaReqRaw = Str::after($solicitud->descripcion_detallada, "\n\nFecha requerida: ");
-                    $fechaReqMatch = null;
-                    
+                    $fechaReqRaw     = Str::after($solicitud->descripcion_detallada, "\n\nFecha requerida: ");
+                    $fechaReqMatch   = null;
                     if (!empty($fechaReqRaw) && $fechaReqRaw !== $solicitud->descripcion_detallada) {
                         try {
                             $fechaReqMatch = \Carbon\Carbon::parse($fechaReqRaw)->locale('es')->translatedFormat('l d \d\e F, h:i A');
@@ -80,12 +82,38 @@
                         }
                     }
                 @endphp
+
                 <div class="mb-8">
                     <h3 class="font-bold text-lg text-gray-900 mb-3 dark:text-white">Detalles del trabajo</h3>
                     <p class="text-gray-600 leading-relaxed whitespace-pre-line dark:text-slate-400">
                         {{ $descripcionPura }}
                     </p>
                 </div>
+
+                <!-- ✅ IMÁGENES DE LA SOLICITUD -->
+                @php
+                    $imagenes = json_decode($solicitud->imagenes ?? '[]', true) ?? [];
+                @endphp
+                @if(!empty($imagenes))
+                    <div class="mb-8">
+                        <h3 class="font-bold text-lg text-gray-900 mb-3 dark:text-white flex items-center gap-2">
+                            <i data-lucide="image" class="w-5 h-5 text-blue-500"></i>
+                            Fotos del problema
+                        </h3>
+                        <div class="flex flex-wrap gap-3">
+                            @foreach($imagenes as $index => $url)
+                                {{-- ✅ FIX: onclick maneja Capacitor vs web. Sin target="_blank" --}}
+                                <a href="{{ $url }}"
+                                   onclick="abrirImagen(event, '{{ $url }}')"
+                                   class="block w-28 h-28 rounded-xl overflow-hidden border-2 border-gray-100 dark:border-slate-700 hover:border-blue-400 transition-all shadow-sm hover:shadow-md">
+                                    <img src="{{ $url }}" alt="Foto {{ $index + 1 }}"
+                                        class="w-full h-full object-cover">
+                                </a>
+                            @endforeach
+                        </div>
+                        <p class="text-xs text-gray-400 dark:text-slate-500 mt-2">Toca una imagen para verla en tamaño completo.</p>
+                    </div>
+                @endif
 
                 <!-- Job Stats -->
                 <div class="grid grid-cols-2 md:grid-cols-3 gap-4 mb-8">
@@ -158,22 +186,22 @@
                     @else
                         @php
                             $categoriaAOficio = [
-                                'Plomeria' => 'Plomeria',
+                                'Plomeria'     => 'Plomeria',
                                 'Electricidad' => 'Electricidad',
-                                'Carpinteria' => 'Carpinteria',
-                                'Albañileria' => 'Albañileria',
-                                'Pintura' => 'Pintura',
-                                'Jardineria' => 'Jardineria',
-                                'Limpieza' => 'Limpieza',
-                                'Mecanica' => 'Mecanica',
-                                'Tecnologia' => 'Tecnologia',
-                                'Herreria' => 'Herreria',
-                                'Cerrajeria' => 'Cerrajeria',
+                                'Carpinteria'  => 'Carpinteria',
+                                'Albañileria'  => 'Albañileria',
+                                'Pintura'      => 'Pintura',
+                                'Jardineria'   => 'Jardineria',
+                                'Limpieza'     => 'Limpieza',
+                                'Mecanica'     => 'Mecanica',
+                                'Tecnologia'   => 'Tecnologia',
+                                'Herreria'     => 'Herreria',
+                                'Cerrajeria'   => 'Cerrajeria',
                             ];
                             $oficioRequerido = $categoriaAOficio[$solicitud->categoria->nombre_servicio ?? ''] ?? null;
-                            $userOficio = auth()->user()->oficio;
+                            $userOficio      = auth()->user()->oficio;
                         @endphp
-                        
+
                         @if(empty($userOficio) || strtolower($userOficio) === 'otro')
                             <div class="p-4 bg-orange-50 border border-orange-200 rounded-xl mb-2">
                                 <p class="text-sm text-orange-800 font-medium mb-3">
@@ -183,13 +211,13 @@
                                 <a href="{{ route('chambeador.miperfiledit') }}"
                                     class="block w-full py-3 bg-orange-500 hover:bg-orange-600 text-white font-bold rounded-xl text-center transition-colors shadow-sm">
                                     Configurar Oficio Ahora
-                                </a&gt;
+                                </a>
                             </div>
                         @elseif($oficioRequerido && $userOficio !== $oficioRequerido)
                             <div class="p-4 bg-red-50 border border-red-200 rounded-xl mb-2">
                                 <p class="text-sm text-red-800 font-medium mb-3">
                                     <i data-lucide="alert-triangle" class="w-4 h-4 inline mr-1"></i>
-                                    Este trabajo requiere un especialista en <strong>{{ $oficioRequerido }}</strong>. Tu oficio actual es <strong>{{ $userOficio }}</strong>. No puedes postularte a menos que cambies tu oficio en tu perfil.
+                                    Este trabajo requiere un especialista en <strong>{{ $oficioRequerido }}</strong>. Tu oficio actual es <strong>{{ $userOficio }}</strong>.
                                 </p>
                                 <a href="{{ route('chambeador.miperfiledit') }}"
                                     class="block w-full py-3 bg-red-500 hover:bg-red-600 text-white font-bold rounded-xl text-center transition-colors shadow-sm">
@@ -202,6 +230,7 @@
                                 Postular a este trabajo
                             </a>
                         @endif
+
                         <button type="button" onclick="window.history.back()"
                             class="w-full py-3 text-gray-500 font-medium hover:bg-gray-50 rounded-xl transition-colors dark:text-slate-400 dark:hover:bg-slate-700/50 dark:hover:text-white">
                             Ignorar por ahora
@@ -214,36 +243,41 @@
     </div>
 
     @push('scripts')
-        <script>
-            document.querySelectorAll('.form-cancelar-propuesta').forEach(form => {
-                form.addEventListener('submit', function(e) {
-                    e.preventDefault();
-                    const btn = this.querySelector('button[type="submit"]');
-                    const text = btn ? btn.getAttribute('data-mensaje') : "¿Estás seguro de realizar esta acción?";
-                    
-                    Swal.fire({
-                        title: '¿Estás seguro?',
-                        text: text,
-                        icon: 'warning',
-                        width: '22rem',
-                        showCancelButton: true,
-                        confirmButtonColor: '#3085d6',
-                        cancelButtonColor: '#d33',
-                        confirmButtonText: 'Sí, continuar',
-                        cancelButtonText: 'Cancelar',
-                        reverseButtons: true,
-                        customClass: {
-                            popup: 'rounded-3xl shadow-2xl',
-                            confirmButton: 'rounded-xl font-bold py-2 px-4 text-sm',
-                            cancelButton: 'rounded-xl font-bold py-2 px-4 text-sm'
-                        }
-                    }).then((result) => {
-                        if (result.isConfirmed) {
-                            this.submit();
-                        }
-                    });
-                });
+    <script>
+        // ✅ FIX: Abre links externos de forma compatible con Capacitor y web
+        function abrirImagen(e, url) {
+            e.preventDefault();
+            if (window.Capacitor || window.capacitor) {
+                window.open(url, '_system');
+            } else {
+                window.open(url, '_blank');
+            }
+        }
+
+        document.querySelectorAll('.form-cancelar-propuesta').forEach(form => {
+            form.addEventListener('submit', function (e) {
+                e.preventDefault();
+                const btn  = this.querySelector('button[type="submit"]');
+                const text = btn ? btn.getAttribute('data-mensaje') : '¿Estás seguro de realizar esta acción?';
+                Swal.fire({
+                    title: '¿Estás seguro?',
+                    text: text,
+                    icon: 'warning',
+                    width: '22rem',
+                    showCancelButton: true,
+                    confirmButtonColor: '#3085d6',
+                    cancelButtonColor: '#d33',
+                    confirmButtonText: 'Sí, continuar',
+                    cancelButtonText: 'Cancelar',
+                    reverseButtons: true,
+                    customClass: {
+                        popup: 'rounded-3xl shadow-2xl',
+                        confirmButton: 'rounded-xl font-bold py-2 px-4 text-sm',
+                        cancelButton: 'rounded-xl font-bold py-2 px-4 text-sm'
+                    }
+                }).then((result) => { if (result.isConfirmed) this.submit(); });
             });
-        </script>
+        });
+    </script>
     @endpush
 @endsection
