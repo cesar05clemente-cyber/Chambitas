@@ -107,6 +107,7 @@ class ClienteController extends Controller
     public function chambitasCercanas(Request $request)
     {
         $query = User::where('id_rol', 2)
+            ->where('id_usuario', '!=', Auth::id())
             ->with(['kycVerification', 'categorias', 'expediente'])
             ->withAvg('resenasRecibidas as promedio_real', 'puntuacion_estrellas');
 
