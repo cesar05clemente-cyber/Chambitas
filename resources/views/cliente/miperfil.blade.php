@@ -79,7 +79,7 @@
                 </div>
                 <p class="text-[10px] text-orange-500 font-bold mb-8 italic dark:text-orange-400">
                     Miembro desde
-                    {{ $user->fecha_registro ? \Carbon\Carbon::parse($user->fecha_registro)->diffForHumans() : 'hace un momento' }}
+                    {{ $user->fecha_registro ? \Carbon\Carbon::parse($user->fecha_registro)->locale('es')->diffForHumans() : 'hace un momento' }}
                 </p>
 
                 <div class="space-y-6">

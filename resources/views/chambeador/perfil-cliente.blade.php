@@ -105,8 +105,6 @@
                     <span class="text-gray-500 font-medium whitespace-nowrap dark:text-slate-400">Miembro desde {{ $cliente->created_at ? \Carbon\Carbon::parse($cliente->created_at)->year : 'recién' }}</span>
                     <div class="hidden md:block h-4 w-px bg-gray-300 dark:bg-slate-600"></div>
                     <span class="text-blue-600 font-bold bg-blue-50 px-3 py-1 rounded-full whitespace-nowrap dark:bg-blue-900/30 dark:text-blue-400">Cliente</span>
-                    <div class="hidden md:block h-4 w-px bg-gray-300 dark:bg-slate-600"></div>
-                    <span class="text-gray-500 font-medium whitespace-nowrap dark:text-slate-400">{{ $totalTrabajos }} Trabajos Publicados</span>
                 </div>
             </div>
 

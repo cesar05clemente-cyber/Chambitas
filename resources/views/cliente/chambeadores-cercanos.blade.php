@@ -64,7 +64,7 @@
         <div class="flex-1 pt-4 w-full">
             <div class="mb-4">
                 <p class="text-xs text-orange-500 font-bold mb-6 italic dark:text-orange-400">
-                    Miembro desde {{ \Carbon\Carbon::parse($chambeador->fecha_registro)->diffForHumans() }}
+                    Miembro desde {{ \Carbon\Carbon::parse($chambeador->fecha_registro)->locale('es')->diffForHumans() }}
                 </p>
 
                 <div class="space-y-8">
