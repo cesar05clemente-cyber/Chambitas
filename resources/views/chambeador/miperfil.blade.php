@@ -5,7 +5,7 @@
 @section('header-title', 'Mi Perfil')
 
 @section('content')
-    <div class="max-w-7xl mx-auto flex flex-col md:flex-row gap-12">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row gap-12 pb-24 md:pb-12">
 
         <!-- Columna Izquierda: Tarjeta de Perfil -->
         <div class="w-full md:w-80 flex flex-col items-center">
