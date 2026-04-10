@@ -308,7 +308,8 @@
                 $lat = $solicitud['latitud'] ?? 19.4270245;
                 $lon = $solicitud['longitud'] ?? -99.1676647;
                 // Enlace seguro que no crashea en Android
-                $mapUrlSeguro = "https://www.google.com/maps/search/?api=1&query={$lat},{$lon}";
+                // El esquema 'geo:' le dice a Android que abra directamente la app de mapas sin pasar por el navegador
+                mapUrlSeguro = "geo:{$lat},{$lon}?q={$lat},{$lon}";
             @endphp
             <div>
                 <label class="block text-gray-800 dark:text-white font-bold mb-2 ml-1">Ubicación del Servicio</label>
