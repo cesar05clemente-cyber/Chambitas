@@ -23,13 +23,14 @@
 
 @section('content')
     <div class="flex-1 flex items-center justify-center p-4 md:p-8 dark:bg-slate-950 transition-colors duration-300">
-        <div class="bg-blue-600 w-full max-w-lg rounded-3xl shadow-2xl p-8 md:p-12 dark:bg-slate-900 dark:border dark:border-blue-600/30">
+        <div
+            class="bg-blue-600 w-full max-w-lg rounded-3xl shadow-2xl p-8 md:p-12 dark:bg-slate-900 dark:border dark:border-blue-600/30">
 
             <!-- Header -->
             <div class="text-center mb-8">
                 <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-white mb-4 dark:bg-slate-800">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-blue-600 dark:text-blue-400" fill="none" viewBox="0 0 24 24"
-                        stroke="currentColor">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-blue-600 dark:text-blue-400" fill="none"
+                        viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                     </svg>
@@ -47,7 +48,8 @@
 
                 <!-- Full Name -->
                 <div>
-                    <label class="block text-white font-semibold ml-1 mb-1 text-sm dark:text-blue-400">Nombre completo</label>
+                    <label class="block text-white font-semibold ml-1 mb-1 text-sm dark:text-blue-400">Nombre
+                        completo</label>
                     <input type="text" name="nombre_completo" id="nombre_completo" value="{{ old('nombre_completo') }}"
                         required
                         class="w-full px-4 py-3 bg-white rounded-xl border-none focus:ring-2 focus:ring-yellow-400 outline-none shadow-sm text-gray-900 @error('nombre_completo') ring-2 ring-red-500 @enderror dark:bg-slate-800 dark:text-white dark:placeholder-slate-500"
@@ -60,7 +62,8 @@
 
                 <!-- Email -->
                 <div>
-                    <label class="block text-white font-semibold ml-1 mb-1 text-sm dark:text-blue-400">Correo electrónico</label>
+                    <label class="block text-white font-semibold ml-1 mb-1 text-sm dark:text-blue-400">Correo
+                        electrónico</label>
                     <input type="email" name="email" value="{{ old('email') }}" required
                         class="w-full px-4 py-3 bg-white rounded-xl border-none focus:ring-2 focus:ring-yellow-400 outline-none shadow-sm text-gray-900 @error('email') ring-2 ring-red-500 @enderror dark:bg-slate-800 dark:text-white dark:placeholder-slate-500"
                         placeholder="ejemplo@correo.com">
@@ -82,24 +85,31 @@
                 </div>
 
                 <!-- Ubicación -->
-                <div class="bg-blue-700/40 p-5 rounded-2xl border border-blue-400/50 space-y-4 dark:bg-slate-800/40 dark:border-slate-700">
-                    <label class="block text-white font-bold ml-1 mb-1 text-sm uppercase tracking-wider text-blue-100 dark:text-blue-400">Ubicación</label>
-                    
+                <div
+                    class="bg-blue-700/40 p-5 rounded-2xl border border-blue-400/50 space-y-4 dark:bg-slate-800/40 dark:border-slate-700">
+                    <label
+                        class="block text-white font-bold ml-1 mb-1 text-sm uppercase tracking-wider text-blue-100 dark:text-blue-400">Ubicación</label>
+
                     <div class="space-y-1">
-                        <label class="block text-xs font-semibold text-blue-200 ml-1 dark:text-slate-400">Nombre del lugar (Automático)</label>
+                        <label class="block text-xs font-semibold text-blue-200 ml-1 dark:text-slate-400">Nombre del lugar
+                            (Automático)</label>
                         <input type="text" name="ubicacion_nombre" id="ubicacion_nombre"
                             value="{{ old('ubicacion_nombre') }}" placeholder="Presiona 'Obtener' para llenar"
                             class="w-full px-4 py-3 bg-white/90 border-none rounded-xl focus:ring-yellow-400 outline-none shadow-sm text-gray-900 cursor-not-allowed dark:bg-slate-700 dark:text-white"
                             readonly required>
-                        @error('ubicacion_nombre') <p class="text-red-300 text-xs mt-1 ml-1 font-semibold">{{ $message }}</p> @enderror
+                        @error('ubicacion_nombre') <p class="text-red-300 text-xs mt-1 ml-1 font-semibold">{{ $message }}
+                        </p> @enderror
                     </div>
 
                     {{-- Hidden coord inputs --}}
-                    <input type="hidden" name="coordenada_latitud" id="coordenada_latitud" value="{{ old('coordenada_latitud') }}">
-                    <input type="hidden" name="coordenada_longitud" id="coordenada_longitud" value="{{ old('coordenada_longitud') }}">
+                    <input type="hidden" name="coordenada_latitud" id="coordenada_latitud"
+                        value="{{ old('coordenada_latitud') }}">
+                    <input type="hidden" name="coordenada_longitud" id="coordenada_longitud"
+                        value="{{ old('coordenada_longitud') }}">
 
                     {{-- Geo Status & Button --}}
-                    <div class="bg-blue-900/40 text-blue-100 p-3 rounded-xl text-sm flex items-center gap-2 border border-blue-400/30 dark:border-slate-600" id="geo-status">
+                    <div class="bg-blue-900/40 text-blue-100 p-3 rounded-xl text-sm flex items-center gap-2 border border-blue-400/30 dark:border-slate-600"
+                        id="geo-status">
                         <i data-lucide="map-pin" class="w-5 h-5 shrink-0 text-blue-300 dark:text-blue-400"></i>
                         <span id="geo-text" class="font-medium text-xs">Obtener mi ubicación actual automáticamente</span>
                         <button type="button" id="geo-btn"
@@ -110,13 +120,17 @@
 
                     {{-- Mapa preview + Botón Abrir en Maps --}}
                     <div id="map-container" class="hidden space-y-2">
-                        <div class="border-2 border-blue-400/30 rounded-2xl overflow-hidden w-full h-40 shadow-inner dark:border-slate-700">
-                            <iframe id="map-iframe" src="" width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                        <div
+                            class="border-2 border-blue-400/30 rounded-2xl overflow-hidden w-full h-40 shadow-inner dark:border-slate-700">
+                            <iframe id="map-iframe" src="" width="100%" height="100%" style="border:0;" allowfullscreen=""
+                                loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
                         </div>
                         <a id="maps-btn" href="#" target="_blank"
                             class="flex items-center justify-center gap-2 w-full py-2.5 bg-white/10 hover:bg-white/20 border border-blue-400/40 text-white text-xs font-bold rounded-xl transition dark:bg-slate-800/40 dark:border-slate-700 dark:text-slate-300">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-green-300 dark:text-green-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/>
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-green-300 dark:text-green-400"
+                                fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
                             </svg>
                             Abrir en Maps
                         </a>
@@ -126,20 +140,21 @@
                 <!-- Passwords -->
                 <div class="grid grid-cols-1 gap-4">
                     <div>
-                        <label class="block text-white font-semibold ml-1 mb-1 text-sm dark:text-blue-400">Contraseña</label>
+                        <label
+                            class="block text-white font-semibold ml-1 mb-1 text-sm dark:text-blue-400">Contraseña</label>
                         <div class="relative">
                             <input type="password" name="password" id="password" required
                                 oninput="this.value = this.value.replace(/\s/g, '')"
                                 class="w-full px-4 py-3 bg-white rounded-xl border-none focus:ring-2 focus:ring-yellow-400 outline-none shadow-sm text-gray-900 pr-10 @error('password') ring-2 ring-red-500 @enderror dark:bg-slate-800 dark:text-white dark:placeholder-slate-500"">
-                            <button type="button" onclick="togglePassword('password', 'eye-icon-pass')"
+                                <button type=" button" onclick="togglePassword('password', 'eye-icon-pass')"
                                 class="absolute inset-y-0 right-0 px-3 flex items-center text-gray-500 hover:text-gray-700 focus:outline-none">
-                                <svg id="eye-icon-pass" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none"
-                                    viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                                </svg>
+                            <svg id="eye-icon-pass" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none"
+                                viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                            </svg>
                             </button>
                         </div>
                         @error('password')
@@ -147,20 +162,21 @@
                         @enderror
                     </div>
                     <div>
-                        <label class="block text-white font-semibold ml-1 mb-1 text-sm dark:text-blue-400">Confirmar Contraseña</label>
+                        <label class="block text-white font-semibold ml-1 mb-1 text-sm dark:text-blue-400">Confirmar
+                            Contraseña</label>
                         <div class="relative">
                             <input type="password" name="password_confirmation" id="password_confirmation" required
                                 oninput="this.value = this.value.replace(/\s/g, '')"
                                 class="w-full px-4 py-3 bg-white rounded-xl border-none focus:ring-2 focus:ring-yellow-400 outline-none shadow-sm text-gray-900 pr-10 dark:bg-slate-800 dark:text-white dark:placeholder-slate-500"">
-                            <button type="button" onclick="togglePassword('password_confirmation', 'eye-icon-conf')"
+                                <button type=" button" onclick="togglePassword('password_confirmation', 'eye-icon-conf')"
                                 class="absolute inset-y-0 right-0 px-3 flex items-center text-gray-500 hover:text-gray-700 focus:outline-none">
-                                <svg id="eye-icon-conf" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none"
-                                    viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                                </svg>
+                            <svg id="eye-icon-conf" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none"
+                                viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                            </svg>
                             </button>
                         </div>
                     </div>
@@ -279,7 +295,7 @@
 
         function togglePassword(inputId, iconId) {
             const input = document.getElementById(inputId);
-            const icon  = document.getElementById(iconId);
+            const icon = document.getElementById(iconId);
             if (input.type === 'password') {
                 input.type = 'text';
                 icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />';
@@ -307,20 +323,20 @@
 
         // ── Geolocalización (nativa en Capacitor, browser en web) ─────────────
         document.addEventListener('DOMContentLoaded', function () {
-            const geoBtn      = document.getElementById('geo-btn');
-            const geoText     = document.getElementById('geo-text');
-            const geoStatus   = document.getElementById('geo-status');
-            const latInput    = document.getElementById('coordenada_latitud');
-            const lonInput    = document.getElementById('coordenada_longitud');
+            const geoBtn = document.getElementById('geo-btn');
+            const geoText = document.getElementById('geo-text');
+            const geoStatus = document.getElementById('geo-status');
+            const latInput = document.getElementById('coordenada_latitud');
+            const lonInput = document.getElementById('coordenada_longitud');
             const mapContainer = document.getElementById('map-container');
-            const mapIframe   = document.getElementById('map-iframe');
-            const mapsBtn     = document.getElementById('maps-btn');
-            const ubicInput   = document.getElementById('ubicacion_nombre');
+            const mapIframe = document.getElementById('map-iframe');
+            const mapsBtn = document.getElementById('maps-btn');
+            const ubicInput = document.getElementById('ubicacion_nombre');
 
             // Detectar si estamos en la app nativa de Capacitor
             const isNative = !!(window.CapacitorPlugins && window.CapacitorPlugins.Geolocation
-                                && window.Capacitor && window.Capacitor.isNativePlatform
-                                && window.Capacitor.isNativePlatform());
+                && window.Capacitor && window.Capacitor.isNativePlatform
+                && window.Capacitor.isNativePlatform());
 
             // Reverse-geocoding con Nominatim (gratis, sin API key)
             async function obtenerNombreLugar(lat, lon) {
@@ -332,9 +348,9 @@
                     const data = await res.json();
                     const addr = data.address || {};
                     const colonia = addr.suburb || addr.neighbourhood || addr.quarter || addr.village || addr.hamlet || '';
-                    const ciudad  = addr.city || addr.town || addr.municipality || addr.county || '';
-                    const estado  = addr.state || '';
-                    const partes  = [colonia, ciudad, estado].filter(Boolean);
+                    const ciudad = addr.city || addr.town || addr.municipality || addr.county || '';
+                    const estado = addr.state || '';
+                    const partes = [colonia, ciudad, estado].filter(Boolean);
                     return partes.length ? partes.join(', ') : (data.display_name?.split(',').slice(0, 4).join(',').trim() || '');
                 } catch { return ''; }
             }
@@ -420,4 +436,4 @@
             });
         });
     </script>
-@endsection`n
+@endsection
