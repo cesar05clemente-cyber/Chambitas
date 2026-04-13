@@ -160,7 +160,7 @@
                 <a href="#como-usar" class="hover:text-blue-600 transition dark:hover:text-blue-400">Como usar Chambitas</a>
                 <a href="#nosotros" class="hover:text-blue-600 transition dark:hover:text-blue-400">Nosotros</a>
                 {{-- ✅ Enlace de descarga APK — se oculta dentro de la app --}}
-                <a href="https://github.com/cesar05clemente-cyber/Chambitas/releases/download/v1.0.0/chambitas.apk"
+                <a href="https://drive.google.com/drive/folders/15M_RRyTNYKNvrMdQcZsSTb3aAkSWMbDI?usp=sharing"
                     class="hide-in-app hover:text-blue-600 transition dark:hover:text-blue-400"
                     download>
                     Descargar la app
@@ -184,7 +184,7 @@
                 <a href="#como-usar" class="hover:text-blue-600 dark:hover:text-blue-400">Como usar Chambitas</a>
                 <a href="#nosotros" class="hover:text-blue-600 dark:hover:text-blue-400">Nosotros</a>
                 {{-- ✅ Botón de descarga APK en móvil — se oculta dentro de la app --}}
-                <a href="https://github.com/cesar05clemente-cyber/Chambitas/releases/download/v1.0.0/chambitas.apk"
+                <a href="https://drive.google.com/drive/folders/15M_RRyTNYKNvrMdQcZsSTb3aAkSWMbDI?usp=sharing"
                     class="hide-in-app bg-blue-600 text-white px-4 py-2 rounded-md font-bold text-center block w-full mt-2 dark:bg-blue-500"
                     download>
                     Descargar la App
