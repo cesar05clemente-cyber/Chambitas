@@ -32,13 +32,18 @@ Route::post('/usuario/reportar', [ReporteController::class, 'store'])->name('usu
 Route::get('/quiero-ser-chambeador', function () {
     if (\Illuminate\Support\Facades\Auth::check()) {
         $user = \Illuminate\Support\Facades\Auth::user();
-        if ($user->id_rol == 2)
-            return redirect()->route('chambeador.dashboard');
+        if ($user->id_rol == 2) {
+            // Solo redirigir al dashboard si ya está verificado (kyc aprobado = 2)
+            $verification = $user->kycVerification;
+            if ($verification && $verification->id_estatus_validacion == 2) {
+                return redirect()->route('chambeador.dashboard');
+            }
+            // Si está pendiente, mostrar el landing normalmente
+        }
         if ($user->id_rol == 3)
             return redirect()->route('cliente.mis-solicitudes');
         if ($user->id_rol == 1)
             return redirect()->route('admin.dashboard');
-        return redirect('/');
     }
     return view('auth.landing-chambeador');
 })->name('landing.chambeador');
