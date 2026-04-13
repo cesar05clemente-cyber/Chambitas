@@ -173,51 +173,52 @@
         <!-- Header / Navbar -->
         <header class="bg-white px-6 md:px-12 flex items-center justify-between sticky-header shadow-sm dark:bg-slate-900 dark:border-b dark:border-slate-800">
             <div class="flex items-center gap-2">
-                <!-- Mockup Logo -->
                 <div class="flex flex-col items-start leading-none">
-                    <div
-                        class="w-10 h-10 bg-yellow-500 rounded-full flex items-center justify-center text-white font-bold text-xs text-center p-1 mb-1">
+                    <div class="w-10 h-10 bg-yellow-500 rounded-full flex items-center justify-center text-white font-bold text-xs text-center p-1 mb-1">
                         CH
                     </div>
                 </div>
                 <div class="flex flex-col">
                     <span class="font-black text-gray-900 leading-none dark:text-white">CHAMBITAS</span>
-                    <span class="text-[0.65rem] font-bold text-gray-500 uppercase tracking-widest leading-none dark:text-slate-400">Soy
-                        Chambeador</span>
+                    <span class="text-[0.65rem] font-bold text-gray-500 uppercase tracking-widest leading-none dark:text-slate-400">Soy Chambeador</span>
                 </div>
             </div>
 
             <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-gray-600 dark:text-slate-400">
                 <a href="#" class="bg-yellow-500 text-black px-4 py-1 rounded-md font-bold dark:bg-yellow-600">Inicio</a>
-                <a href="{{ route('welcome') }}" class="text-blue-600 font-bold hover:text-blue-800 transition dark:text-blue-400 dark:hover:text-blue-300">Soy
-                    Cliente</a>
+                <a href="{{ route('welcome') }}" class="text-blue-600 font-bold hover:text-blue-800 transition dark:text-blue-400 dark:hover:text-blue-300">Soy Cliente</a>
                 <a href="#como-usar" class="hover:text-blue-600 transition dark:hover:text-blue-400">Como usar Chambitas</a>
                 <a href="#nosotros" class="hover:text-blue-600 transition dark:hover:text-blue-400">Nosotros</a>
-                <a href="#" class="hover:text-blue-600 transition dark:hover:text-blue-400">Descargar la app</a>
+                {{-- ✅ Enlace de descarga APK — se oculta dentro de la app --}}
+                <a href="https://github.com/cesar05clemente-cyber/Chambitas/releases/download/v1.0.0/chambitas.apk"
+                    class="hide-in-app hover:text-blue-600 transition dark:hover:text-blue-400"
+                    download>
+                    Descargar la app
+                </a>
             </nav>
 
             <div class="md:hidden">
                 <button id="mobile-menu-btn" class="text-gray-600 focus:outline-none">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
-                        stroke="currentColor">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" />
                     </svg>
                 </button>
             </div>
         </header>
 
-        <!-- Mobile Menu (Hidden by default) -->
-        <div id="mobile-menu"
-            class="hidden md:hidden bg-white border-t border-gray-100 absolute top-16 left-0 w-full z-40 shadow-lg dark:bg-slate-900 dark:border-slate-800">
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-gray-100 absolute top-16 left-0 w-full z-40 shadow-lg dark:bg-slate-900 dark:border-slate-800">
             <nav class="flex flex-col p-4 space-y-3 font-medium text-gray-600 dark:text-slate-400">
                 <a href="#" class="hover:text-blue-600 dark:hover:text-blue-400">Inicio</a>
                 <a href="{{ route('welcome') }}" class="text-blue-600 font-bold hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300">Soy Cliente</a>
                 <a href="#como-usar" class="hover:text-blue-600 dark:hover:text-blue-400">Como usar Chambitas</a>
                 <a href="#nosotros" class="hover:text-blue-600 dark:hover:text-blue-400">Nosotros</a>
-                <button id="install-app-btn"
-                    class="bg-blue-600 text-white px-4 py-2 rounded-md font-bold text-center block w-full mt-2 dark:bg-blue-500">
+                {{-- ✅ Botón de descarga APK en móvil — se oculta dentro de la app --}}
+                <a href="https://github.com/cesar05clemente-cyber/Chambitas/releases/download/v1.0.0/chambitas.apk"
+                    class="hide-in-app bg-yellow-500 text-black px-4 py-2 rounded-md font-bold text-center block w-full mt-2"
+                    download>
                     Descargar la App
-                </button>
+                </a>
             </nav>
         </div>
 
@@ -243,20 +244,12 @@
                 </div>
 
                 <div class="md:w-1/2 mt-12 md:mt-0 relative flex flex-col items-center justify-center">
-                    <!-- Decorative Elements -->
                     <div class="absolute top-0 right-0 w-64 h-64 bg-orange-400 rounded-3xl rotate-12 opacity-50 -z-0 dark:bg-orange-950/30"></div>
-                    <div class="absolute bottom-10 left-10 w-48 h-48 bg-orange-500 rounded-3xl -rotate-6 opacity-30 -z-0 dark:bg-orange-900/20">
-                    </div>
-
-                    <!-- Hero Image (Worker) -->
+                    <div class="absolute bottom-10 left-10 w-48 h-48 bg-orange-500 rounded-3xl -rotate-6 opacity-30 -z-0 dark:bg-orange-900/20"></div>
                     <div class="relative z-10 mb-6">
                         <img src="{{ asset('images/trabajador-hero.png') }}" alt="Trabajador con casco"
                             class="rounded-2xl shadow-2xl w-full max-w-sm border-8 border-white/20">
                     </div>
-
-                    <!-- Small Role Buttons (Under Image) -->
-
-
                 </div>
             </div>
         </section>
@@ -267,9 +260,7 @@
                 <h2 class="text-3xl md:text-4xl font-bold text-center text-black mb-16 dark:text-white">¿Por qué elegir Chambitas?</h2>
 
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-                    <!-- Card 1 -->
-                    <div
-                        class="feature-card feature-card-white bg-white rounded-2xl p-8 shadow-xl flex flex-col items-center text-center cursor-pointer">
+                    <div class="feature-card feature-card-white bg-white rounded-2xl p-8 shadow-xl flex flex-col items-center text-center cursor-pointer">
                         <h3 class="text-xl font-bold mb-4 transition-colors duration-300">Proveedores Verificados</h3>
                         <p class="text-gray-600 text-sm mb-8">
                             Todos nuestros profesionales pasan por un riguroso proceso de validación de identidad y
@@ -280,9 +271,7 @@
                         </div>
                     </div>
 
-                    <!-- Card 2 (Highlighted) -->
-                    <div
-                        class="feature-card feature-card-white bg-white rounded-2xl p-8 shadow-xl flex flex-col items-center text-center transform md:-translate-y-4 border-4 border-gray-100 cursor-pointer">
+                    <div class="feature-card feature-card-white bg-white rounded-2xl p-8 shadow-xl flex flex-col items-center text-center transform md:-translate-y-4 border-4 border-gray-100 cursor-pointer">
                         <h3 class="text-xl font-bold mb-4 transition-colors duration-300">Búsqueda Inteligente</h3>
                         <p class="text-gray-600 text-sm mb-8">
                             Todos nuestros profesionales pasan por un riguroso proceso de validación de identidad y
@@ -293,9 +282,7 @@
                         </div>
                     </div>
 
-                    <!-- Card 3 -->
-                    <div
-                        class="feature-card feature-card-white bg-white rounded-2xl p-8 shadow-xl flex flex-col items-center text-center cursor-pointer dark:bg-slate-900 border dark:border-slate-800">
+                    <div class="feature-card feature-card-white bg-white rounded-2xl p-8 shadow-xl flex flex-col items-center text-center cursor-pointer dark:bg-slate-900 border dark:border-slate-800">
                         <h3 class="text-xl font-bold mb-4 transition-colors duration-300 dark:text-white">Reseñas auténticas</h3>
                         <p class="text-gray-600 text-sm mb-8 dark:text-slate-400">
                             Todos nuestros profesionales pasan por un riguroso proceso de validación de identidad y
@@ -315,77 +302,53 @@
                 <h2 class="text-3xl md:text-4xl font-bold text-center text-black mb-16 dark:text-yellow-500">¿Como usar Chambitas?</h2>
 
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    <!-- Step 1: Crear una cuenta -->
-                    <div
-                        class="step-card step-card-yellow rounded-lg p-6 h-40 flex items-center justify-center cursor-pointer shadow-lg">
+                    <div class="step-card step-card-yellow rounded-lg p-6 h-40 flex items-center justify-center cursor-pointer shadow-lg">
                         <span class="step-title text-blue-900 font-bold text-lg text-center">Crear una cuenta</span>
-                        <p
-                            class="step-description text-blue-900 font-medium text-sm leading-relaxed px-2 text-center absolute">
+                        <p class="step-description text-blue-900 font-medium text-sm leading-relaxed px-2 text-center absolute">
                             Registra tu información básica y elige tu rol: chambeador o cliente.
                         </p>
-                        <i data-lucide="user"
-                            class="absolute bottom-4 right-4 w-10 h-10 text-blue-900 opacity-20 hover:opacity-100 transition-opacity"></i>
+                        <i data-lucide="user" class="absolute bottom-4 right-4 w-10 h-10 text-blue-900 opacity-20 hover:opacity-100 transition-opacity"></i>
                     </div>
 
-                    <!-- Step 2: Información necesaria (Highlighted/Expanded) -->
-                    <div
-                        class="step-card step-card-yellow rounded-lg p-6 h-40 flex items-center justify-center cursor-pointer shadow-lg">
+                    <div class="step-card step-card-yellow rounded-lg p-6 h-40 flex items-center justify-center cursor-pointer shadow-lg">
                         <span class="step-title text-blue-900 font-bold text-lg text-center">Información necesaria</span>
-                        <p
-                            class="step-description text-blue-900 font-medium text-sm leading-relaxed px-2 text-center absolute">
+                        <p class="step-description text-blue-900 font-medium text-sm leading-relaxed px-2 text-center absolute">
                             Para la creación de una cuenta, es necesario tener en cuenta la siguiente información para la
                             creación de tu cuenta en chambitas.
                         </p>
-                        <i data-lucide="file-text"
-                            class="absolute bottom-4 right-4 w-10 h-10 text-blue-900 opacity-20 hover:opacity-100 transition-opacity"></i>
+                        <i data-lucide="file-text" class="absolute bottom-4 right-4 w-10 h-10 text-blue-900 opacity-20 hover:opacity-100 transition-opacity"></i>
                     </div>
 
-                    <!-- Step 3: Verificación -->
-                    <div
-                        class="step-card step-card-yellow rounded-lg p-6 h-40 flex items-center justify-center cursor-pointer shadow-lg">
+                    <div class="step-card step-card-yellow rounded-lg p-6 h-40 flex items-center justify-center cursor-pointer shadow-lg">
                         <span class="step-title text-blue-900 font-bold text-lg text-center">Verificación</span>
-                        <p
-                            class="step-description text-blue-900 font-medium text-sm leading-relaxed px-2 text-center absolute">
+                        <p class="step-description text-blue-900 font-medium text-sm leading-relaxed px-2 text-center absolute">
                             Valida tu identidad con documentos oficiales para garantizar seguridad.
                         </p>
-                        <i data-lucide="check"
-                            class="absolute bottom-4 right-4 w-10 h-10 text-blue-900 opacity-20 hover:opacity-100 transition-opacity"></i>
+                        <i data-lucide="check" class="absolute bottom-4 right-4 w-10 h-10 text-blue-900 opacity-20 hover:opacity-100 transition-opacity"></i>
                     </div>
 
-                    <!-- Step 4: Solicitud de trabajo -->
-                    <div
-                        class="step-card step-card-yellow rounded-lg p-6 h-40 flex items-center justify-center cursor-pointer shadow-lg">
+                    <div class="step-card step-card-yellow rounded-lg p-6 h-40 flex items-center justify-center cursor-pointer shadow-lg">
                         <span class="step-title text-blue-900 font-bold text-lg text-center">Solicitud de trabajo</span>
-                        <p
-                            class="step-description text-blue-900 font-medium text-sm leading-relaxed px-2 text-center absolute">
+                        <p class="step-description text-blue-900 font-medium text-sm leading-relaxed px-2 text-center absolute">
                             Busca servicios cercanos o publica tu oferta para que clientes te encuentren.
                         </p>
-                        <i data-lucide="briefcase"
-                            class="absolute bottom-4 right-4 w-10 h-10 text-blue-900 opacity-20 hover:opacity-100 transition-opacity"></i>
+                        <i data-lucide="briefcase" class="absolute bottom-4 right-4 w-10 h-10 text-blue-900 opacity-20 hover:opacity-100 transition-opacity"></i>
                     </div>
 
-                    <!-- Step 5: Aceptación de trabajo -->
-                    <div
-                        class="step-card step-card-yellow rounded-lg p-6 h-40 flex items-center justify-center cursor-pointer shadow-lg">
+                    <div class="step-card step-card-yellow rounded-lg p-6 h-40 flex items-center justify-center cursor-pointer shadow-lg">
                         <span class="step-title text-blue-900 font-bold text-lg text-center">Aceptación de trabajo</span>
-                        <p
-                            class="step-description text-blue-900 font-medium text-sm leading-relaxed px-2 text-center absolute">
+                        <p class="step-description text-blue-900 font-medium text-sm leading-relaxed px-2 text-center absolute">
                             Revisa propuestas, negocia detalles y acepta el trabajo que mejor se ajuste.
                         </p>
-                        <i data-lucide="list-checks"
-                            class="absolute bottom-4 right-4 w-10 h-10 text-blue-900 opacity-20 hover:opacity-100 transition-opacity"></i>
+                        <i data-lucide="list-checks" class="absolute bottom-4 right-4 w-10 h-10 text-blue-900 opacity-20 hover:opacity-100 transition-opacity"></i>
                     </div>
 
-                    <!-- Step 6: Cambio de roles -->
-                    <div
-                        class="step-card step-card-yellow rounded-lg p-6 h-40 flex items-center justify-center cursor-pointer shadow-lg dark:bg-slate-900 dark:border-slate-800">
+                    <div class="step-card step-card-yellow rounded-lg p-6 h-40 flex items-center justify-center cursor-pointer shadow-lg dark:bg-slate-900 dark:border-slate-800">
                         <span class="step-title text-blue-900 font-bold text-lg text-center dark:text-slate-200">Cambio de cuenta</span>
-                        <p
-                            class="step-description text-blue-900 font-medium text-sm leading-relaxed px-2 text-center absolute dark:text-slate-400">
+                        <p class="step-description text-blue-900 font-medium text-sm leading-relaxed px-2 text-center absolute dark:text-slate-400">
                             Alterna entre ofrecer y solicitar servicios según tus necesidades.
                         </p>
-                        <i data-lucide="refresh-cw"
-                            class="absolute bottom-4 right-4 w-10 h-10 text-blue-900 opacity-20 hover:opacity-100 transition-opacity dark:text-yellow-500 dark:opacity-30"></i>
+                        <i data-lucide="refresh-cw" class="absolute bottom-4 right-4 w-10 h-10 text-blue-900 opacity-20 hover:opacity-100 transition-opacity dark:text-yellow-500 dark:opacity-30"></i>
                     </div>
                 </div>
             </div>
@@ -398,10 +361,8 @@
                 <div class="w-24 h-1 bg-chambitas-yellow mx-auto mb-12 dark:bg-yellow-500"></div>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-6xl mx-auto">
-                    <!-- Left Column - Company Description -->
                     <div class="bg-white rounded-lg p-8 shadow-lg dark:bg-slate-900 dark:border dark:border-slate-700">
-                        <h3 class="text-2xl font-bold text-gray-800 mb-6 dark:text-white">Transformando el trabajo independiente en México
-                        </h3>
+                        <h3 class="text-2xl font-bold text-gray-800 mb-6 dark:text-white">Transformando el trabajo independiente en México</h3>
                         <div class="space-y-4 text-gray-700 text-sm leading-relaxed dark:text-slate-300">
                             <p>
                                 En Chambitas, creemos que el talento no debería tener barreras y que encontrar profesionales
@@ -409,10 +370,7 @@
                             </p>
                             <p>
                                 Nacimos como una solución tecnológica diseñada específicamente para el ecosistema freelance,
-                                con el objetivo de profesionalizar la manera en que se ofrecen y contratan servicios. Ya sea
-                                que necesites un experto para un proyecto técnico o seas un profesional buscando expandir tu
-                                cartera de clientes, Chambitas es el puente que conecta ambas puntas de la cadena
-                                productiva.
+                                con el objetivo de profesionalizar la manera en que se ofrecen y contratan servicios.
                             </p>
                             <p class="font-semibold text-gray-900 mt-6 dark:text-yellow-500">Nuestra Misión</p>
                             <p>
@@ -423,35 +381,25 @@
                         </div>
                     </div>
 
-                    <!-- Right Column - What Makes Us Different -->
                     <div class="bg-chambitas-yellow rounded-lg p-8 shadow-lg dark:bg-slate-950 dark:border dark:border-yellow-600/30">
                         <h3 class="text-2xl font-bold text-gray-900 mb-6 dark:text-yellow-500">¿Qué nos hace diferentes?</h3>
                         <div class="space-y-6">
-                            <!-- Enfoque en la Agilidad -->
                             <div>
                                 <h4 class="font-bold text-gray-900 mb-2 dark:text-yellow-600">• Enfoque en la Agilidad:</h4>
                                 <p class="text-gray-800 text-sm leading-relaxed dark:text-slate-400">
-                                    Nuestra plataforma está diseñada para que la gestión de proyectos (o "chambitas")
-                                    freelance sea rápida y sin burocracia innecesaria.
+                                    Nuestra plataforma está diseñada para que la gestión de proyectos freelance sea rápida y sin burocracia innecesaria.
                                 </p>
                             </div>
-
-                            <!-- Talento Curado -->
                             <div>
                                 <h4 class="font-bold text-gray-900 mb-2 dark:text-yellow-600">• Talento Curado:</h4>
                                 <p class="text-gray-800 text-sm leading-relaxed dark:text-slate-400">
-                                    Fomentamos una comunidad de confianza donde la calidad del trabajo y la profesionalidad
-                                    de los usuarios está en primera prioridad.
+                                    Fomentamos una comunidad de confianza donde la calidad del trabajo y la profesionalidad están en primera prioridad.
                                 </p>
                             </div>
-
-                            <!-- Innovación Local -->
                             <div>
                                 <h4 class="font-bold text-gray-900 mb-2 dark:text-yellow-600">• Innovación Local:</h4>
                                 <p class="text-gray-800 text-sm leading-relaxed dark:text-slate-400">
-                                    Entendemos las dinámicas del mercado laboral y adaptamos nuestras herramientas (desde el
-                                    diseño de base de datos hasta la interfaz de usuario) para ofrecer una experiencia
-                                    superior.
+                                    Entendemos las dinámicas del mercado laboral mexicano y adaptamos nuestras herramientas para ofrecer una experiencia superior.
                                 </p>
                             </div>
                         </div>
@@ -462,8 +410,7 @@
 
         <footer class="bg-gray-800 text-white py-8 text-center text-sm dark:bg-slate-950 dark:border-t dark:border-slate-800">
             <div class="flex justify-center gap-6 mb-4">
-                <a href="{{ route('legal.terminos-chambeador') }}" class="hover:text-yellow-400 transition dark:text-slate-400 dark:hover:text-yellow-500">Términos y
-                    Condiciones</a>
+                <a href="{{ route('legal.terminos-chambeador') }}" class="hover:text-yellow-400 transition dark:text-slate-400 dark:hover:text-yellow-500">Términos y Condiciones</a>
                 <a href="{{ route('legal.privacidad') }}" class="hover:text-yellow-400 transition dark:text-slate-400 dark:hover:text-yellow-500">Política de Privacidad</a>
             </div>
             <p class="dark:text-slate-500">&copy; 2025 Chambitas. Todos los derechos reservados.</p>
@@ -478,42 +425,13 @@
         // Mobile Menu Toggle
         const mobileMenuBtn = document.getElementById('mobile-menu-btn');
         const mobileMenu = document.getElementById('mobile-menu');
-
         mobileMenuBtn.addEventListener('click', () => {
             mobileMenu.classList.toggle('hidden');
         });
 
-
-
-        // PWA Install Prompt
-        let deferredPrompt;
-        const installBtn = document.getElementById('install-app-btn');
-
-        window.addEventListener('beforeinstallprompt', (e) => {
-            // Prevent Chrome 67 and earlier from automatically showing the prompt
-            e.preventDefault();
-            // Stash the event so it can be triggered later.
-            deferredPrompt = e;
-            console.log('beforeinstallprompt fired');
-        });
-
-        installBtn.addEventListener('click', (e) => {
-            if (deferredPrompt) {
-                // Show the prompt
-                deferredPrompt.prompt();
-                // Wait for the user to respond to the prompt
-                deferredPrompt.userChoice.then((choiceResult) => {
-                    if (choiceResult.outcome === 'accepted') {
-                        console.log('User accepted the A2HS prompt');
-                    } else {
-                        console.log('User dismissed the A2HS prompt');
-                    }
-                    deferredPrompt = null;
-                });
-            } else {
-                console.log('Installation prompt not available');
-                alert('Para instalar esta app: \n1. Abre el menú del navegador (3 puntos). \n2. Selecciona "Instalar aplicación" o "Agregar a pantalla de inicio".');
-            }
-        });
+        // ✅ Detector de Capacitor — oculta botones de descarga si ya es la app nativa
+        if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) {
+            document.querySelectorAll('.hide-in-app').forEach(el => el.style.display = 'none');
+        }
     </script>
 @endpush
