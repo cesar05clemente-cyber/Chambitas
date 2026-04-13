@@ -203,11 +203,21 @@ class AuthController extends Controller
                     // de sesión con SameSite=Lax. Usamos el mismo mecanismo de token
                     // de un solo uso que Google OAuth para establecer la sesión.
                     $isNative = $request->header('X-Capacitor-Platform')
-                        || $request->input('_capacitor') === '1';
+    || $request->input('_capacitor') === '1';
 
-                    if ($isNative) {
-                        return $this->mobileRedirect($user, $request->input('role_view'));
-                    }
+if ($isNative) {
+    // ✅ Para login manual en WebView: guardamos sesión con token
+    // y redirigimos directo al mobile-callback sin pasar por deep link.
+    // El deep link solo es necesario para salir de Chrome Custom Tabs (OAuth).
+    $redirect = $this->resolveRedirectPath($user, $request->input('role_view'));
+    $token = \Illuminate\Support\Str::random(64);
+    \Illuminate\Support\Facades\Cache::put(
+        "mobile_login_{$token}",
+        ['user_id' => $user->id_usuario, 'redirect' => $redirect],
+        now()->addMinutes(5)
+    );
+    return redirect('/auth/mobile-callback?token=' . urlencode($token));
+}
 
                     return $this->redirectBasedOnRole($user);
                 }
