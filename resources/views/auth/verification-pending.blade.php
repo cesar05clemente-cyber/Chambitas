@@ -42,7 +42,7 @@
                 </button>
             </form>
             
-            <a href="/" class="block text-sm font-medium text-yellow-600 hover:text-yellow-500">
+            <a href="{{ route('landing.chambeador') }}" class="block text-sm font-medium text-yellow-600 hover:text-yellow-500">
                 Volver al inicio
             </a>
         </div>
